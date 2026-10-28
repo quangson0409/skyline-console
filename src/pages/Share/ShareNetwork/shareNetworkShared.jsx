@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Form, Spin } from 'antd';
 import { manilaApi } from '@/api/manila';
 import { neutronApi } from '@/api/neutron';
-import { nameColumn, IdNameCell, timeColumn, textColumn, projectColumn, yesNo, deleteAction } from '@/components/ResourcePage';
+import { nameColumn, IdNameCell, timeColumn, textColumn, projectColumn, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { nameRule } from '@/components/form/rules';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
 import { useAuthStore } from '@/store/authStore';
-import { ResourcePopover, selectTableField, SelectTable } from '../shareShared';
+import { ResourcePopover, SelectTable } from '../shareShared';
 
 /* ------------------------------------------------------------------ stores/manila/share-network */
 export const fetchShareNetworks = async ({ isAdmin } = {}) => {

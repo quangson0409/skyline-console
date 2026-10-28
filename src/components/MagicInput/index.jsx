@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Tag, Dropdown, Input, Button, Space } from 'antd';
+import { Tag, Dropdown, Input } from 'antd';
 import { SearchOutlined, CloseCircleFilled, FilterOutlined } from '@ant-design/icons';
 import { useTranslation } from '@/core/i18n';
 
@@ -25,9 +25,7 @@ export default function MagicInput({
   // Sync external value to activeTags if provided
   useEffect(() => {
     if (!value || Object.keys(value).length === 0) {
-      if (activeTags.length > 0 && !Object.keys(value || {}).length) {
-        setActiveTags([]);
-      }
+      setActiveTags((prev) => (prev.length ? [] : prev));
       return;
     }
     const tags = [];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dropdown, Button, Space, Divider } from 'antd';
-import { DownOutlined, MoreOutlined } from '@ant-design/icons';
+import { DownOutlined } from '@ant-design/icons';
 import { useTranslation } from '@/core/i18n';
 import { useLocation } from 'react-router-dom';
 import { checkActionPolicy, usePolicyStore } from '@/core/policy';

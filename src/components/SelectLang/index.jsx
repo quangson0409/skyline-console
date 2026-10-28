@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dropdown, Space, Tooltip } from 'antd';
+import { Dropdown, Space } from 'antd';
 import { GlobalOutlined, CheckOutlined, DownOutlined } from '@ant-design/icons';
 import { useTranslation, ENABLED_LOCALES } from '@/core/i18n';
 import { useThemeStore, THEMES } from '@/store/themeStore';

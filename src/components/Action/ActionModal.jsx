@@ -10,9 +10,6 @@ import {
   Switch,
   Slider,
   Alert,
-  Spin,
-  Space,
-  Button,
   message,
 } from 'antd';
 import { useTranslation } from '@/core/i18n';
@@ -134,7 +131,7 @@ export default function ActionModal({
   };
 
   const renderField = (field) => {
-    const { type, name, label, options, placeholder, min, max, step, disabled, tip, rows, mode } = field;
+    const { type, name, label, options, placeholder, min, max, step, disabled, rows, mode } = field;
 
     if (typeof field.render === 'function') {
       return field.render({ form, item, field });

@@ -44,7 +44,7 @@ const getInitialLocale = () => {
     if (saved && locales[saved] && ENABLED_LOCALES.includes(saved)) {
       return saved;
     }
-  } catch (e) {
+  } catch {
     // ignore
   }
   return DEFAULT_LOCALE;
@@ -57,7 +57,7 @@ export const useLocaleStore = create((set, get) => ({
     if (!locales[newLocale] || !ENABLED_LOCALES.includes(newLocale)) return;
     try {
       localStorage.setItem(STORAGE_KEY, newLocale);
-    } catch (e) {
+    } catch {
       // ignore
     }
     set({ locale: newLocale });

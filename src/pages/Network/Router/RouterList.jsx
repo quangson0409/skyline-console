@@ -13,7 +13,7 @@ import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { sortParams, pageParams } from '@/api/paging';
 import { detailPath, listAll } from '../common';
-import { routerStatus, mapRouter, createRouterAction, deleteRouterAction, deleteRouterBatchAction, routerRowActions } from './actions';
+import { routerStatus, mapRouter, createRouterAction, deleteRouterBatchAction, routerRowActions } from './actions';
 
 /** legacy RouterStore.updateExternalNetworkForItems */
 export const fillExternalNetworkNames = async (items) => {

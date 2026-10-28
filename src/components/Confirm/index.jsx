@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal } from 'antd';
-import { ExclamationCircleFilled, DeleteOutlined, QuestionCircleFilled } from '@ant-design/icons';
+import { ExclamationCircleFilled, QuestionCircleFilled } from '@ant-design/icons';
 import { t } from '@/core/i18n';
 
 /**

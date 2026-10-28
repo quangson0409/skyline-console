@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { Alert, Button, Checkbox, DatePicker, Input, InputNumber, Result, Select, Space, Tag, TimePicker, Typography, message } from 'antd';
 import { Link } from 'react-router-dom';
-import { cinderApi } from '@/api/cinder';
 import { keystoneApi } from '@/api/keystone';
 import { schedulerApi, isSchedulerUnavailable } from '@/api/scheduler';
 import { useAuthStore } from '@/store/authStore';
@@ -84,7 +83,7 @@ export const cronProblem = (cron) => {
   if (/^@(hourly|daily|midnight|weekly|monthly|yearly|annually)$/i.test(text)) return '';
   const parts = text.split(/\s+/);
   if (parts.length !== 5) return t('A cron expression needs exactly 5 fields: minute hour day-of-month month day-of-week');
-  if (!parts.every((p) => /^[\w*,/\-]+$/.test(p))) return t('Invalid characters in the cron expression');
+  if (!parts.every((p) => /^[\w*,/-]+$/.test(p))) return t('Invalid characters in the cron expression');
   return '';
 };
 

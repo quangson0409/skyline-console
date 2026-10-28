@@ -13,7 +13,7 @@ import { novaApi } from '@/api/nova';
 import { deleteAction, formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { quotaItem, withQuota } from '@/components/Quota/utils';
-import { fetchNeutronQuota, neutronQuotaItems } from '@/components/Quota/services';
+import { fetchNeutronQuota } from '@/components/Quota/services';
 import { PORT_TYPES, MacAddressInput, macAddressRule, checkIpOrCidr, loadQosPolicyOptions, qosEnabled, isPortError, currentProjectId } from './helpers';
 import { NetworkIpDistributor, ipDistributorRule } from '@/components/network/IpDistributor';
 import { loadAssociateFipData } from '@/components/network/associateFip';

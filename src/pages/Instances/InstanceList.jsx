@@ -105,7 +105,10 @@ export default function InstanceList({
     [memberKey, memberMode, canView, isAdminPage],
     { initial: [] }
   );
-  const rawInstances = memberMode ? members.data || [] : paging.items;
+  const rawInstances = useMemo(
+    () => (memberMode ? members.data || [] : paging.items),
+    [memberMode, members.data, paging.items]
+  );
   const loading = memberMode ? members.loading : paging.loading;
   const refetch = memberMode ? members.refetch : paging.refetch;
 

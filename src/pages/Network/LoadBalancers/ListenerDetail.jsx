@@ -10,7 +10,6 @@ import {
   operatingStatus,
   provisioningStatus,
   isLbTransition,
-  statusOptions,
   lbDetailPath,
   protocolText,
   algorithmText,

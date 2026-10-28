@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { keystoneApi } from '@/api/keystone';
 import ResourcePage, { nameColumn, textColumn, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';

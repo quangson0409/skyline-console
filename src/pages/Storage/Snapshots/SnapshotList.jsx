@@ -52,7 +52,7 @@ export const fetchSnapshotDetail = async (id, { isAdmin } = {}) => {
   let snap = {};
   try {
     snap = (await cinderApi.getSnapshot(id))?.snapshot || {};
-  } catch (err) {
+  } catch {
     snap = {};
   }
   let found = {};

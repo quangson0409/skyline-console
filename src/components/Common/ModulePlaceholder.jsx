@@ -1,10 +1,10 @@
 import React from 'react';
 import { Card, Tag, Typography, Button, Space, Breadcrumb } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { CloudSyncOutlined, ArrowLeftOutlined, ThunderboltOutlined, SettingOutlined } from '@ant-design/icons';
+import { CloudSyncOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useTranslation } from '@/core/i18n';
 
-const { Title, Paragraph, Text } = Typography;
+const { Title, Paragraph } = Typography;
 
 export default function ModulePlaceholder({ title, service, description }) {
   const location = useLocation();

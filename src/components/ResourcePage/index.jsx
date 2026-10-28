@@ -91,7 +91,7 @@ export default function ResourcePage({
   const loading = remoteMode ? paging.loading : local.loading;
   const refetch = remoteMode ? paging.refetch : local.refetch;
   const setData = remoteMode ? paging.setItems : local.setData;
-  const list = Array.isArray(data) ? data : [];
+  const list = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   // Legacy list watcher: 10s while something is in transition, else 30s auto refresh (10 min budget).
   // `isTransition(item)` overrides the default status check; a function `interval(list) => ms`

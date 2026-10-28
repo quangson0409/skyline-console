@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { t as tPolicy } from '@/core/i18n';
-import { useParams as usePolicyParams, useLocation as usePolicyLocation } from 'react-router-dom';
+import { useParams as usePolicyParams } from 'react-router-dom';
 import { checkActionPolicy as checkPagePolicy, usePolicyStore as usePagePolicyStore } from '@/core/policy';
 import { Result as PolicyResult } from 'antd';
 import { Breadcrumb, Button, Card, Checkbox, Col, Divider, Form, Input, Radio, Row, Select, Space, Switch, message } from 'antd';
@@ -193,7 +193,6 @@ function UserCreatePage() {
 /** legacy page `get policy()`: without the permission the page shows the no-access notice */
 export default function UserCreate(props) {
   const params = usePolicyParams();
-  const isAdmin = /-admin(\/|$)/.test(usePolicyLocation().pathname);
   usePagePolicyStore((st) => st.rules);
   const policy = { aliasPolicy: ['keystone:identity:create_user', 'keystone:identity:update_user', 'keystone:identity:list_roles'] };
   if (!checkPagePolicy(policy, { item: params })) {

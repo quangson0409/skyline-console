@@ -73,7 +73,7 @@ export default function SelectTable({
   const [filters, setFilters] = useState({});
   const [keyword, setKeyword] = useState('');
   const [page, setPage] = useState(1);
-  const selectedRowKeys = value?.selectedRowKeys || [];
+  const selectedRowKeys = useMemo(() => value?.selectedRowKeys || [], [value]);
   const selectedRows = useMemo(() => {
     const rows = value?.selectedRows || [];
     if (rows.length === selectedRowKeys.length) return rows;

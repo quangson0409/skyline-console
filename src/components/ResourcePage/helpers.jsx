@@ -5,7 +5,6 @@ import { Link, useLocation } from 'react-router-dom';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
 
-const { Text } = Typography;
 
 /** Pages whose path contains "-admin" are the administrator views (legacy convention) */
 export const isAdminPathname = (pathname = '') => /-admin(\/|$)/.test(pathname);

@@ -130,9 +130,9 @@ export const checkPolicy = (policy, { every = false, isAlias = false } = {}) => 
 export const checkActionPolicy = (action, { item, isAdminPage = false, isSystemReaderOnly = false } = {}) => {
   if (!action) return false;
   if (isAdminPage && isSystemReaderOnly && !action.enableSystemReader) return false;
-  const usePolicy = action.aliasPolicy || action.policy;
-  if (!usePolicy) return true;
-  const value = typeof usePolicy === 'function' ? usePolicy(item) : usePolicy;
+  const policySpec = action.aliasPolicy || action.policy;
+  if (!policySpec) return true;
+  const value = typeof policySpec === 'function' ? policySpec(item) : policySpec;
   let rules = [];
   let every = true;
   if (Array.isArray(value)) rules = value;

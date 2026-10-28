@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { t as tPolicy } from '@/core/i18n';
-import { useParams as usePolicyParams, useLocation as usePolicyLocation } from 'react-router-dom';
+import { useParams as usePolicyParams } from 'react-router-dom';
 import { checkActionPolicy as checkPagePolicy, usePolicyStore as usePagePolicyStore } from '@/core/policy';
 import { Result as PolicyResult } from 'antd';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -392,7 +392,6 @@ function ClusterCreatePage() {
 /** legacy page `get policy()`: without the permission the page shows the no-access notice */
 export default function ClusterCreate(props) {
   const params = usePolicyParams();
-  const isAdmin = /-admin(\/|$)/.test(usePolicyLocation().pathname);
   usePagePolicyStore((st) => st.rules);
   const policy = { policy: 'cluster:create' };
   if (!checkPagePolicy(policy, { item: params })) {

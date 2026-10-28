@@ -87,7 +87,7 @@ export const MetadataTransfer = ({
   emptyContent,
   showNoneText = true,
 }) => {
-  const current = value && typeof value === 'object' ? value : {};
+  const current = useMemo(() => (value && typeof value === 'object' ? value : {}), [value]);
   const [picking, setPicking] = useState();
   const defMap = useMemo(() => Object.fromEntries(metadata.map((m) => [m.key, m])), [metadata]);
   const groups = useMemo(() => {

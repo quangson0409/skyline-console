@@ -68,7 +68,6 @@ export default function MainLayout() {
   useEffect(() => {
     const monitorSession = () => {
       if (isTokenExpired() || checkTokenExpiry()) {
-        const currentPath = location.pathname + location.search;
         handleSessionExpired();
       }
     };

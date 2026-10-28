@@ -8,7 +8,7 @@ import { Form, Select, Tag, Space } from 'antd';
 import { neutronApi } from '@/api/neutron';
 import { deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { quotaItem, withQuota } from '@/components/Quota/utils';
+import { withQuota } from '@/components/Quota/utils';
 import { fetchNeutronQuota, neutronQuotaItems } from '@/components/Quota/services';
 import { useAuthStore } from '@/store/authStore';
 import { listAll, cidrRule, ipRule, withRefusalReason } from '../common';
@@ -466,7 +466,7 @@ export const connectSubnetAction = (bound) => ({
     const networkId = values.network;
     try {
       return await neutronApi.addRouterInterface(id, { subnet_id: subnetId });
-    } catch (error) {
+    } catch {
       const port = await neutronApi.createPort({
         network_id: networkId,
         fixed_ips: [{ subnet_id: subnetId }],
