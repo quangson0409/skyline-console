@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Layout, ConfigProvider, Drawer } from 'antd';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import GlobalHeader from '@/components/Layout/GlobalHeader';
 import SidebarNav from '@/components/Layout/SidebarNav';
+import CommandPalette, { useCommandPaletteShortcut } from '@/components/CommandPalette';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import { useAuthStore } from '@/store/authStore';
 import { handleSessionExpired, isTokenExpired } from '@/api/client';
@@ -26,6 +27,9 @@ export default function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  useCommandPaletteShortcut(openPalette);
 
   const { isAuthenticated, token, checkTokenExpiry, hasAdminPageRole, fetchProfile, applyProfile } = useAuthStore();
   // SSO return (legacy rootStore.getUserProfileAndPolicy on load): the IdP round-trip leaves only the
@@ -119,7 +123,8 @@ export default function MainLayout() {
   return (
     <ConfigProvider theme={themeConfig} locale={antdLocale}>
       <Layout style={{ minHeight: '100vh', background: contentBg }}>
-        <GlobalHeader onToggleSidebar={handleToggle} isMobile={isMobile} />
+        <GlobalHeader onToggleSidebar={handleToggle} onOpenSearch={openPalette} isMobile={isMobile} />
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
         <Layout style={{ background: contentBg }}>
           {isMobile ? (
             <Drawer

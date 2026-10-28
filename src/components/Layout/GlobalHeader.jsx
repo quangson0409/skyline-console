@@ -13,6 +13,7 @@ import {
   AppstoreOutlined,
   UserOutlined,
   SafetyOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore, THEMES } from '@/store/themeStore';
@@ -22,8 +23,9 @@ import SelectLang from '@/components/SelectLang';
 import useActionRunner from '@/components/Action/useActionRunner';
 import { openRcAction, cloudsYamlAction, tokenAction } from './accountActions';
 import ProjectSwitcher from './ProjectSwitcher';
+import { isMac } from '@/components/CommandPalette';
 
-export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
+export default function GlobalHeader({ onToggleSidebar, onOpenSearch, isMobile = false }) {
   const navigate = useNavigate();
   const { handleAction, actionModal } = useActionRunner();
   const location = useLocation();
@@ -269,8 +271,49 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
         )}
       </div>
 
-      {/* Right Side: Scope Toggle, SelectLang, Theme Switcher, Avatar */}
+      {/* Right Side: Search, Scope Toggle, SelectLang, Theme Switcher, Avatar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 12 }}>
+        {/* Command palette trigger (also Ctrl+K / Cmd+K) */}
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label={t('Search')}
+          aria-keyshortcuts={isMac() ? 'Meta+K' : 'Control+K'}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            height: 30,
+            padding: isMobile ? '0 8px' : '0 8px 0 10px',
+            minWidth: isMobile ? 0 : 200,
+            borderRadius: 6,
+            border: isDark ? '1px solid #334155' : '1px solid #e2e8f0',
+            background: isDark ? '#1e293b' : '#f8fafc',
+            color: isDark ? '#94a3b8' : '#64748b',
+            fontSize: 13,
+            cursor: 'pointer',
+          }}
+        >
+          <SearchOutlined />
+          {!isMobile && (
+            <>
+              <span style={{ flex: 1, textAlign: 'left' }}>{t('Search')}…</span>
+              <kbd
+                style={{
+                  fontFamily: 'inherit',
+                  fontSize: 11,
+                  padding: '1px 5px',
+                  borderRadius: 4,
+                  border: isDark ? '1px solid #475569' : '1px solid #cbd5e1',
+                  background: isDark ? '#0f172a' : '#ffffff',
+                }}
+              >
+                {isMac() ? '⌘K' : 'Ctrl K'}
+              </kbd>
+            </>
+          )}
+        </button>
+
         {/* Project / Administrator Scope Switcher (legacy: only users with system admin/reader role) */}
         {!hasAdminPageRole && !isAdmin ? null : isAdmin ? (
           <Button
