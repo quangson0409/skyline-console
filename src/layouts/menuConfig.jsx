@@ -15,6 +15,7 @@ import {
   LockOutlined,
   DashboardOutlined,
   ToolOutlined,
+  ThunderboltOutlined,
 } from '@ant-design/icons';
 
 /**
@@ -644,6 +645,33 @@ export const getAdminMenu = (t = (s) => s) => [
       },
     ],
   },
+  {
+    key: 'optimizationAdmin',
+    label: t('Optimization'),
+    icon: <ThunderboltOutlined />,
+    children: [
+      {
+        key: '/optimization/audit-templates-admin',
+        path: '/optimization/audit-templates-admin',
+        label: t('Audit Templates'),
+      },
+      {
+        key: '/optimization/audits-admin',
+        path: '/optimization/audits-admin',
+        label: t('Audits'),
+      },
+      {
+        key: '/optimization/action-plans-admin',
+        path: '/optimization/action-plans-admin',
+        label: t('Action Plans'),
+      },
+      {
+        key: '/optimization/goals-admin',
+        path: '/optimization/goals-admin',
+        label: t('Goals & Strategies'),
+      },
+    ],
+  },
 ];
 
 /**
@@ -691,6 +719,7 @@ export const MENU_ENDPOINTS = {
   '/network/firewall-admin': 'neutron_firewall',
   '/network/dns-admin': 'designate',
   '/ha': 'masakari',
+  '/optimization': 'watcher',
 };
 
 /** Endpoint a path depends on, or null (longest matching key wins) */

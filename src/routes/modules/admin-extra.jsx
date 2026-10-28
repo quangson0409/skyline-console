@@ -28,6 +28,15 @@ const RecycleBinList = lazy(() => import('@/pages/Management/RecycleBin/RecycleB
 const AuditLogList = lazy(() => import('@/pages/Management/AuditLogs/AuditLogList'));
 const RecycleBinDetail = lazy(() => import('@/pages/Management/RecycleBin/RecycleBinDetail'));
 
+/* Optimization (Watcher - OpenStack Optimization Service) */
+const AuditTemplateList = lazy(() => import('@/pages/Optimization/AuditTemplates/AuditTemplateList'));
+const AuditTemplateDetail = lazy(() => import('@/pages/Optimization/AuditTemplates/AuditTemplateDetail'));
+const AuditList = lazy(() => import('@/pages/Optimization/Audits/AuditList'));
+const AuditDetail = lazy(() => import('@/pages/Optimization/Audits/AuditDetail'));
+const ActionPlanList = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanList'));
+const ActionPlanDetail = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanDetail'));
+const GoalList = lazy(() => import('@/pages/Optimization/Goals/GoalList'));
+
 export default [
   { path: 'ha/segments-admin', component: SegmentList },
   { path: 'ha/segments-admin/create-step-admin', component: SegmentCreate },
@@ -57,4 +66,13 @@ export default [
   // audit trail written by audit-proxy: own activity / all users (administrators)
   { path: 'management/audit-logs', component: AuditLogList },
   { path: 'management/audit-logs-admin', component: AuditLogList },
+
+  // Watcher Optimization routes (Admin)
+  { path: 'optimization/audit-templates-admin', component: AuditTemplateList },
+  { path: 'optimization/audit-templates-admin/detail/:id', component: AuditTemplateDetail },
+  { path: 'optimization/audits-admin', component: AuditList },
+  { path: 'optimization/audits-admin/detail/:id', component: AuditDetail },
+  { path: 'optimization/action-plans-admin', component: ActionPlanList },
+  { path: 'optimization/action-plans-admin/detail/:id', component: ActionPlanDetail },
+  { path: 'optimization/goals-admin', component: GoalList },
 ];

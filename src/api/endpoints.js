@@ -24,6 +24,8 @@ export const SERVICE_VERSIONS = {
   magnum: 'v1',
   designate: 'v2',
   masakari: 'v1',
+  watcher: 'v1',
+  'infra-optim': 'v1',
   zaqar: 'v2',
   placement: '',
 };
@@ -71,6 +73,18 @@ const stripApiPrefix = (url = '') => url.replace(/^(https?:\/\/[^/]+)?\/api(?=\/
 export const serviceEndpoint = (service) => {
   const endpoints = loadEndpoints();
   if (endpoints[service]) return stripApiPrefix(endpoints[service]).replace(/\/$/, '');
+
+  // Alias lookup for watcher / infra-optim
+  if (service === 'watcher' || service === 'infra-optim') {
+    const ep =
+      endpoints.watcher ||
+      endpoints['infra-optim'] ||
+      endpoints.infra_optim ||
+      endpoints.watcher_api ||
+      endpoints['watcher-api'];
+    if (ep) return stripApiPrefix(ep).replace(/\/$/, '');
+  }
+
   return `/openstack/${getRegion()}/${service}`;
 };
 
@@ -85,6 +99,18 @@ export const serviceBase = (service) => {
 export const hasEndpoint = (service) => {
   const endpoints = loadEndpoints();
   if (Object.keys(endpoints).length === 0) return true; // unknown catalog -> optimistic
+
+  // Watcher aliases: in Keystone catalog, Watcher type is 'infra-optim' while service name is 'watcher'
+  if (service === 'watcher' || service === 'infra-optim') {
+    return Boolean(
+      endpoints.watcher ||
+      endpoints['infra-optim'] ||
+      endpoints.infra_optim ||
+      endpoints.watcher_api ||
+      endpoints['watcher-api']
+    );
+  }
+
   return Boolean(endpoints[service]);
 };
 
