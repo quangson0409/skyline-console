@@ -46,5 +46,9 @@
   "Open Network Detail": "Open Network Detail",
   "Probe": "Probe",
   "Test Packet & Bandwidth Probe": "Test Packet & Bandwidth Probe",
-  "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above.": "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above."
+  "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above.": "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above.",
+  "Measuring...": "Measuring...",
+  "Avg since boot": "Avg since boot",
+  "Total {bytes} · {packets} packets": "Total {bytes} · {packets} packets",
+  "Errors {rx} / {tx}": "Errors {rx} / {tx}"
 }

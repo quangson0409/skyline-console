@@ -46,5 +46,9 @@
   "Open Network Detail": "Mở chi tiết mạng",
   "Probe": "Kiểm tra",
   "Test Packet & Bandwidth Probe": "Kiểm tra gói tin & băng thông",
-  "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above.": "Máy ảo này chưa gắn card mạng. Kéo cổng SDN của nó vào một Subnet hoặc bấm \"+ Connect SDN NIC\" ở trên."
+  "This instance has no NIC attached. Drag its SDN port to a Subnet or click \"+ Connect SDN NIC\" above.": "Máy ảo này chưa gắn card mạng. Kéo cổng SDN của nó vào một Subnet hoặc bấm \"+ Connect SDN NIC\" ở trên.",
+  "Measuring...": "Đang đo...",
+  "Avg since boot": "TB từ lúc khởi động",
+  "Total {bytes} · {packets} packets": "Tổng {bytes} · {packets} gói",
+  "Errors {rx} / {tx}": "Lỗi {rx} / {tx}"
 }

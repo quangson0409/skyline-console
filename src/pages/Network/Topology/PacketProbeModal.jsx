@@ -29,16 +29,37 @@ import { monitorApi } from '@/api/monitor';
 import { novaApi } from '@/api/nova';
 import { t } from '@/core/i18n';
 import { ethertypeOf, evaluateIngress, ruleSource } from './probeRules';
+import {
+  averageBps,
+  bpsBetween,
+  formatBytes,
+  formatCount,
+  formatRate,
+  lossPercent,
+  nicCounters,
+  pickNic,
+} from './probeTelemetry';
 
 const LIVE_INTERVAL_MS = 5000;
+// second sample shortly after opening, so a rate shows without waiting a full live interval
+const FIRST_RATE_DELAY_MS = 2000;
 const STEP_DELAY_MS = 180;
-const EMPTY_METRICS = { rxMbps: null, txMbps: null, rxDrop: null, txDrop: null, lossPct: null };
+const EMPTY_METRICS = {
+  rxBps: null,
+  txBps: null,
+  rxAvgBps: null,
+  txAvgBps: null,
+  rxBytes: null,
+  txBytes: null,
+  rxPackets: null,
+  txPackets: null,
+  rxDrop: null,
+  txDrop: null,
+  rxErrors: null,
+  txErrors: null,
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// bits per second between two cumulative byte counters, in Mbps
-const mbpsBetween = (cur, prev, seconds) =>
-  prev == null || seconds <= 0.5 ? null : +((Math.max(0, cur - prev) * 8) / (seconds * 1e6)).toFixed(2);
 
 const promValue = (res) => {
   const v = Number(res?.data?.result?.[0]?.value?.[1]);
@@ -89,10 +110,7 @@ export default function PacketProbeModal({
     () => vmPorts.find((p) => (p.fixed_ips || []).some((ip) => ip.ip_address === fixedIp)) || vmPorts[0] || null,
     [vmPorts, fixedIp]
   );
-  const network = useMemo(
-    () => networks.find((n) => n.id === probePort?.network_id) || null,
-    [networks, probePort]
-  );
+  const network = useMemo(() => networks.find((n) => n.id === probePort?.network_id) || null, [networks, probePort]);
   const ethertype = ethertypeOf(fixedIp);
 
   const portGroups = useMemo(() => {
@@ -114,24 +132,19 @@ export default function PacketProbeModal({
 
   const readNova = async () => {
     const data = await novaApi.getServerDiagnostics(vmId);
-    const nics = Array.isArray(data?.nic_details) ? data.nic_details : [];
-    const nic = nics.find((n) => n.mac_address && n.mac_address === probePort?.mac_address) || nics[0];
+    const nic = pickNic(data, probePort?.mac_address);
     if (!nic) return false;
+    const c = nicCounters(nic);
     const now = performance.now();
-    const rxOctets = Number(nic.rx_octets) || 0;
-    const txOctets = Number(nic.tx_octets) || 0;
     const prev = lastSampleRef.current?.vmId === vmId ? lastSampleRef.current : null;
     const seconds = prev ? (now - prev.time) / 1000 : 0;
-    lastSampleRef.current = { vmId, time: now, rxOctets, txOctets };
-    const rxPackets = Number(nic.rx_packets) || 0;
-    const rxDrop = nic.rx_drop == null ? null : Number(nic.rx_drop);
-    const txDrop = nic.tx_drop == null ? null : Number(nic.tx_drop);
+    lastSampleRef.current = { vmId, time: now, rxBytes: c.rxBytes, txBytes: c.txBytes };
     setMetrics((m) => ({
-      rxMbps: mbpsBetween(rxOctets, prev?.rxOctets, seconds) ?? m.rxMbps,
-      txMbps: mbpsBetween(txOctets, prev?.txOctets, seconds) ?? m.txMbps,
-      rxDrop,
-      txDrop,
-      lossPct: rxDrop != null && rxPackets + rxDrop > 0 ? +((rxDrop / (rxPackets + rxDrop)) * 100).toFixed(2) : null,
+      ...c,
+      rxBps: bpsBetween(c.rxBytes, prev?.rxBytes, seconds) ?? m.rxBps,
+      txBps: bpsBetween(c.txBytes, prev?.txBytes, seconds) ?? m.txBps,
+      rxAvgBps: averageBps(c.rxBytes, data?.uptime),
+      txAvgBps: averageBps(c.txBytes, data?.uptime),
     }));
     setTelemetrySource('nova');
     return true;
@@ -146,11 +159,7 @@ export default function PacketProbeModal({
     const rxBps = promValue(rx);
     const txBps = promValue(tx);
     if (rxBps == null && txBps == null) return false;
-    setMetrics((m) => ({
-      ...m,
-      rxMbps: rxBps == null ? null : +(rxBps / 1e6).toFixed(2),
-      txMbps: txBps == null ? null : +(txBps / 1e6).toFixed(2),
-    }));
+    setMetrics((m) => ({ ...m, rxBps, txBps }));
     setTelemetrySource('prometheus');
     return true;
   };
@@ -204,7 +213,13 @@ export default function PacketProbeModal({
     setIsTestingTraversal(true);
     setTestResult(null);
 
-    const result = evaluateIngress({ port: probePort, groups: portGroups, protocol: proto, portNumber: portNum, ethertype });
+    const result = evaluateIngress({
+      port: probePort,
+      groups: portGroups,
+      protocol: proto,
+      portNumber: portNum,
+      ethertype,
+    });
     const lastStep = result.verdict === 'allowed' ? 5 : 4;
     for (let step = 1; step <= lastStep; step += 1) {
       setTraversalStep(step);
@@ -221,7 +236,8 @@ export default function PacketProbeModal({
     if (showNotification) {
       const port = proto === 'icmp' ? 'ICMP' : portNum;
       if (result.verdict === 'allowed') message.success(t('Port {port} is allowed by the security groups', { port }));
-      else if (result.verdict === 'blocked') message.warning(t('Port {port} is blocked by the security groups', { port }));
+      else if (result.verdict === 'blocked')
+        message.warning(t('Port {port} is blocked by the security groups', { port }));
       else message.info(t('Security groups of this instance could not be checked'));
     }
   };
@@ -236,10 +252,11 @@ export default function PacketProbeModal({
     setTraversalStep(null);
     setIsTestingTraversal(false);
     setTestResult(null);
-    if (open) {
-      fetchTelemetry();
-      executeTraversalTest(testPort, protocol, false);
-    }
+    if (!open) return undefined;
+    fetchTelemetry();
+    executeTraversalTest(testPort, protocol, false);
+    const second = setTimeout(fetchTelemetry, FIRST_RATE_DELAY_MS);
+    return () => clearTimeout(second);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, vmId]);
 
@@ -294,7 +311,11 @@ export default function PacketProbeModal({
         <div className="font-mono" style={{ fontSize: 20, fontWeight: 800, color, marginTop: 4 }}>
           {value}
         </div>
-        <div style={{ fontSize: 11, color: '#64748B', marginTop: 6, fontWeight: 500 }}>{footer}</div>
+        {[].concat(footer).map((line, i) => (
+          <div key={i} style={{ fontSize: 11, color: '#64748B', marginTop: i ? 2 : 6, fontWeight: 500 }}>
+            {line}
+          </div>
+        ))}
       </div>
     </Col>
   );
@@ -303,10 +324,23 @@ export default function PacketProbeModal({
     telemetrySource === 'nova'
       ? t('Nova diagnostics counters')
       : telemetrySource === 'prometheus'
-      ? t('Prometheus libvirt metrics')
-      : telemetrySource === 'none'
-      ? t('No telemetry source')
-      : t('Loading...');
+        ? t('Prometheus libvirt metrics')
+        : telemetrySource === 'none'
+          ? t('No telemetry source')
+          : t('Loading...');
+
+  // Nova: current rate needs two samples, so also show the average since boot and the totals
+  const rateFooter = (dir) => {
+    if (telemetrySource !== 'nova') return telemetryFooter;
+    const rate = metrics[`${dir}Bps`];
+    return [
+      `${rate == null ? `${t('Measuring...')} · ` : ''}${t('Avg since boot')} ${formatRate(metrics[`${dir}AvgBps`])}`,
+      t('Total {bytes} · {packets} packets', {
+        bytes: formatBytes(metrics[`${dir}Bytes`]),
+        packets: formatCount(metrics[`${dir}Packets`]),
+      }),
+    ];
+  };
 
   return (
     <Modal
@@ -373,15 +407,20 @@ export default function PacketProbeModal({
           </div>
 
           <Row gutter={[12, 12]}>
-            {metricCard(t('Download (Rx Rate)'), show(metrics.rxMbps, ' Mbps'), '#0D9488', telemetryFooter)}
-            {metricCard(t('Upload (Tx Rate)'), show(metrics.txMbps, ' Mbps'), '#0068FF', telemetryFooter)}
+            {metricCard(t('Download (Rx Rate)'), formatRate(metrics.rxBps), '#0D9488', rateFooter('rx'))}
+            {metricCard(t('Upload (Tx Rate)'), formatRate(metrics.txBps), '#0068FF', rateFooter('tx'))}
             {metricCard(
               t('Dropped Packets (Rx / Tx)'),
               metrics.rxDrop == null && metrics.txDrop == null
                 ? '—'
                 : `${show(metrics.rxDrop)} / ${show(metrics.txDrop)}`,
               '#D97706',
-              metrics.lossPct == null ? t('Nova diagnostics only') : t('Rx loss {pct}%', { pct: metrics.lossPct })
+              telemetrySource === 'nova'
+                ? [
+                    t('Errors {rx} / {tx}', { rx: show(metrics.rxErrors), tx: show(metrics.txErrors) }),
+                    t('Rx loss {pct}%', { pct: +(lossPercent(metrics) ?? 0).toFixed(3) }),
+                  ]
+                : t('Nova diagnostics only')
             )}
             {metricCard(
               t('Network MTU'),
@@ -465,15 +504,15 @@ export default function PacketProbeModal({
                 isTestingTraversal && traversalStep === 4
                   ? 'INSPECTING...'
                   : testResult
-                  ? { allowed: 'PASSED', blocked: 'DROPPED', unknown: 'UNKNOWN' }[testResult.verdict]
-                  : 'READY'
+                    ? { allowed: 'PASSED', blocked: 'DROPPED', unknown: 'UNKNOWN' }[testResult.verdict]
+                    : 'READY'
               }
               tagColor={
                 isTestingTraversal && traversalStep === 4
                   ? 'processing'
                   : testResult
-                  ? { allowed: 'green', blocked: 'red', unknown: 'orange' }[testResult.verdict]
-                  : 'default'
+                    ? { allowed: 'green', blocked: 'red', unknown: 'orange' }[testResult.verdict]
+                    : 'default'
               }
               meta={probePort ? t('{count} ingress rules', { count: ingressRuleCount }) : null}
               isCurrentStep={traversalStep === 4}
@@ -494,17 +533,17 @@ export default function PacketProbeModal({
                 isTestingTraversal && traversalStep === 5
                   ? 'DELIVERING...'
                   : testResult
-                  ? testResult.verdict === 'allowed'
-                    ? 'REACHABLE'
-                    : 'UNREACHABLE'
-                  : 'LISTENING'
+                    ? testResult.verdict === 'allowed'
+                      ? 'REACHABLE'
+                      : 'UNREACHABLE'
+                    : 'LISTENING'
               }
               tagColor={
                 isTestingTraversal && traversalStep === 5
                   ? 'processing'
                   : testResult?.verdict === 'allowed'
-                  ? 'green'
-                  : 'default'
+                    ? 'green'
+                    : 'default'
               }
               isCurrentStep={traversalStep === 5}
               isFailed={failed}
@@ -570,12 +609,12 @@ export default function PacketProbeModal({
                     {p === 22
                       ? '22 (SSH)'
                       : p === 80
-                      ? '80 (HTTP)'
-                      : p === 443
-                      ? '443 (HTTPS)'
-                      : p === 3389
-                      ? '3389 (RDP)'
-                      : p}
+                        ? '80 (HTTP)'
+                        : p === 443
+                          ? '443 (HTTPS)'
+                          : p === 3389
+                            ? '3389 (RDP)'
+                            : p}
                   </Button>
                 ))}
               </Space>
@@ -592,9 +631,7 @@ export default function PacketProbeModal({
             </Button>
           </div>
 
-          {testResult && (
-            <ResultAlert verdict={testResult.verdict} text={testResult.message} isDark={isDark} />
-          )}
+          {testResult && <ResultAlert verdict={testResult.verdict} text={testResult.message} isDark={isDark} />}
         </div>
       </div>
     </Modal>
@@ -602,9 +639,30 @@ export default function PacketProbeModal({
 }
 
 const VERDICT_STYLE = {
-  allowed: { icon: CheckCircleFilled, accent: '#10B981', bg: '#ECFDF5', bgDark: 'rgba(16, 185, 129, 0.15)', fg: '#065F46', fgDark: '#34D399' },
-  blocked: { icon: CloseCircleFilled, accent: '#EF4444', bg: '#FEF2F2', bgDark: 'rgba(239, 68, 68, 0.15)', fg: '#991B1B', fgDark: '#F87171' },
-  unknown: { icon: QuestionCircleFilled, accent: '#F59E0B', bg: '#FFFBEB', bgDark: 'rgba(245, 158, 11, 0.15)', fg: '#92400E', fgDark: '#FBBF24' },
+  allowed: {
+    icon: CheckCircleFilled,
+    accent: '#10B981',
+    bg: '#ECFDF5',
+    bgDark: 'rgba(16, 185, 129, 0.15)',
+    fg: '#065F46',
+    fgDark: '#34D399',
+  },
+  blocked: {
+    icon: CloseCircleFilled,
+    accent: '#EF4444',
+    bg: '#FEF2F2',
+    bgDark: 'rgba(239, 68, 68, 0.15)',
+    fg: '#991B1B',
+    fgDark: '#F87171',
+  },
+  unknown: {
+    icon: QuestionCircleFilled,
+    accent: '#F59E0B',
+    bg: '#FFFBEB',
+    bgDark: 'rgba(245, 158, 11, 0.15)',
+    fg: '#92400E',
+    fgDark: '#FBBF24',
+  },
 };
 
 function ResultAlert({ verdict, text, isDark }) {
@@ -629,7 +687,18 @@ function ResultAlert({ verdict, text, isDark }) {
   );
 }
 
-function HopCard({ index, icon, title, desc, tag, tagColor, meta, isCurrentStep = false, isFailed = false, isDark = false }) {
+function HopCard({
+  index,
+  icon,
+  title,
+  desc,
+  tag,
+  tagColor,
+  meta,
+  isCurrentStep = false,
+  isFailed = false,
+  isDark = false,
+}) {
   const dimmed = isFailed && index === 5;
   return (
     <div
@@ -644,17 +713,17 @@ function HopCard({ index, icon, title, desc, tag, tagColor, meta, isCurrentStep 
             ? 'rgba(0, 104, 255, 0.2)'
             : '#EFF6FF'
           : dimmed
-          ? isDark
-            ? 'rgba(239, 68, 68, 0.08)'
-            : '#FFF5F5'
-          : isDark
-          ? '#1E293B'
-          : '#FFFFFF',
+            ? isDark
+              ? 'rgba(239, 68, 68, 0.08)'
+              : '#FFF5F5'
+            : isDark
+              ? '#1E293B'
+              : '#FFFFFF',
         border: isCurrentStep
           ? '1.5px solid #0068FF'
           : dimmed
-          ? '1px dashed #FCA5A5'
-          : `1px solid ${isDark ? '#334155' : '#E2E8F0'}`,
+            ? '1px dashed #FCA5A5'
+            : `1px solid ${isDark ? '#334155' : '#E2E8F0'}`,
         boxShadow: isCurrentStep ? '0 0 12px rgba(0, 104, 255, 0.35)' : undefined,
         transition: 'all 0.2s ease',
         opacity: dimmed ? 0.6 : 1,
