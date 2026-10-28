@@ -1,0 +1,7 @@
+# Keep LF everywhere (deploy scripts run on Linux, Docker builds read these files);
+# overrides core.autocrlf=true on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

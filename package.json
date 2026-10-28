@@ -6,12 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@ant-design/icons": "^5.5.1",
     "@xterm/xterm": "^5.5.0",
-    "antd": "^5.21.6",
+    "antd": "^5.25.0",
     "axios": "^1.7.7",
     "dayjs": "^1.11.23",
     "js-yaml": "^4.1.0",
@@ -22,8 +27,15 @@
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "9.13.0",
     "@vitejs/plugin-react": "^4.3.3",
+    "eslint": "9.13.0",
+    "eslint-plugin-react": "7.37.2",
+    "eslint-plugin-react-hooks": "5.0.0",
+    "globals": "15.11.0",
     "playwright": "^1.64.0",
-    "vite": "^5.4.10"
+    "prettier": "3.3.3",
+    "vite": "^5.4.10",
+    "vitest": "2.1.4"
   }
 }
