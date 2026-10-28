@@ -3,9 +3,8 @@ import { serviceBase, versionHeaders } from './endpoints';
 
 /**
  * OpenStack Nova Compute API (v2.1)
- * Path: /api/openstack/regionone/nova/v2.1
+ * Base path resolved per call from the service catalog, e.g. /openstack/<region>/nova/v2.1
  */
-const BASE_PATH = '/openstack/regionone/nova/v2.1';
 const novaV = () => serviceBase('nova');
 const novaConf = (extra = {}) => ({
   ...extra,
@@ -14,131 +13,134 @@ const novaConf = (extra = {}) => ({
 
 export const novaApi = {
   // Servers / Instances
-  listServers: (params) => apiClient.get(`${BASE_PATH}/servers/detail`, { params }),
-  getServer: (id) => apiClient.get(`${BASE_PATH}/servers/${id}`),
-  createServer: (data) => apiClient.post(`${BASE_PATH}/servers`, { server: data }),
-  deleteServer: (id) => apiClient.delete(`${BASE_PATH}/servers/${id}`),
-  serverAction: (id, actionData) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, actionData),
+  listServers: (params) => apiClient.get(`${novaV()}/servers/detail`, { params }),
+  getServer: (id) => apiClient.get(`${novaV()}/servers/${id}`),
+  createServer: (data) => apiClient.post(`${novaV()}/servers`, { server: data }),
+  deleteServer: (id) => apiClient.delete(`${novaV()}/servers/${id}`),
+  serverAction: (id, actionData) => apiClient.post(`${novaV()}/servers/${id}/action`, actionData),
 
   // Power & State Actions
-  startServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { 'os-start': null }),
-  stopServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { 'os-stop': null }),
+  startServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { 'os-start': null }),
+  stopServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { 'os-stop': null }),
   rebootServer: (id, type = 'SOFT') =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { reboot: { type } }),
-  pauseServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { pause: null }),
-  unpauseServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { unpause: null }),
-  lockServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { lock: null }),
-  unlockServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { unlock: null }),
-  suspendServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { suspend: null }),
-  resumeServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { resume: null }),
-  shelveServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { shelve: null }),
-  unshelveServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { unshelve: null }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { reboot: { type } }),
+  pauseServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { pause: null }),
+  unpauseServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { unpause: null }),
+  lockServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { lock: null }),
+  unlockServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { unlock: null }),
+  suspendServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { suspend: null }),
+  resumeServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { resume: null }),
+  shelveServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { shelve: null }),
+  unshelveServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { unshelve: null }),
   rescueServer: (id, rescue_image_ref) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { rescue: rescue_image_ref ? { rescue_image_ref } : null }),
-  unrescueServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { unrescue: null }),
-  rebuildServer: (id, data) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { rebuild: data }),
-  updateServer: (id, data) => apiClient.put(`${BASE_PATH}/servers/${id}`, { server: data }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { rescue: rescue_image_ref ? { rescue_image_ref } : null }),
+  unrescueServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { unrescue: null }),
+  rebuildServer: (id, data) => apiClient.post(`${novaV()}/servers/${id}/action`, { rebuild: data }),
+  updateServer: (id, data) => apiClient.put(`${novaV()}/servers/${id}`, { server: data }),
 
   // Resizing & Configuration
   resizeServer: (id, flavorRef) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { resize: { flavorRef } }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { resize: { flavorRef } }),
   confirmResizeServer: (id) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { confirmResize: null }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { confirmResize: null }),
   revertResizeServer: (id) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { revertResize: null }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { revertResize: null }),
   changePasswordServer: (id, adminPass) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { changePassword: { adminPass } }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { changePassword: { adminPass } }),
   createSnapshot: (id, name, metadata = {}) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { createImage: { name, metadata } }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { createImage: { name, metadata } }),
 
   // Attachments (Volumes & Network Interfaces)
   attachVolume: (id, volumeId) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/os-volume_attachments`, {
+    apiClient.post(`${novaV()}/servers/${id}/os-volume_attachments`, {
       volumeAttachment: { volumeId },
     }),
   detachVolume: (id, volumeId) =>
-    apiClient.delete(`${BASE_PATH}/servers/${id}/os-volume_attachments/${volumeId}`),
+    apiClient.delete(`${novaV()}/servers/${id}/os-volume_attachments/${volumeId}`),
   listAttachedVolumes: (id) =>
-    apiClient.get(`${BASE_PATH}/servers/${id}/os-volume_attachments`),
+    apiClient.get(`${novaV()}/servers/${id}/os-volume_attachments`),
   attachInterface: (id, data) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/os-interface`, { interfaceAttachment: data }),
+    apiClient.post(`${novaV()}/servers/${id}/os-interface`, { interfaceAttachment: data }),
   detachInterface: (id, portId) =>
-    apiClient.delete(`${BASE_PATH}/servers/${id}/os-interface/${portId}`),
+    apiClient.delete(`${novaV()}/servers/${id}/os-interface/${portId}`),
   listInterfaces: (id) =>
-    apiClient.get(`${BASE_PATH}/servers/${id}/os-interface`),
+    apiClient.get(`${novaV()}/servers/${id}/os-interface`),
 
   // Security Groups Attachment
   addSecurityGroup: (id, name) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { addSecurityGroup: { name } }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { addSecurityGroup: { name } }),
   removeSecurityGroup: (id, name) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, { removeSecurityGroup: { name } }),
+    apiClient.post(`${novaV()}/servers/${id}/action`, { removeSecurityGroup: { name } }),
 
   // Metadata & Tags
   setServerTags: (id, tags = []) =>
-    apiClient.put(`${BASE_PATH}/servers/${id}/tags`, { tags }),
+    apiClient.put(`${novaV()}/servers/${id}/tags`, { tags }),
 
   // Admin Actions (Require Administrator Role)
-  migrateServer: (id) => apiClient.post(`${BASE_PATH}/servers/${id}/action`, { migrate: null }),
+  migrateServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { migrate: null }),
   liveMigrateServer: (id, host = null) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, {
+    apiClient.post(`${novaV()}/servers/${id}/action`, {
       'os-migrateLive': { host, block_migration: 'auto' },
     }),
   resetServerState: (id, state = 'active') =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, {
+    apiClient.post(`${novaV()}/servers/${id}/action`, {
       'os-resetState': { state },
     }),
 
   // Console & Logs
   getVncConsole: (id) =>
-    apiClient.post(`${BASE_PATH}/servers/${id}/action`, {
+    apiClient.post(`${novaV()}/servers/${id}/action`, {
       'os-getVNCConsole': { type: 'novnc' },
     }),
+  // Hypervisor diagnostics (admin-only by default policy). Microversion >= 2.48 standardizes
+  // nic_details: rx_octets, tx_octets, rx_packets, tx_packets, rx_drop, tx_drop
+  getServerDiagnostics: (id) => apiClient.get(`${novaV()}/servers/${id}/diagnostics`, novaConf()),
   getServerActionRecords: (id) =>
-    apiClient.get(`${BASE_PATH}/servers/${id}/os-instance-actions`),
+    apiClient.get(`${novaV()}/servers/${id}/os-instance-actions`),
 
   // Flavors
-  listFlavors: (params) => apiClient.get(`${BASE_PATH}/flavors/detail`, { params }),
-  getFlavor: (id) => apiClient.get(`${BASE_PATH}/flavors/${id}`),
-  createFlavor: (data) => apiClient.post(`${BASE_PATH}/flavors`, { flavor: data }),
-  deleteFlavor: (id) => apiClient.delete(`${BASE_PATH}/flavors/${id}`),
-  getFlavorExtraSpecs: (id) => apiClient.get(`${BASE_PATH}/flavors/${id}/os-extra_specs`),
+  listFlavors: (params) => apiClient.get(`${novaV()}/flavors/detail`, { params }),
+  getFlavor: (id) => apiClient.get(`${novaV()}/flavors/${id}`),
+  createFlavor: (data) => apiClient.post(`${novaV()}/flavors`, { flavor: data }),
+  deleteFlavor: (id) => apiClient.delete(`${novaV()}/flavors/${id}`),
+  getFlavorExtraSpecs: (id) => apiClient.get(`${novaV()}/flavors/${id}/os-extra_specs`),
   setFlavorExtraSpecs: (id, extra_specs) =>
-    apiClient.post(`${BASE_PATH}/flavors/${id}/os-extra_specs`, { extra_specs }),
-  getFlavorAccess: (id) => apiClient.get(`${BASE_PATH}/flavors/${id}/os-flavor-access`),
+    apiClient.post(`${novaV()}/flavors/${id}/os-extra_specs`, { extra_specs }),
+  getFlavorAccess: (id) => apiClient.get(`${novaV()}/flavors/${id}/os-flavor-access`),
   addFlavorAccess: (id, tenant_id) =>
-    apiClient.post(`${BASE_PATH}/flavors/${id}/action`, { addTenantAccess: { tenant: tenant_id } }),
+    apiClient.post(`${novaV()}/flavors/${id}/action`, { addTenantAccess: { tenant: tenant_id } }),
   removeFlavorAccess: (id, tenant_id) =>
-    apiClient.post(`${BASE_PATH}/flavors/${id}/action`, { removeTenantAccess: { tenant: tenant_id } }),
+    apiClient.post(`${novaV()}/flavors/${id}/action`, { removeTenantAccess: { tenant: tenant_id } }),
 
   // Keypairs
-  listKeypairs: () => apiClient.get(`${BASE_PATH}/os-keypairs`),
-  createKeypair: (data) => apiClient.post(`${BASE_PATH}/os-keypairs`, { keypair: data }),
-  deleteKeypair: (name) => apiClient.delete(`${BASE_PATH}/os-keypairs/${name}`),
+  listKeypairs: () => apiClient.get(`${novaV()}/os-keypairs`),
+  createKeypair: (data) => apiClient.post(`${novaV()}/os-keypairs`, { keypair: data }),
+  deleteKeypair: (name) => apiClient.delete(`${novaV()}/os-keypairs/${name}`),
 
   // Server Groups
-  listServerGroups: () => apiClient.get(`${BASE_PATH}/os-server-groups`),
-  getServerGroup: (id) => apiClient.get(`${BASE_PATH}/os-server-groups/${id}`),
-  createServerGroup: (data) => apiClient.post(`${BASE_PATH}/os-server-groups`, { server_group: data }),
-  deleteServerGroup: (id) => apiClient.delete(`${BASE_PATH}/os-server-groups/${id}`),
+  listServerGroups: () => apiClient.get(`${novaV()}/os-server-groups`),
+  getServerGroup: (id) => apiClient.get(`${novaV()}/os-server-groups/${id}`),
+  createServerGroup: (data) => apiClient.post(`${novaV()}/os-server-groups`, { server_group: data }),
+  deleteServerGroup: (id) => apiClient.delete(`${novaV()}/os-server-groups/${id}`),
 
   // Host Aggregates
-  listAggregates: () => apiClient.get(`${BASE_PATH}/os-aggregates`),
-  createAggregate: (data) => apiClient.post(`${BASE_PATH}/os-aggregates`, { aggregate: data }),
-  deleteAggregate: (id) => apiClient.delete(`${BASE_PATH}/os-aggregates/${id}`),
+  listAggregates: () => apiClient.get(`${novaV()}/os-aggregates`),
+  createAggregate: (data) => apiClient.post(`${novaV()}/os-aggregates`, { aggregate: data }),
+  deleteAggregate: (id) => apiClient.delete(`${novaV()}/os-aggregates/${id}`),
   addHostToAggregate: (id, host) =>
-    apiClient.post(`${BASE_PATH}/os-aggregates/${id}/action`, { add_host: { host } }),
+    apiClient.post(`${novaV()}/os-aggregates/${id}/action`, { add_host: { host } }),
   removeHostFromAggregate: (id, host) =>
-    apiClient.post(`${BASE_PATH}/os-aggregates/${id}/action`, { remove_host: { host } }),
+    apiClient.post(`${novaV()}/os-aggregates/${id}/action`, { remove_host: { host } }),
 
   // Hypervisors, Services & Quota
-  listHypervisors: () => apiClient.get(`${BASE_PATH}/os-hypervisors/detail`),
-  listAvailabilityZones: () => apiClient.get(`${BASE_PATH}/os-availability-zone`),
-  listServices: (params) => apiClient.get(`${BASE_PATH}/os-services`, { params }),
+  listHypervisors: () => apiClient.get(`${novaV()}/os-hypervisors/detail`),
+  listAvailabilityZones: () => apiClient.get(`${novaV()}/os-availability-zone`),
+  listServices: (params) => apiClient.get(`${novaV()}/os-services`, { params }),
   enableService: (host, binary = 'nova-compute') =>
-    apiClient.put(`${BASE_PATH}/os-services/enable`, { host, binary }),
+    apiClient.put(`${novaV()}/os-services/enable`, { host, binary }),
   disableService: (host, binary = 'nova-compute') =>
-    apiClient.put(`${BASE_PATH}/os-services/disable`, { host, binary }),
-  getQuotaSet: (projectId) => apiClient.get(`${BASE_PATH}/os-quota-sets/${projectId}/detail`),
+    apiClient.put(`${novaV()}/os-services/disable`, { host, binary }),
+  getQuotaSet: (projectId) => apiClient.get(`${novaV()}/os-quota-sets/${projectId}/detail`),
   // ---------------------------------------------------------------------
   // Microversioned calls used by the Compute pages (port of legacy client/nova).
   // Base path resolved per call from the catalog; legacy 2.79 microversion header.
