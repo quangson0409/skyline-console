@@ -542,10 +542,26 @@ export const getAdminMenu = (t = (s) => s) => [
     icon: <DashboardOutlined />,
     children: [
       { key: '/monitor-center/overview-admin', path: '/monitor-center/overview-admin', label: t('Monitor Overview') },
-      { key: '/monitor-center/physical-node-admin', path: '/monitor-center/physical-node-admin', label: t('Physical Nodes') },
-      { key: '/monitor-center/storage-cluster-admin', path: '/monitor-center/storage-cluster-admin', label: t('Storage Clusters') },
-      { key: '/monitor-center/openstack-service-admin', path: '/monitor-center/openstack-service-admin', label: t('OpenStack Services') },
-      { key: '/monitor-center/other-service-admin', path: '/monitor-center/other-service-admin', label: t('Other Services') },
+      {
+        key: '/monitor-center/physical-node-admin',
+        path: '/monitor-center/physical-node-admin',
+        label: t('Physical Nodes'),
+      },
+      {
+        key: '/monitor-center/storage-cluster-admin',
+        path: '/monitor-center/storage-cluster-admin',
+        label: t('Storage Clusters'),
+      },
+      {
+        key: '/monitor-center/openstack-service-admin',
+        path: '/monitor-center/openstack-service-admin',
+        label: t('OpenStack Services'),
+      },
+      {
+        key: '/monitor-center/other-service-admin',
+        path: '/monitor-center/other-service-admin',
+        label: t('Other Services'),
+      },
     ],
   },
   {

@@ -110,22 +110,25 @@ export function useImages() {
     fetchImages();
   }, [fetchImages]);
 
-  const deleteImage = useCallback(async (id) => {
-    try {
-      if (isLiveApi) {
-        await glanceApi.deleteImage(id);
-        message.success(t('Image deleted from OpenStack Glance!'));
-        await fetchImages();
-      } else {
-        setImages((prev) => prev.filter((i) => i.id !== id));
-        message.success(t('Image deleted successfully!'));
+  const deleteImage = useCallback(
+    async (id) => {
+      try {
+        if (isLiveApi) {
+          await glanceApi.deleteImage(id);
+          message.success(t('Image deleted from OpenStack Glance!'));
+          await fetchImages();
+        } else {
+          setImages((prev) => prev.filter((i) => i.id !== id));
+          message.success(t('Image deleted successfully!'));
+        }
+        return true;
+      } catch (err) {
+        message.error(t('Failed to delete image: {msg}', { msg: err.message }));
+        return false;
       }
-      return true;
-    } catch (err) {
-      message.error(t('Failed to delete image: {msg}', { msg: err.message }));
-      return false;
-    }
-  }, [isLiveApi, fetchImages]);
+    },
+    [isLiveApi, fetchImages]
+  );
 
   return {
     images,

@@ -63,52 +63,58 @@ export function useKeypairs() {
     fetchKeypairs();
   }, [fetchKeypairs]);
 
-  const createKeypair = useCallback(async (values) => {
-    try {
-      if (isLiveApi) {
-        await novaApi.createKeypair({
-          keypair: {
+  const createKeypair = useCallback(
+    async (values) => {
+      try {
+        if (isLiveApi) {
+          await novaApi.createKeypair({
+            keypair: {
+              name: values.name,
+              public_key: values.publicKey || undefined,
+              key_type: values.keyType || 'ssh',
+            },
+          });
+          message.success(t('Key pair {name} created on OpenStack Nova!', { name: values.name }));
+          await fetchKeypairs();
+        } else {
+          const newKey = {
+            key: String(Date.now()),
             name: values.name,
-            public_key: values.publicKey || undefined,
-            key_type: values.keyType || 'ssh',
-          },
-        });
-        message.success(t('Key pair {name} created on OpenStack Nova!', { name: values.name }));
-        await fetchKeypairs();
-      } else {
-        const newKey = {
-          key: String(Date.now()),
-          name: values.name,
-          type: values.keyType || 'ssh',
-          fingerprint: '3b:44:a9:cc:88:77:66:55:44:33:22:11:00:ff:ee:dd',
-          createdAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
-        };
-        setKeypairs((prev) => [newKey, ...prev]);
-        message.success(t('Key pair {name} created successfully!', { name: values.name }));
+            type: values.keyType || 'ssh',
+            fingerprint: '3b:44:a9:cc:88:77:66:55:44:33:22:11:00:ff:ee:dd',
+            createdAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+          };
+          setKeypairs((prev) => [newKey, ...prev]);
+          message.success(t('Key pair {name} created successfully!', { name: values.name }));
+        }
+        return true;
+      } catch (err) {
+        message.error(t('Failed to create key pair: {msg}', { msg: err.message }));
+        return false;
       }
-      return true;
-    } catch (err) {
-      message.error(t('Failed to create key pair: {msg}', { msg: err.message }));
-      return false;
-    }
-  }, [isLiveApi, fetchKeypairs]);
+    },
+    [isLiveApi, fetchKeypairs]
+  );
 
-  const deleteKeypair = useCallback(async (name) => {
-    try {
-      if (isLiveApi) {
-        await novaApi.deleteKeypair(name);
-        message.success(t('Key pair {name} deleted from OpenStack Nova!', { name }));
-        await fetchKeypairs();
-      } else {
-        setKeypairs((prev) => prev.filter((k) => k.name !== name));
-        message.success(t('Key pair {name} deleted!', { name }));
+  const deleteKeypair = useCallback(
+    async (name) => {
+      try {
+        if (isLiveApi) {
+          await novaApi.deleteKeypair(name);
+          message.success(t('Key pair {name} deleted from OpenStack Nova!', { name }));
+          await fetchKeypairs();
+        } else {
+          setKeypairs((prev) => prev.filter((k) => k.name !== name));
+          message.success(t('Key pair {name} deleted!', { name }));
+        }
+        return true;
+      } catch (err) {
+        message.error(t('Failed to delete key pair: {msg}', { msg: err.message }));
+        return false;
       }
-      return true;
-    } catch (err) {
-      message.error(t('Failed to delete key pair: {msg}', { msg: err.message }));
-      return false;
-    }
-  }, [isLiveApi, fetchKeypairs]);
+    },
+    [isLiveApi, fetchKeypairs]
+  );
 
   return {
     keypairs,

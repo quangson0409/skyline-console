@@ -47,7 +47,11 @@ function ActionEvents({ id, requestId }) {
             { title: t('Operation Name'), dataIndex: 'event', render: (v) => events_[v] || v },
             { title: t('Start Time'), dataIndex: 'start_time', render: (v) => formatTime(v) },
             { title: t('End Time'), dataIndex: 'finish_time', render: (v) => (v ? formatTime(v) : '-') },
-            { title: t('Execution Result'), dataIndex: 'result', render: (v) => (v === 'Success' ? t('Success') : v || '-') },
+            {
+              title: t('Execution Result'),
+              dataIndex: 'result',
+              render: (v) => (v === 'Success' ? t('Success') : v || '-'),
+            },
           ]}
         />
       }
@@ -95,7 +99,13 @@ export function ActionLogs({ detail, isAdmin }) {
         },
         { title: t('Message'), dataIndex: 'message', key: 'message', render: (v) => v || '-' },
       ].filter(Boolean)}
-      filterParams={[{ name: 'action', label: t('Operation Name'), options: Object.entries(map).map(([key, label]) => ({ key, label })) }]}
+      filterParams={[
+        {
+          name: 'action',
+          label: t('Operation Name'),
+          options: Object.entries(map).map(([key, label]) => ({ key, label })),
+        },
+      ]}
     />
   );
 }
@@ -142,7 +152,16 @@ export function Logs({ detail }) {
           }}
         >
           {logs || loading ? (
-            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all', fontFamily: 'JetBrains Mono, monospace' }}>{logs}</pre>
+            <pre
+              style={{
+                margin: 0,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-all',
+                fontFamily: 'JetBrains Mono, monospace',
+              }}
+            >
+              {logs}
+            </pre>
           ) : (
             t('No Logs...')
           )}

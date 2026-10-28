@@ -31,7 +31,15 @@ const TAB_PARAMS = {
  * Current Project / Shared / External (showExternal) / All (admin) networks, selection shared
  * between the tabs.
  */
-export default function NetworkSelectTable({ value, onChange, isMulti = false, showExternal = false, hasAdminRole = false, disabledFunc, header }) {
+export default function NetworkSelectTable({
+  value,
+  onChange,
+  isMulti = false,
+  showExternal = false,
+  hasAdminRole = false,
+  disabledFunc,
+  header,
+}) {
   const { token } = theme.useToken();
   const projectId = currentProjectId();
   const tabs = useMemo(() => {
@@ -91,9 +99,15 @@ export default function NetworkSelectTable({ value, onChange, isMulti = false, s
 
   const getFilters = (key) => {
     const filters = [{ label: t('Network Name'), name: 'name' }];
-    if (key !== 'shared') filters.push({ label: t('Shared Network'), name: 'shared', options: yesNoOptions(), filterFunc: boolFilter });
+    if (key !== 'shared')
+      filters.push({ label: t('Shared Network'), name: 'shared', options: yesNoOptions(), filterFunc: boolFilter });
     if (showExternal && key !== 'external') {
-      filters.push({ label: t('External Network'), name: 'router:external', options: yesNoOptions(), filterFunc: boolFilter });
+      filters.push({
+        label: t('External Network'),
+        name: 'router:external',
+        options: yesNoOptions(),
+        filterFunc: boolFilter,
+      });
     }
     if (key !== 'project') {
       filters.push({
@@ -143,7 +157,12 @@ export default function NetworkSelectTable({ value, onChange, isMulti = false, s
         <Space size={4} wrap>
           <span>{t('Selected')}:</span>
           {selectedRows.length ? (
-            <Button size="small" type="link" style={{ padding: 0 }} onClick={() => onChange?.({ selectedRowKeys: [], selectedRows: [] })}>
+            <Button
+              size="small"
+              type="link"
+              style={{ padding: 0 }}
+              onClick={() => onChange?.({ selectedRowKeys: [], selectedRows: [] })}
+            >
               {t('Clear selected')}
             </Button>
           ) : null}

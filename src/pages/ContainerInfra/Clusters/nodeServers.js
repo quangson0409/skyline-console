@@ -23,7 +23,13 @@ export const isUuid = (value) =>
 
 const IPV4_RE = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 
-const normalizeIpv4 = (value) => (IPV4_RE.test(value) ? value.split('.').map((p) => String(Number(p))).join('.') : null);
+const normalizeIpv4 = (value) =>
+  IPV4_RE.test(value)
+    ? value
+        .split('.')
+        .map((p) => String(Number(p)))
+        .join('.')
+    : null;
 
 /** Canonical (RFC 5952-like) form of an IPv6 address, or null */
 const normalizeIpv6 = (value) => {
@@ -177,7 +183,8 @@ const getProjectServers = async (item, allProjects) => {
       const servers = result?.servers || [];
       if (!servers.length) break;
       servers.forEach((server) => {
-        if (server?.id && getServerReferences(server).some((v) => references.has(v))) byId.set(String(server.id), server);
+        if (server?.id && getServerReferences(server).some((v) => references.has(v)))
+          byId.set(String(server.id), server);
       });
       const next = servers[servers.length - 1]?.id;
       if (!next || markers.has(next)) break;
@@ -281,13 +288,13 @@ const buildNodeServerMap = (item, servers, allProjects) => {
 export const resolveNodeServers = async (item, allProjects) => {
   const references = getNodeReferences(item);
   if (!references.length) return { nodeServers: {}, servers: [] };
-  const direct = [
-    ...new Set(references.filter((v) => isUuid(v) || getIpAddress(v)).map(normalizeNodeReference)),
-  ];
+  const direct = [...new Set(references.filter((v) => isUuid(v) || getIpAddress(v)).map(normalizeNodeReference))];
   const byId = new Map();
   for (let offset = 0; offset < direct.length; offset += 20) {
     // eslint-disable-next-line no-await-in-loop
-    const results = await settled(direct.slice(offset, offset + 20).map((ref) => getServersByReference(ref, item, allProjects)));
+    const results = await settled(
+      direct.slice(offset, offset + 20).map((ref) => getServersByReference(ref, item, allProjects))
+    );
     results.forEach((r) => {
       if (r.status === 'fulfilled') {
         (r.value || []).forEach((s) => {

@@ -23,12 +23,28 @@ export const fetchShareNetworkDetail = async (id) => {
   const subnetIds = [...new Set(subnets.map((it) => it.neutron_subnet_id).filter(Boolean))];
   const netIds = [...new Set(subnets.map((it) => it.neutron_net_id).filter(Boolean))];
   const [subnetResults, netResults] = await Promise.all([
-    Promise.all(subnetIds.map((sid) => neutronApi.getSubnet(sid).then((r) => r?.subnet).catch(() => null))),
-    Promise.all(netIds.map((nid) => neutronApi.getNetwork(nid).then((r) => r?.network).catch(() => null))),
+    Promise.all(
+      subnetIds.map((sid) =>
+        neutronApi
+          .getSubnet(sid)
+          .then((r) => r?.subnet)
+          .catch(() => null)
+      )
+    ),
+    Promise.all(
+      netIds.map((nid) =>
+        neutronApi
+          .getNetwork(nid)
+          .then((r) => r?.network)
+          .catch(() => null)
+      )
+    ),
   ]);
   return {
     ...item,
-    subnets: subnets.map((it) => subnetResults.find((s) => s && s.id === it.neutron_subnet_id) || { id: it.neutron_subnet_id }),
+    subnets: subnets.map(
+      (it) => subnetResults.find((s) => s && s.id === it.neutron_subnet_id) || { id: it.neutron_subnet_id }
+    ),
     networks: subnets.map((it) => netResults.find((n) => n && n.id === it.neutron_net_id) || { id: it.neutron_net_id }),
   };
 };
@@ -46,7 +62,10 @@ export const shareNetworkColumns = ({ isAdmin, projectMap, selectMode = false } 
       dataIndex: 'networks',
       key: 'networks',
       exportRender: (_, record) =>
-        (record.share_network_subnets || []).map((it) => it.neutron_net_id).filter(Boolean).join(','),
+        (record.share_network_subnets || [])
+          .map((it) => it.neutron_net_id)
+          .filter(Boolean)
+          .join(','),
       render: (_, record) => {
         const subnets = record.share_network_subnets || [];
         if (!subnets.length) return '-';
@@ -77,7 +96,10 @@ export const shareNetworkColumns = ({ isAdmin, projectMap, selectMode = false } 
       dataIndex: 'share_network_subnets',
       key: 'share_network_subnets',
       exportRender: (_, record) =>
-        (record.share_network_subnets || []).map((it) => it.neutron_subnet_id).filter(Boolean).join(','),
+        (record.share_network_subnets || [])
+          .map((it) => it.neutron_subnet_id)
+          .filter(Boolean)
+          .join(','),
       render: (_, record) => {
         const subnets = record.share_network_subnets || [];
         if (!subnets.length) return '-';

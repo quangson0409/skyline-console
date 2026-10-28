@@ -101,7 +101,11 @@ export const quotaCards = (svc = enabledServices()) => {
     });
   }
   if (svc.magnum) {
-    cards.push({ text: t('Clusters Management'), type: 'magnum', value: [{ text: t('Clusters'), key: 'magnum_cluster' }] });
+    cards.push({
+      text: t('Clusters Management'),
+      type: 'magnum',
+      value: [{ text: t('Clusters'), key: 'magnum_cluster' }],
+    });
   }
   if (svc.trove) {
     cards.push({
@@ -167,7 +171,11 @@ export const fetchProjectQuota = async (projectId, svc = enabledServices()) => {
   const novaQuota = { ...(nova?.quota_set || {}) };
   if (novaQuota.ram && typeof novaQuota.ram === 'object') {
     const { limit = 0, in_use = 0, reserved = 0 } = novaQuota.ram;
-    novaQuota.ram = { in_use: getGiBValue(in_use), limit: limit === -1 ? limit : getGiBValue(limit), reserved: getGiBValue(reserved) };
+    novaQuota.ram = {
+      in_use: getGiBValue(in_use),
+      limit: limit === -1 ? limit : getGiBValue(limit),
+      reserved: getGiBValue(reserved),
+    };
   }
   const shareQuota = share?.quota_set || {};
   const renameShare = Object.keys(shareQuota).reduce((acc, k) => {

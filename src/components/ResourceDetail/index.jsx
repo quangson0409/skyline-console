@@ -67,7 +67,12 @@ export default function ResourceDetail({
   const policyPending = Boolean(policy || aliasPolicy) && !policiesLoaded;
   const canFetch = canView && !policyPending;
 
-  const { data: detail, loading, error, refetch } = useResource(() => (canFetch ? fetch(id, ctx) : Promise.resolve(null)), [ctx, canFetch], {
+  const {
+    data: detail,
+    loading,
+    error,
+    refetch,
+  } = useResource(() => (canFetch ? fetch(id, ctx) : Promise.resolve(null)), [ctx, canFetch], {
     initial: null,
     interval,
   });
@@ -116,15 +121,23 @@ export default function ResourceDetail({
   const infoItems = detail && info ? info(detail, fullCtx) : [];
 
   const crumbs = [
-    ...breadcrumb.map((c) => (typeof c === 'object' && c.path ? { title: <Link to={c.path}>{c.title}</Link> } : { title: c })),
+    ...breadcrumb.map((c) =>
+      typeof c === 'object' && c.path ? { title: <Link to={c.path}>{c.title}</Link> } : { title: c }
+    ),
     { title: name },
   ];
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
       <Breadcrumb items={crumbs} style={{ marginBottom: 16, fontSize: 13 }} />
-      <Card variant="borderless" style={{ marginBottom: 16, borderRadius: 8 }} styles={{ body: { padding: '16px 20px' } }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <Card
+        variant="borderless"
+        style={{ marginBottom: 16, borderRadius: 8 }}
+        styles={{ body: { padding: '16px 20px' } }}
+      >
+        <div
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}
+        >
           <Space size={12} wrap>
             {back ? <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(back)} /> : null}
             <h1 className="page-title" style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>

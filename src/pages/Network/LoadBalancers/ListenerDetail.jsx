@@ -136,7 +136,12 @@ export const memberColumns = () => [
   { title: t('IP Address'), dataIndex: 'address', key: 'address', render: (v) => v || '-' },
   { title: t('Port'), dataIndex: 'protocol_port', key: 'protocol_port', render: (v) => v ?? '-' },
   { title: t('Weight'), dataIndex: 'weight', key: 'weight', render: (v) => v ?? '-' },
-  { title: t('Subnet ID'), dataIndex: 'subnet_id', key: 'subnet_id', render: (v) => (v ? <IdNameCell id={v} bold={false} /> : '-') },
+  {
+    title: t('Subnet ID'),
+    dataIndex: 'subnet_id',
+    key: 'subnet_id',
+    render: (v) => (v ? <IdNameCell id={v} bold={false} /> : '-'),
+  },
 ];
 
 function Members({ listener, isAdmin, projectId, refetchDetail }) {
@@ -190,24 +195,27 @@ export default function ListenerDetail() {
           {
             label: t('Load Balancer'),
             value: lbId,
-            render: () =>
-              lbId ? <Link to={lbDetailPath(lbId, isAdmin)}>{d.loadBalancer?.name || lbId}</Link> : '-',
+            render: () => (lbId ? <Link to={lbDetailPath(lbId, isAdmin)}>{d.loadBalancer?.name || lbId}</Link> : '-'),
           },
           { label: t('Description'), value: d.description },
           { label: t('Created At'), value: formatTime(d.created_at) },
           { label: t('Updated At'), value: formatTime(d.updated_at) },
         ];
       }}
-      tabs={(d, { isAdmin, projectId, refetch }) => policyTabs([
-        { key: 'detail', label: t('Detail'), render: () => <ListenerBaseDetail listener={d} isAdmin={isAdmin} /> },
-        {
-          key: 'members',
-          policy: 'os_load-balancer_api:member:get_all', // legacy Listener/Detail/Member
-          label: t('Members'),
-          render: () => <Members listener={d} isAdmin={isAdmin} projectId={projectId} refetchDetail={refetch} />,
-        },
-      ])}
-      actions={({ isAdmin, detail }) => listenerRowActions({ isAdmin, lb: detail?.loadBalancer || undefined, inDetail: true })}
+      tabs={(d, { isAdmin, projectId, refetch }) =>
+        policyTabs([
+          { key: 'detail', label: t('Detail'), render: () => <ListenerBaseDetail listener={d} isAdmin={isAdmin} /> },
+          {
+            key: 'members',
+            policy: 'os_load-balancer_api:member:get_all', // legacy Listener/Detail/Member
+            label: t('Members'),
+            render: () => <Members listener={d} isAdmin={isAdmin} projectId={projectId} refetchDetail={refetch} />,
+          },
+        ])
+      }
+      actions={({ isAdmin, detail }) =>
+        listenerRowActions({ isAdmin, lb: detail?.loadBalancer || undefined, inDetail: true })
+      }
     />
   );
 }

@@ -43,7 +43,8 @@ function FirewallRuleFormPage() {
   // legacy canChangeShared: policy rule update_firewall_rule:shared (admin_only) and,
   // when editing, the rule must not belong to a shared policy
   const canChangeShared =
-    checkPolicyRule('update_firewall_rule:shared') && (!isEdit || ((detail && detail.policies) || []).every((it) => !it.shared));
+    checkPolicyRule('update_firewall_rule:shared') &&
+    (!isEdit || ((detail && detail.policies) || []).every((it) => !it.shared));
 
   useEffect(() => {
     if (!isEdit) return undefined;

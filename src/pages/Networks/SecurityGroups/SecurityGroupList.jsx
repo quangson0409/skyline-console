@@ -30,7 +30,9 @@ export const fetchSecurityGroups = async ({ isAdmin, projectId, params = {} } = 
   ]);
   const projectNames = Object.fromEntries(projects.map((p) => [p.id, p.name]));
   return (res?.security_groups || [])
-    .filter((sg) => isAdmin || !projectId || !(sg.project_id || sg.tenant_id) || (sg.project_id || sg.tenant_id) === projectId)
+    .filter(
+      (sg) => isAdmin || !projectId || !(sg.project_id || sg.tenant_id) || (sg.project_id || sg.tenant_id) === projectId
+    )
     .map((sg) => {
       const pid = sg.project_id || sg.tenant_id;
       return {

@@ -22,17 +22,8 @@
  *      - ERROR / FAULT -> Crimson Red (#EF4444)
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Breadcrumb,
-  Modal,
-  Spin,
-  message,
-} from 'antd';
-import {
-  ApartmentOutlined,
-  DesktopOutlined,
-  GlobalOutlined,
-  } from '@ant-design/icons';
+import { Breadcrumb, Modal, Spin, message } from 'antd';
+import { ApartmentOutlined, DesktopOutlined, GlobalOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { neutronApi } from '@/api/neutron';
 import { novaApi } from '@/api/nova';
@@ -40,22 +31,12 @@ import { useAuthStore } from '@/store/authStore';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import useActionRunner from '@/components/Action/useActionRunner';
 import { t } from '@/core/i18n';
-import {
-  createRouterAction,
-  } from '../Router/actions';
+import { createRouterAction } from '../Router/actions';
 import { checkActionPolicy, usePolicyStore } from '@/core/policy';
-import {
-  createNetworkAction,
-  createSubnetAction,
-  } from '@/pages/Networks/NetworkParts/actions';
+import { createNetworkAction, createSubnetAction } from '@/pages/Networks/NetworkParts/actions';
 
-import {
-  fetchTopology,
-  buildVerticalTopologyModel,
-} from './topologyData';
-import {
-  computeVerticalV4Layout,
-  } from './topologyLayout';
+import { fetchTopology, buildVerticalTopologyModel } from './topologyData';
+import { computeVerticalV4Layout } from './topologyLayout';
 import TopologyHeaderBar from './TopologyHeaderBar';
 import TopologySubHeader from './TopologySubHeader';
 import TopologyLeftPane from './TopologyLeftPane';
@@ -433,9 +414,7 @@ export default function Topology() {
 
       if (edge.kind === 'subnet-vm') {
         const port = (data?.ports || []).find(
-          (p) =>
-            p.device_id === edge.vmId &&
-            (p.fixed_ips || []).some((f) => f.subnet_id === edge.subnetId)
+          (p) => p.device_id === edge.vmId && (p.fixed_ips || []).some((f) => f.subnet_id === edge.subnetId)
         );
         Modal.confirm({
           title: t('Detach Interface from Instance'),
@@ -491,10 +470,7 @@ export default function Topology() {
       if (kind === 'router') {
         handleAction(createRouterAction(), undefined);
       } else if (kind === 'vpc') {
-        handleAction(
-          createNetworkAction({ isAdmin: false, projectId, hasAdminRole }),
-          undefined
-        );
+        handleAction(createNetworkAction({ isAdmin: false, projectId, hasAdminRole }), undefined);
       } else if (kind === 'subnet') {
         handleAction(createSubnetAction({ isAdmin: false, projectId }), undefined);
       } else if (kind === 'vm') {
@@ -549,11 +525,7 @@ export default function Topology() {
           }
         } else if (cur.sourceKind === 'subnet') {
           const hitVm = geometry.vmBoxes.find(
-            (vb) =>
-              cx >= vb.x - 14 &&
-              cx <= vb.x + vb.w + 14 &&
-              cy >= vb.y - 20 &&
-              cy <= vb.y + vb.h + 14
+            (vb) => cx >= vb.x - 14 && cx <= vb.x + vb.w + 14 && cy >= vb.y - 20 && cy <= vb.y + vb.h + 14
           );
           if (hitVm) {
             targetKind = 'vm';
@@ -563,11 +535,7 @@ export default function Topology() {
             snapY = hitVm.y;
           } else {
             const hitRtr = geometry.routerBoxes.find(
-              (rb) =>
-                cx >= rb.x - 14 &&
-                cx <= rb.x + rb.w + 14 &&
-                cy >= rb.y - 14 &&
-                cy <= rb.y + rb.h + 20
+              (rb) => cx >= rb.x - 14 && cx <= rb.x + rb.w + 14 && cy >= rb.y - 14 && cy <= rb.y + rb.h + 20
             );
             if (hitRtr) {
               targetKind = 'router';
@@ -594,11 +562,7 @@ export default function Topology() {
             snapY = hitSub.y;
           } else {
             const hitWan = geometry.wanBoxes.find(
-              (wb) =>
-                cx >= wb.x - 14 &&
-                cx <= wb.x + wb.w + 14 &&
-                cy >= wb.y - 14 &&
-                cy <= wb.y + wb.h + 20
+              (wb) => cx >= wb.x - 14 && cx <= wb.x + wb.w + 14 && cy >= wb.y - 14 && cy <= wb.y + wb.h + 20
             );
             if (hitWan) {
               targetKind = 'wan';
@@ -776,12 +740,12 @@ export default function Topology() {
           load();
         } catch (err) {
           const errMsg = err?.response?.data?.NeutronError?.message || err?.message;
-          message.warning(errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN Virtual Link connected on topology'));
+          message.warning(
+            errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN Virtual Link connected on topology')
+          );
         }
         persistSdnLinks((prev) => [
-          ...prev.filter(
-            (l) => !(l.kind === 'vm-subnet' && l.vmId === sdnModal.vmId && l.subnetId === sub.id)
-          ),
+          ...prev.filter((l) => !(l.kind === 'vm-subnet' && l.vmId === sdnModal.vmId && l.subnetId === sub.id)),
           {
             id: `sdn-vm-${sdnModal.vmId}-sub-${sub.id}`,
             kind: 'vm-subnet',
@@ -804,7 +768,9 @@ export default function Topology() {
           load();
         } catch (err) {
           const errMsg = err?.response?.data?.NeutronError?.message || err?.message;
-          message.warning(errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN Router-Subnet link connected on topology'));
+          message.warning(
+            errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN Router-Subnet link connected on topology')
+          );
         }
         persistSdnLinks((prev) => [
           ...prev,
@@ -829,7 +795,9 @@ export default function Topology() {
           load();
         } catch (err) {
           const errMsg = err?.response?.data?.NeutronError?.message || err?.message;
-          message.warning(errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN WAN-Router link connected on topology'));
+          message.warning(
+            errMsg ? `${t('SDN Overlay link added')}: ${errMsg}` : t('SDN WAN-Router link connected on topology')
+          );
         }
         persistSdnLinks((prev) => [
           ...prev,
@@ -950,9 +918,7 @@ export default function Topology() {
   }, [model.allSubnetsFlat, collapsedSubnets.size]);
 
   const canCreateRouter = checkActionPolicy(createRouterAction());
-  const canCreateNetwork = checkActionPolicy(
-    createNetworkAction({ isAdmin: false, projectId, hasAdminRole })
-  );
+  const canCreateNetwork = checkActionPolicy(createNetworkAction({ isAdmin: false, projectId, hasAdminRole }));
   const canCreateInstance = checkActionPolicy({ policy: 'os_compute_api:servers:create' });
 
   const createMenuItems = [
@@ -966,8 +932,7 @@ export default function Topology() {
       key: 'create-network',
       icon: <GlobalOutlined style={{ color: '#0284C7' }} />,
       label: t('Create Network'),
-      onClick: () =>
-        handleAction(createNetworkAction({ isAdmin: false, projectId, hasAdminRole }), undefined),
+      onClick: () => handleAction(createNetworkAction({ isAdmin: false, projectId, hasAdminRole }), undefined),
     },
     canCreateInstance && {
       key: 'create-instance',
@@ -1074,10 +1039,7 @@ export default function Topology() {
 
   const hasCustomPositions = Object.keys(nodeOffsets).length > 0;
   const isEmpty =
-    !loading &&
-    !(data?.networks || []).length &&
-    !(data?.routers || []).length &&
-    !(data?.servers || []).length;
+    !loading && !(data?.networks || []).length && !(data?.routers || []).length && !(data?.servers || []).length;
 
   return (
     <div style={{ maxWidth: 1680, margin: '0 auto' }}>
@@ -1120,7 +1082,6 @@ export default function Topology() {
         />
 
         <TopologySubHeader
-
           model={model}
           alertsOnly={alertsOnly}
           borderCol={borderCol}
@@ -1162,7 +1123,6 @@ export default function Topology() {
             />
 
             <TopologyCenterPane
-
               model={model}
               activeTrace={activeTrace}
               borderCol={borderCol}
@@ -1239,7 +1199,6 @@ export default function Topology() {
       </div>
 
       <SdnLinkModal
-
         model={model}
         handleConfirmSdnConnect={handleConfirmSdnConnect}
         sdnModal={sdnModal}

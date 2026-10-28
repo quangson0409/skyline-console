@@ -13,7 +13,10 @@ import {
 } from '../shareShared';
 
 /* ------------------------------------------------------------------ stores/manila/share-type */
-export const mapShareType = (data) => ({ ...data, is_public: data?.['share_type_access:is_public'] ?? data?.is_public });
+export const mapShareType = (data) => ({
+  ...data,
+  is_public: data?.['share_type_access:is_public'] ?? data?.is_public,
+});
 
 export const fetchShareTypes = async ({ all = false, params = {} } = {}) => {
   const query = { ...params };
@@ -61,7 +64,8 @@ const removeAccess = (id, projects = []) =>
   Promise.all(projects.map((project) => manilaApi.shareTypeAction(id, { removeProjectAccess: { project } })));
 
 const uniqueName = (names) => ({
-  validator: (_, v) => (v && names.includes(v) ? Promise.reject(new Error(t('Name already exists'))) : Promise.resolve()),
+  validator: (_, v) =>
+    v && names.includes(v) ? Promise.reject(new Error(t('Name already exists'))) : Promise.resolve(),
 });
 
 /* ------------------------------------------------------------------ actions */
@@ -75,7 +79,13 @@ export const createShareTypeAction = ({ existingNames = () => [] } = {}) => ({
   getFormItems: async () => {
     const projects = await fetchProjectsWithDomain();
     return [
-      { name: 'name', label: t('Name'), type: 'input', required: true, rules: [nameRule(), uniqueName(existingNames())] },
+      {
+        name: 'name',
+        label: t('Name'),
+        type: 'input',
+        required: true,
+        rules: [nameRule(), uniqueName(existingNames())],
+      },
       { name: 'description', label: t('Description'), type: 'textarea', rows: 2 },
       {
         name: 'driver_handles_share_servers',
@@ -141,11 +151,7 @@ export const deleteShareTypeAction = () => ({
 export const manageShareTypeAccessAction = () => ({
   id: 'manage-access',
   type: 'modal',
-  policy: [
-    'share_type:list_project_access',
-    'share_type:add_project_access',
-    'share_type:remove_project_access',
-  ],
+  policy: ['share_type:list_project_access', 'share_type:add_project_access', 'share_type:remove_project_access'],
   title: t('Manage Access'),
   width: 960,
   getDefaultValues: async (item) => {

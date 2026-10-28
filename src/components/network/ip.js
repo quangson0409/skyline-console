@@ -15,7 +15,9 @@ export const isIPv6 = (v) => {
 };
 export const isIP = (v) => isIPv4(v) || isIPv6(v);
 export const isCidr = (v, version) => {
-  const [ip, mask, extra] = String(v || '').trim().split('/');
+  const [ip, mask, extra] = String(v || '')
+    .trim()
+    .split('/');
   if (extra !== undefined || mask === undefined || !/^\d+$/.test(mask)) return false;
   const m = Number(mask);
   if ((version === 4 || version === undefined) && isIPv4(ip) && m <= 32) return true;

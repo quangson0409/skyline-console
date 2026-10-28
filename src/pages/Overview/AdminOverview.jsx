@@ -23,7 +23,7 @@ import { OverviewCard, UsageCircle, NO_VALUE, isNum } from './components';
 const show = (v) => (isNum(v) ? v : NO_VALUE);
 
 /** legacy resources/nova/service serviceState */
-const serviceStateText = (t, state) => ({ up: t('Up'), down: t('Down') }[state] || state || NO_VALUE);
+const serviceStateText = (t, state) => ({ up: t('Up'), down: t('Down') })[state] || state || NO_VALUE;
 
 function StateCell({ up, text }) {
   return (
@@ -50,7 +50,11 @@ function PlatformInfo({ t, platform }) {
         <Row gutter={[16, 16]}>
           {items.map((it) => (
             <Col key={it.key} xs={24} sm={8}>
-              <Link to={it.to} data-platform={it.key} style={{ display: 'block', textAlign: 'center', color: token.colorText }}>
+              <Link
+                to={it.to}
+                data-platform={it.key}
+                style={{ display: 'block', textAlign: 'center', color: token.colorText }}
+              >
                 <div style={{ fontSize: 36, fontWeight: 700, lineHeight: 1.2 }}>{show(platform.data?.[it.key])}</div>
                 <div style={{ fontSize: 14, color: token.colorTextSecondary }}>
                   {it.icon} {it.label}
@@ -117,16 +121,33 @@ function VirtualResourceOverview({ t, resources }) {
     { key: 'other', text: t('Others'), color: statusColors.other },
   ];
   const big = [
-    { key: 'serviceNum', label: t('Instances'), icon: <CloudServerOutlined />, to: '/compute/instance-admin', status: instanceStatus },
+    {
+      key: 'serviceNum',
+      label: t('Instances'),
+      icon: <CloudServerOutlined />,
+      to: '/compute/instance-admin',
+      status: instanceStatus,
+    },
     hasEndpoint('cinder')
-      ? { key: 'volumeNum', label: t('Volumes'), icon: <HddOutlined />, to: '/storage/volume-admin', status: volumeStatus }
+      ? {
+          key: 'volumeNum',
+          label: t('Volumes'),
+          icon: <HddOutlined />,
+          to: '/storage/volume-admin',
+          status: volumeStatus,
+        }
       : null,
   ].filter(Boolean);
   const small = hasEndpoint('neutron')
     ? [
         { key: 'networkNum', label: t('Network'), icon: <ClusterOutlined />, to: '/network/networks-admin' },
         { key: 'routerNum', label: t('Router'), icon: <ApartmentOutlined />, to: '/network/router-admin' },
-        { key: 'securityGroupNum', label: t('Security Group'), icon: <SafetyOutlined />, to: '/network/security-group-admin' },
+        {
+          key: 'securityGroupNum',
+          label: t('Security Group'),
+          icon: <SafetyOutlined />,
+          to: '/network/security-group-admin',
+        },
         { key: 'floatingIpNum', label: t('Floating IPs'), icon: <GlobalOutlined />, to: '/network/floatingip-admin' },
       ]
     : [];
@@ -161,7 +182,11 @@ function VirtualResourceOverview({ t, resources }) {
               const r = d[b.key];
               return (
                 <Col key={b.key} xs={24} md={24 / big.length}>
-                  <Link to={b.to} data-resource={b.key} style={{ color: token.colorText, display: 'block', height: '100%' }}>
+                  <Link
+                    to={b.to}
+                    data-resource={b.key}
+                    style={{ color: token.colorText, display: 'block', height: '100%' }}
+                  >
                     <div style={{ ...tile, display: 'flex', gap: 16 }}>
                       {iconBox(b.icon)}
                       <div style={{ flex: 1 }}>
@@ -170,7 +195,8 @@ function VirtualResourceOverview({ t, resources }) {
                         <Row gutter={[8, 4]}>
                           {b.status.map((s) => (
                             <Col key={s.key} span={12}>
-                              <Badge color={s.color} text={s.text} /> <b style={{ marginLeft: 4 }}>{show(r?.[s.key])}</b>
+                              <Badge color={s.color} text={s.text} />{' '}
+                              <b style={{ marginLeft: 4 }}>{show(r?.[s.key])}</b>
                             </Col>
                           ))}
                         </Row>
@@ -210,10 +236,20 @@ export default function AdminOverview() {
   const { platform, usage, resources, computeServices, networkAgents, loading, refetch } = useAdminOverview();
 
   const computeColumns = [
-    { title: t('Service'), dataIndex: 'binary', key: 'binary', render: (v) => <span style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{v || NO_VALUE}</span> },
+    {
+      title: t('Service'),
+      dataIndex: 'binary',
+      key: 'binary',
+      render: (v) => <span style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{v || NO_VALUE}</span>,
+    },
     { title: t('Host'), dataIndex: 'host', key: 'host', render: (v) => v || NO_VALUE },
     { title: t('Availability Zone'), dataIndex: 'zone', key: 'zone', render: (v) => v || NO_VALUE },
-    { title: t('Service Status'), dataIndex: 'status', key: 'status', render: (v) => (v === 'enabled' ? t('Enabled') : v === 'disabled' ? t('Disabled') : v || NO_VALUE) },
+    {
+      title: t('Service Status'),
+      dataIndex: 'status',
+      key: 'status',
+      render: (v) => (v === 'enabled' ? t('Enabled') : v === 'disabled' ? t('Disabled') : v || NO_VALUE),
+    },
     {
       title: t('Service State'),
       dataIndex: 'state',
@@ -222,7 +258,12 @@ export default function AdminOverview() {
     },
   ];
   const networkColumns = [
-    { title: t('Service'), dataIndex: 'binary', key: 'binary', render: (v) => <span style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{v || NO_VALUE}</span> },
+    {
+      title: t('Service'),
+      dataIndex: 'binary',
+      key: 'binary',
+      render: (v) => <span style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{v || NO_VALUE}</span>,
+    },
     { title: t('Host'), dataIndex: 'host', key: 'host', render: (v) => v || NO_VALUE },
     { title: t('Availability Zone'), dataIndex: 'availability_zone', key: 'az', render: (v) => v || NO_VALUE },
     {

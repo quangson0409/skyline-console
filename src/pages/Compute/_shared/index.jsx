@@ -67,4 +67,6 @@ export const canSeeTab = (policy, aliasPolicy) => checkTab({ policy, aliasPolicy
 
 /** keeps the tabs whose `policy` passes (tabs without a policy are always kept) */
 export const filterTabsByPolicy = (tabs = []) =>
-  (tabs || []).filter(Boolean).filter((tab) => !tab.policy || checkTab({ policy: tab.policy, aliasPolicy: tab.aliasPolicy }));
+  (tabs || [])
+    .filter(Boolean)
+    .filter((tab) => !tab.policy || checkTab({ policy: tab.policy, aliasPolicy: tab.aliasPolicy }));

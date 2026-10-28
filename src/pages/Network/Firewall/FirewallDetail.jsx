@@ -38,7 +38,9 @@ function FirewallPorts({ detail }) {
           key: 'network_name',
           render: (v, r) => {
             const id = r.network?.id || r.network_id;
-            return <IdNameCell id={id} name={v} href={id ? detailPath('networks', id, isAdmin) : undefined} bold={false} />;
+            return (
+              <IdNameCell id={id} name={v} href={id ? detailPath('networks', id, isAdmin) : undefined} bold={false} />
+            );
           },
         },
         textColumn(t('Owner'), 'owner', { render: (v, r) => v || r.device_owner || '-' }),
@@ -90,38 +92,39 @@ export default function FirewallDetail() {
           { label: t('Description'), value: d.description },
         ].filter(Boolean)
       }
-      tabs={(d, { isAdmin }) => policyTabs([
-        {
-          key: 'base',
-          label: t('Base Info'),
-          render: () => (
-            <DetailCard
-              title={t('Base Info')}
-              items={[
-                { label: t('Ingress Policy ID'), value: d.ingress_firewall_policy_id },
-                {
-                  label: t('Ingress Policy Name'),
-                  value: d.ingress?.name,
-                  render: () =>
-                    d.ingress ? policyLink(d.ingress_firewall_policy_id, d.ingress.name, isAdmin) : '-',
-                },
-                { label: t('Egress Policy ID'), value: d.egress_firewall_policy_id },
-                {
-                  label: t('Egress Policy Name'),
-                  value: d.egress?.name,
-                  render: () => (d.egress ? policyLink(d.egress_firewall_policy_id, d.egress.name, isAdmin) : '-'),
-                },
-                {
-                  label: t('Admin State'),
-                  value: d.admin_state_up,
-                  render: () => (d.admin_state_up === undefined ? '-' : adminState()[String(d.admin_state_up)]),
-                },
-              ]}
-            />
-          ),
-        },
-        { key: 'ports', label: t('Ports'), policy: 'get_port', render: () => <FirewallPorts detail={d} /> },
-      ])}
+      tabs={(d, { isAdmin }) =>
+        policyTabs([
+          {
+            key: 'base',
+            label: t('Base Info'),
+            render: () => (
+              <DetailCard
+                title={t('Base Info')}
+                items={[
+                  { label: t('Ingress Policy ID'), value: d.ingress_firewall_policy_id },
+                  {
+                    label: t('Ingress Policy Name'),
+                    value: d.ingress?.name,
+                    render: () => (d.ingress ? policyLink(d.ingress_firewall_policy_id, d.ingress.name, isAdmin) : '-'),
+                  },
+                  { label: t('Egress Policy ID'), value: d.egress_firewall_policy_id },
+                  {
+                    label: t('Egress Policy Name'),
+                    value: d.egress?.name,
+                    render: () => (d.egress ? policyLink(d.egress_firewall_policy_id, d.egress.name, isAdmin) : '-'),
+                  },
+                  {
+                    label: t('Admin State'),
+                    value: d.admin_state_up,
+                    render: () => (d.admin_state_up === undefined ? '-' : adminState()[String(d.admin_state_up)]),
+                  },
+                ]}
+              />
+            ),
+          },
+          { key: 'ports', label: t('Ports'), policy: 'get_port', render: () => <FirewallPorts detail={d} /> },
+        ])
+      }
       actions={(ctx) => firewallActions({ ...ctx, navigate, projectMap }).rowActions}
     />
   );

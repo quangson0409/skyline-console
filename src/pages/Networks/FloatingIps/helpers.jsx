@@ -92,7 +92,9 @@ export const portRangeRule = () => ({
     if (isPortRange(v)) {
       const ports = v.split(':');
       if (Number(ports[0]) > Number(ports[1])) {
-        return Promise.reject(new Error(`${t('Invalid: ')}${t('The starting number must be less than the ending number')}`));
+        return Promise.reject(
+          new Error(`${t('Invalid: ')}${t('The starting number must be less than the ending number')}`)
+        );
       }
       return Promise.resolve();
     }
@@ -137,7 +139,14 @@ export const getInterfaceWithReason = async (interfaces = []) => {
   });
   const netIds = [...new Set(rows.map((r) => r.network_id).filter(Boolean))];
   const [networks, externalNetworks, fips] = await Promise.all([
-    Promise.all(netIds.map((id) => neutronApi.getNetwork(id).then((r) => r?.network).catch(() => null))),
+    Promise.all(
+      netIds.map((id) =>
+        neutronApi
+          .getNetwork(id)
+          .then((r) => r?.network)
+          .catch(() => null)
+      )
+    ),
     listAll.networks({ 'router:external': true }),
     Promise.all(
       rows.map((r) =>
@@ -248,9 +257,7 @@ export const fixedIpColumns = (withMac = true, withNetwork = true, withSubnet = 
       title: t('Network'),
       dataIndex: 'network_name',
       key: 'network_name',
-      render: (v, r) => (
-        <IdNameCell id={r.network_id} name={v && v !== r.network_id ? v : undefined} bold={false} />
-      ),
+      render: (v, r) => <IdNameCell id={r.network_id} name={v && v !== r.network_id ? v : undefined} bold={false} />,
     },
     withSubnet && {
       title: t('Subnet ID'),

@@ -85,10 +85,20 @@ export function PhysicalNodeContent() {
         />
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('DISK IOPS')} metricKey="physicalNode.diskIOPS" modifyKeys={[t('read'), t('write')]} deviceKey="device" />
+        <ChartCard
+          title={t('DISK IOPS')}
+          metricKey="physicalNode.diskIOPS"
+          modifyKeys={[t('read'), t('write')]}
+          deviceKey="device"
+        />
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('DISK Usage (%)')} metricKey="physicalNode.diskUsage" typeKey="hostname" deviceKey="device" />
+        <ChartCard
+          title={t('DISK Usage (%)')}
+          metricKey="physicalNode.diskUsage"
+          typeKey="hostname"
+          deviceKey="device"
+        />
       </Col>
       <Col span={24}>
         <ChartCard title={t('System Load')} metricKey="physicalNode.systemLoad" typeKey="__name__" />
@@ -106,7 +116,12 @@ export function PhysicalNodeContent() {
         <ChartCard title={t('TCP Connections')} metricKey="physicalNode.tcpConnections" />
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('Network Errors')} metricKey="physicalNode.networkErrors" typeKey="__name__" deviceKey="device" />
+        <ChartCard
+          title={t('Network Errors')}
+          metricKey="physicalNode.networkErrors"
+          typeKey="__name__"
+          deviceKey="device"
+        />
       </Col>
       <Col xs={24} xl={12}>
         <ChartCard

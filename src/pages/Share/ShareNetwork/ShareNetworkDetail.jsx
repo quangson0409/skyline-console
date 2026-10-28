@@ -11,7 +11,9 @@ import { fetchShareNetworkDetail, shareNetworkActionConfigs } from './shareNetwo
 function SubnetCards({ detail, isAdmin }) {
   const { share_network_subnets: shareSubnets = [], networks = [], subnets = [] } = detail;
   if (!shareSubnets.length) {
-    return <DetailCard title={t('Share Network Subnets')} items={[{ label: t('Share Network Subnet'), value: null }]} />;
+    return (
+      <DetailCard title={t('Share Network Subnets')} items={[{ label: t('Share Network Subnet'), value: null }]} />
+    );
   }
   return shareSubnets.map((shareSubnet, index) => {
     const subnet = subnets[index] || {};
@@ -64,7 +66,12 @@ export default function ShareNetworkDetail() {
           key: 'share',
           label: t('Shares'),
           render: () => (
-            <ShareTable filterKey="share_network_id" filterValue={d.id} hide={['share_network_id']} navigate={navigate} />
+            <ShareTable
+              filterKey="share_network_id"
+              filterValue={d.id}
+              hide={['share_network_id']}
+              navigate={navigate}
+            />
           ),
         },
       ]}

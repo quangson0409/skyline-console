@@ -33,8 +33,7 @@ export const deleteClusterAction = () => ({
 });
 
 const selectRule = (message) => ({
-  validator: (_, value) =>
-    value?.selectedRowKeys?.length ? Promise.resolve() : Promise.reject(new Error(message)),
+  validator: (_, value) => (value?.selectedRowKeys?.length ? Promise.resolve() : Promise.reject(new Error(message))),
 });
 
 /** Legacy Resize (modal, quota aware: max = instances left + current nodes) */

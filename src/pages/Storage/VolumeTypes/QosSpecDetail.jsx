@@ -37,7 +37,11 @@ export default function QosSpecDetail() {
   const back = '/storage/volume-type-admin?tab=qos';
   return (
     <ResourceDetail
-      breadcrumb={[t('Storage'), { title: t('Volume Types'), path: '/storage/volume-type-admin' }, { title: t('QoS Specs'), path: back }]}
+      breadcrumb={[
+        t('Storage'),
+        { title: t('Volume Types'), path: '/storage/volume-type-admin' },
+        { title: t('QoS Specs'), path: back },
+      ]}
       backPath={back}
       title={t('QoS Spec')}
       policy={QOS_GET_POLICY}
@@ -55,7 +59,12 @@ export default function QosSpecDetail() {
       ]}
       tabs={(d) =>
         filterTabsByPolicy([
-          { key: 'ExtraSpec', label: t('Extra Specs'), policy: QOS_GET_POLICY, render: () => <QosKeyTab qosId={d.id} /> },
+          {
+            key: 'ExtraSpec',
+            label: t('Extra Specs'),
+            policy: QOS_GET_POLICY,
+            render: () => <QosKeyTab qosId={d.id} />,
+          },
         ])
       }
       actions={() => ({ firstAction: editConsumerAction(), moreActions: [{ action: deleteQosAction() }] })}

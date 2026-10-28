@@ -31,8 +31,7 @@ const resolveProjectId = (projectId) => {
 const list = (key, params) => apiClient.get(`${base()}/${key}`, listConfig(params));
 const show = (key, id, params) => apiClient.get(`${base()}/${key}/${id}`, listConfig(params));
 const create = (key, responseKey, data) => apiClient.post(`${base()}/${key}`, { [responseKey]: data });
-const update = (key, responseKey, id, data) =>
-  apiClient.put(`${base()}/${key}/${id}`, { [responseKey]: data });
+const update = (key, responseKey, id, data) => apiClient.put(`${base()}/${key}/${id}`, { [responseKey]: data });
 const remove = (key, id) => apiClient.delete(`${base()}/${key}/${id}`);
 const putAction = (key, id, action, data) => apiClient.put(`${base()}/${key}/${id}/${action}`, data);
 
@@ -47,7 +46,8 @@ const crud = (key, responseKey) => ({
 const subCrud = (key, subKey, responseKey) => ({
   list: (id, params) => apiClient.get(`${base()}/${key}/${id}/${subKey}`, listConfig(params)),
   show: (id, subId) => apiClient.get(`${base()}/${key}/${id}/${subKey}/${subId}`),
-  create: (id, data) => apiClient.post(`${base()}/${key}/${id}/${subKey}`, responseKey ? { [responseKey]: data } : data),
+  create: (id, data) =>
+    apiClient.post(`${base()}/${key}/${id}/${subKey}`, responseKey ? { [responseKey]: data } : data),
   update: (id, subId, data) =>
     apiClient.put(`${base()}/${key}/${id}/${subKey}/${subId}`, responseKey ? { [responseKey]: data } : data),
   delete: (id, subId) => apiClient.delete(`${base()}/${key}/${id}/${subKey}/${subId}`),

@@ -19,7 +19,6 @@ const NotFound = lazy(() => import('@/pages/Base/NotFound'));
 const InstanceList = lazy(() => import('@/pages/Instances/InstanceList'));
 const InstanceDetail = lazy(() => import('@/pages/Instances/InstanceDetail'));
 
-
 const PageLoader = () => {
   const { t } = useTranslation();
   return (

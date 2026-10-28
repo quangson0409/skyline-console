@@ -121,7 +121,7 @@ export default function SidebarNav({ collapsed, onSelect }) {
                 fontWeight: 700,
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
-                color: isAdmin ? '#ef4444' : (isDark ? '#94a3b8' : '#64748b'),
+                color: isAdmin ? '#ef4444' : isDark ? '#94a3b8' : '#64748b',
               }}
             >
               {isAdmin ? `${t('Administrator')} View` : `${t('Project')} View`}

@@ -193,10 +193,14 @@ export function buildStatusActions(isAdminPage = false) {
     descKey: 'action.desc.shelve',
     policy: 'os_compute_api:os-shelve:shelve',
     allowed: (item) =>
-      notLockedOrAdmin(item) && checkStatus(['active', 'shutoff', 'paused', 'suspended'], item) && !isIronicInstance(item),
+      notLockedOrAdmin(item) &&
+      checkStatus(['active', 'shutoff', 'paused', 'suspended'], item) &&
+      !isIronicInstance(item),
     confirmText: (items) => (
       <div>
-        <p>{t('Are you sure to shelve instance { name }? ', { name: items.map((it) => it.name || it.id).join(', ') })}</p>
+        <p>
+          {t('Are you sure to shelve instance { name }? ', { name: items.map((it) => it.name || it.id).join(', ') })}
+        </p>
         <p>
           {t(
             'After shelving, the instance will be shut down, resources will be released, and the snapshot will be saved to Glance. This will take about a few minutes, please be patient. You also can choose to unshelve to restore the instance.'
@@ -308,7 +312,11 @@ export function buildStatusActions(isAdminPage = false) {
     getDefaultValues: (item) => {
       const cur = currentState(item);
       const available = Object.keys(resetStateOptions()).filter((it) => it !== cur);
-      return { instance: item?.name || item?.id, currentState: resetStateOptions()[cur] || cur || '-', state: available[0] };
+      return {
+        instance: item?.name || item?.id,
+        currentState: resetStateOptions()[cur] || cur || '-',
+        state: available[0],
+      };
     },
     onSubmit: (values, item) => serverAction(item.id, { 'os-resetState': { state: values.state } }),
   });

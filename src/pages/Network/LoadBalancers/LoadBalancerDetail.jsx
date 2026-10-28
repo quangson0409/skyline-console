@@ -34,7 +34,9 @@ export const withAfterSubmit = (action, after) =>
 
 export const wrapRowActions = (cfg, after) => ({
   firstAction: withAfterSubmit(cfg.firstAction, after),
-  moreActions: (cfg.moreActions || []).map((it) => (it.action ? { ...it, action: withAfterSubmit(it.action, after) } : it)),
+  moreActions: (cfg.moreActions || []).map((it) =>
+    it.action ? { ...it, action: withAfterSubmit(it.action, after) } : it
+  ),
 });
 
 export const listenerColumns = ({ lbId, isAdmin }) => [
@@ -148,14 +150,16 @@ export default function LoadBalancerDetail() {
           { label: t('Updated At'), value: formatTime(d.updated_at) },
         ].filter(Boolean)
       }
-      tabs={(d, { isAdmin, refetch }) => policyTabs([
-        {
-          key: 'listener',
-          policy: 'os_load-balancer_api:listener:get_all', // legacy Listener container
-          label: t('Listeners'),
-          render: () => <Listeners lb={d} isAdmin={isAdmin} refetchDetail={refetch} />,
-        },
-      ])}
+      tabs={(d, { isAdmin, refetch }) =>
+        policyTabs([
+          {
+            key: 'listener',
+            policy: 'os_load-balancer_api:listener:get_all', // legacy Listener container
+            label: t('Listeners'),
+            render: () => <Listeners lb={d} isAdmin={isAdmin} refetchDetail={refetch} />,
+          },
+        ])
+      }
       actions={(ctx) => lbRowActions(ctx)}
     />
   );

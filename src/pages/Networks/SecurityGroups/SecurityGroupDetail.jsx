@@ -6,12 +6,7 @@ import { formatTime, useIsAdminPage } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { yesNoText, policyTabs } from '@/pages/Network/common';
 import { TagList } from '../FloatingIps/helpers';
-import {
-  createRuleAction,
-  deleteSecurityGroupAction,
-  editSecurityGroupAction,
-  RulesTable,
-} from './actions';
+import { createRuleAction, deleteSecurityGroupAction, editSecurityGroupAction, RulesTable } from './actions';
 
 const fetchDetail = async (id, { isAdmin } = {}) => {
   const sg = (await neutronApi.getSecurityGroup(id))?.security_group;
@@ -31,7 +26,10 @@ export default function SecurityGroupDetail() {
       policy="get_security_group"
       breadcrumb={[
         t('Network'),
-        { title: t('Security Groups'), path: isAdminPage ? '/network/security-group-admin' : '/network/security-group' },
+        {
+          title: t('Security Groups'),
+          path: isAdminPage ? '/network/security-group-admin' : '/network/security-group',
+        },
       ]}
       backPath={({ isAdmin }) => (isAdmin ? '/network/security-group-admin' : '/network/security-group')}
       fetch={fetchDetail}
@@ -50,18 +48,22 @@ export default function SecurityGroupDetail() {
           { label: t('Updated At'), value: formatTime(d.updated_at) },
         ].filter(Boolean)
       }
-      tabs={(d, { isAdmin }) => policyTabs([
-        {
-          key: 'rules',
-          label: t('Rules'),
-          policy: 'get_security_group_rule', // legacy SecurityGroup/Detail/Rule
-          render: () => <RulesTable
-              securityGroupId={d.id}
-              isAdmin={isAdmin}
-              refreshKey={`${d.revision_number}-${(d.security_group_rules || []).length}`}
-            />,
-        },
-      ])}
+      tabs={(d, { isAdmin }) =>
+        policyTabs([
+          {
+            key: 'rules',
+            label: t('Rules'),
+            policy: 'get_security_group_rule', // legacy SecurityGroup/Detail/Rule
+            render: () => (
+              <RulesTable
+                securityGroupId={d.id}
+                isAdmin={isAdmin}
+                refreshKey={`${d.revision_number}-${(d.security_group_rules || []).length}`}
+              />
+            ),
+          },
+        ])
+      }
       actions={({ isAdmin, detail }) =>
         isAdmin
           ? { firstAction: deleteSecurityGroupAction({ isAdmin }), moreActions: [] }

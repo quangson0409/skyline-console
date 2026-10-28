@@ -68,7 +68,9 @@ export const diskTag = () => ({ os_disk: t('OS Disk'), data_disk: t('Data Disk')
 export const bootableType = () => ({ true: t('Yes'), false: t('No') });
 export const multiTip = () => t('"Shared" volume can be mounted on multiple instances');
 export const bootableTip = () =>
-  t('When the volume is "bootable" and the status is "available", it can be used as a startup source to create an instance.');
+  t(
+    'When the volume is "bootable" and the status is "available", it can be used as a startup source to create an instance.'
+  );
 
 export const volumeTransitionStatuses = [
   'creating',
@@ -149,7 +151,11 @@ export const fetchVolumeDetail = async (id, { isAdmin } = {}) => {
   } catch {
     itemInList = {};
   }
-  const item = updateVolume({ ...volume, ...itemInList, attachmentsContrib: itemInList.attachments || volume.attachments });
+  const item = updateVolume({
+    ...volume,
+    ...itemInList,
+    attachmentsContrib: itemInList.attachments || volume.attachments,
+  });
   if (volume.snapshot_id) {
     try {
       item.snapshot = (await cinderApi.getSnapshot(volume.snapshot_id))?.snapshot;
@@ -186,7 +192,14 @@ export const fetchVolumeTypeList = async () => {
     const types = res?.volume_types || [];
     // QoS props for the Read/Write IOPS columns of the legacy volume type select table
     const qosIds = [...new Set(types.filter((it) => it.qos_specs_id).map((it) => it.qos_specs_id))];
-    const qos = await Promise.all(qosIds.map((qid) => cinderApi.getQosSpec(qid).then((r) => r?.qos_specs).catch(() => null)));
+    const qos = await Promise.all(
+      qosIds.map((qid) =>
+        cinderApi
+          .getQosSpec(qid)
+          .then((r) => r?.qos_specs)
+          .catch(() => null)
+      )
+    );
     return types.map((it) => {
       const q = qos.find((x) => x && x.id === it.qos_specs_id);
       const { extra_specs: { multiattach = 'False' } = {} } = it;
@@ -238,13 +251,21 @@ export const editVolumeAction = () => ({
   allowed: isAvailableOrInUse,
   getDefaultValues: (item) => ({ name: item.name, description: item.description }),
   formItems: [
-    { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+    {
+      name: 'name',
+      label: t('Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [nameRule()],
+    },
     { name: 'description', label: t('Description'), type: 'textarea', rows: 3 },
   ],
   onSubmit: (values, item) => cinderApi.updateVolume(item.id, values),
 });
 
-const canDelete = (item) => ['available', 'error', 'error_extending'].includes(item.status) && !(item.attachments || []).length;
+const canDelete = (item) =>
+  ['available', 'error', 'error_extending'].includes(item.status) && !(item.attachments || []).length;
 
 export const deleteVolumeAction = () => {
   const state = { cascade: true };
@@ -435,12 +456,16 @@ export const createVolumeAction = () => {
           rules: [
             {
               validator: (_, v) =>
-                Array.isArray(v) && v.length ? Promise.resolve() : Promise.reject(new Error(`${t('Please select')} ${t('Volume Snapshot')}`)),
+                Array.isArray(v) && v.length
+                  ? Promise.resolve()
+                  : Promise.reject(new Error(`${t('Please select')} ${t('Volume Snapshot')}`)),
             },
           ],
           tip: (
             <div>
-              <div>{t('The volume type needs to be consistent with the volume type when the snapshot is created.')}</div>
+              <div>
+                {t('The volume type needs to be consistent with the volume type when the snapshot is created.')}
+              </div>
               <div>
                 {t(
                   'If the volume associated with the snapshot has changed the volume type, please modify this option manually, if the volume associated with the snapshot keeps the volume type unchanged, please ignore this option. (no need to change).'
@@ -478,7 +503,14 @@ export const createVolumeAction = () => {
             }),
           ],
         },
-        { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+        {
+          name: 'name',
+          label: t('Name'),
+          type: 'input',
+          required: true,
+          placeholder: t('Please input name'),
+          rules: [nameRule()],
+        },
         { name: 'description', label: t('Description'), type: 'textarea', rows: 2 },
         {
           name: 'count',
@@ -533,7 +565,13 @@ export const acceptTransferAction = () => ({
   policy: () => 'volume:accept_transfer',
   title: t('Accept Volume Transfer'),
   formItems: [
-    { name: 'transfer_id', label: t('Transfer ID'), type: 'input', required: true, placeholder: t('Please input Transfer ID') },
+    {
+      name: 'transfer_id',
+      label: t('Transfer ID'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input Transfer ID'),
+    },
     { name: 'auth_key', label: t('Auth Key'), type: 'input', required: true, placeholder: t('Please input Auth Key') },
   ],
   onSubmit: ({ transfer_id, auth_key }) => cinderApi.acceptTransfer(transfer_id, { auth_key }),
@@ -564,12 +602,24 @@ export const restoreFromSnapshotAction = () => ({
   onSubmit: ({ snapshot = [] }, item) => cinderApi.volumeAction(item.id, 'revert', { snapshot_id: snapshot[0] }),
 });
 
-const INSTANCE_ATTACH_STATUS = ['active', 'paused', 'stopped', 'resized', 'soft-delete', 'shelved', 'shelved_offloaded'];
+const INSTANCE_ATTACH_STATUS = [
+  'active',
+  'paused',
+  'stopped',
+  'resized',
+  'soft-delete',
+  'shelved',
+  'shelved_offloaded',
+];
 const allowAttachVolumeInstance = (ins) => {
   const status = String(ins.status || '').toLowerCase();
   const vmState = String(ins['OS-EXT-STS:vm_state'] || ins.vm_state || '').toLowerCase();
   const task = String(ins['OS-EXT-STS:task_state'] || ins.task_state || '').toLowerCase();
-  return (INSTANCE_ATTACH_STATUS.includes(status) || INSTANCE_ATTACH_STATUS.includes(vmState)) && task !== 'deleting' && !ins.locked;
+  return (
+    (INSTANCE_ATTACH_STATUS.includes(status) || INSTANCE_ATTACH_STATUS.includes(vmState)) &&
+    task !== 'deleting' &&
+    !ins.locked
+  );
 };
 
 const instanceColumns = () => [
@@ -744,7 +794,14 @@ export const createImageAction = () => ({
   allowed: isAvailable,
   getDefaultValues: () => ({ disk_format: 'raw' }),
   formItems: [
-    { name: 'image_name', label: t('Image Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [imageNameRule()] },
+    {
+      name: 'image_name',
+      label: t('Image Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [imageNameRule()],
+    },
     {
       name: 'disk_format',
       label: t('Format'),
@@ -896,7 +953,9 @@ export const changeTypeAction = () => ({
   type: 'modal',
   policy: 'volume:retype',
   title: t('Change Type'),
-  description: t('If the capacity of the disk is large, the type modify operation may take several hours. Please be cautious.'),
+  description: t(
+    'If the capacity of the disk is large, the type modify operation may take several hours. Please be cautious.'
+  ),
   allowed: (item) => isAvailableOrInUse(item) && !isOsDisk(item),
   getDefaultValues: async (item) => {
     const types = (await fetchVolumeTypeList()).filter((tp) => tp.name !== item.volume_type);
@@ -948,7 +1007,14 @@ export const createTransferAction = () => ({
   allowed: (item) => isAvailable(item) && !item.encrypted,
   getDefaultValues: () => ({ name: '' }),
   formItems: [
-    { name: 'name', label: t('Transfer Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+    {
+      name: 'name',
+      label: t('Transfer Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [nameRule()],
+    },
   ],
   onSubmit: async ({ name }, item) => {
     const data = await cinderApi.createTransfer({ name, volume_id: item.id });
@@ -1007,7 +1073,11 @@ export const updateStatusAction = () => ({
       name: 'in-use-tip',
       visible: (v) => v.status === 'in-use',
       render: () => (
-        <Alert type="warning" showIcon message={t('The volume status can be reset to in-use only when the previous status is in-use.')} />
+        <Alert
+          type="warning"
+          showIcon
+          message={t('The volume status can be reset to in-use only when the previous status is in-use.')}
+        />
       ),
     },
   ],
@@ -1140,7 +1210,10 @@ const renderAttachmentCells = (value, isAdmin) => {
 export const volumeColumns = ({ isAdmin, projectMap = {}, hideAttachments } = {}) =>
   [
     // sortKey: legacy backend sort keys (skyline /extension/volumes sort_keys)
-    { ...nameColumn({ linkTo: (r) => `/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${r.id}` }), sortKey: 'name' },
+    {
+      ...nameColumn({ linkTo: (r) => `/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${r.id}` }),
+      sortKey: 'name',
+    },
     isAdmin && {
       title: t('Project ID/Name'),
       dataIndex: 'project_name',
@@ -1210,8 +1283,21 @@ export const volumeFilters = ({ isAdmin } = {}) => [
  * with the MagicInput filters (name, status, multiattach) as query params; count -> total.
  * Falls back to cinder /volumes/detail paging when the extension is unavailable.
  */
-export const fetchVolumesPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
-  const params = { ...pageParams({ limit, marker }), ...filters, ...extraParams, ...sortParams('skyline', sortKey, sortDir) };
+export const fetchVolumesPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...filters,
+    ...extraParams,
+    ...sortParams('skyline', sortKey, sortDir),
+  };
   if (ctx.isAdmin) params.all_projects = true;
   let res;
   let localMultiattach;

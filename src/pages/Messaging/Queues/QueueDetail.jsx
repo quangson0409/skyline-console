@@ -1,18 +1,6 @@
 import React, { useState } from 'react';
 import { create } from 'zustand';
-import {
-  Alert,
-  Button,
-  Divider,
-  Form,
-  InputNumber,
-  Modal,
-  Popconfirm,
-  Space,
-  Table,
-  Tag,
-  Typography,
-} from 'antd';
+import { Alert, Button, Divider, Form, InputNumber, Modal, Popconfirm, Space, Table, Tag, Typography } from 'antd';
 import { zaqarApi } from '@/api/zaqar';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, { formatTime } from '@/components/ResourcePage';
@@ -43,7 +31,8 @@ const MonoCell = ({ value }) => (
   </Text>
 );
 
-const messageId = (item = {}) => (item.href ? String(item.href).split('?')[0].split('/messages/')[1] || item.id : item.id);
+const messageId = (item = {}) =>
+  item.href ? String(item.href).split('?')[0].split('/messages/')[1] || item.id : item.id;
 
 /* ------------------------------------------------------------------ Messages tab (legacy Detail/Message) */
 const postMessageAction = (queueName) => ({
@@ -138,7 +127,8 @@ const useClaimStore = create((set) => ({
   claimedMessages: [],
   lastClaimId: null,
   lastClaimQueue: null,
-  setClaim: (queue, claimId, messages) => set({ lastClaimQueue: queue, lastClaimId: claimId, claimedMessages: messages }),
+  setClaim: (queue, claimId, messages) =>
+    set({ lastClaimQueue: queue, lastClaimId: claimId, claimedMessages: messages }),
   clearClaimed: () => set({ claimedMessages: [], lastClaimId: null, lastClaimQueue: null }),
 }));
 
@@ -159,7 +149,8 @@ export const createClaim = async (queueName, ttl = 300, grace = 60, limit = 1) =
     claimId = parts.length > 1 ? parts[1].split('/')[0].split('?')[0] : null;
   }
   if (!claimId && messages.length > 0) {
-    claimId = messages[0].claim_id || (messages[0].href ? String(messages[0].href).split('claim_id=')[1] : null) || null;
+    claimId =
+      messages[0].claim_id || (messages[0].href ? String(messages[0].href).split('claim_id=')[1] : null) || null;
   }
   const list = messages.map((item) => ({ ...item, id: messageId(item) }));
   return { messages: list, claimId };
@@ -218,13 +209,25 @@ function ClaimsTab({ queueName }) {
     { title: t('Body'), dataIndex: 'body', key: 'body', width: 280, render: (v) => <BodyCell value={v} /> },
     { title: t('TTL (s)'), dataIndex: 'ttl', key: 'ttl', width: 90, render: show },
     { title: t('Age (s)'), dataIndex: 'age', key: 'age', width: 90, render: show },
-    { title: t('Claim ID'), dataIndex: 'claim_id', key: 'claim_id', width: 220, render: (v) => <MonoCell value={v || claimId} /> },
+    {
+      title: t('Claim ID'),
+      dataIndex: 'claim_id',
+      key: 'claim_id',
+      width: 220,
+      render: (v) => <MonoCell value={v || claimId} />,
+    },
   ];
 
   return (
     <div style={{ padding: '8px 0' }}>
       <Space style={{ marginBottom: 16 }} wrap>
-        <Button type="primary" onClick={() => { setError(null); setOpen(true); }}>
+        <Button
+          type="primary"
+          onClick={() => {
+            setError(null);
+            setOpen(true);
+          }}
+        >
           {t('Create Claim')}
         </Button>
         {claimId ? (
@@ -241,11 +244,25 @@ function ClaimsTab({ queueName }) {
           </Popconfirm>
         ) : null}
         {messages.length > 0 ? (
-          <Button onClick={() => { setError(null); clearClaimed(); }}>{t('Clear Results')}</Button>
+          <Button
+            onClick={() => {
+              setError(null);
+              clearClaimed();
+            }}
+          >
+            {t('Clear Results')}
+          </Button>
         ) : null}
       </Space>
       {error ? (
-        <Alert type="error" showIcon message={error} closable onClose={() => setError(null)} style={{ marginBottom: 16 }} />
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          closable
+          onClose={() => setError(null)}
+          style={{ marginBottom: 16 }}
+        />
       ) : null}
       {claimId ? (
         <Alert
@@ -267,7 +284,14 @@ function ClaimsTab({ queueName }) {
           <Divider orientation="left">
             <Tag color="orange">{`${t('Claimed Messages')} (${messages.length})`}</Tag>
           </Divider>
-          <Table rowKey="id" dataSource={messages} columns={columns} pagination={false} size="small" scroll={{ x: 'max-content' }} />
+          <Table
+            rowKey="id"
+            dataSource={messages}
+            columns={columns}
+            pagination={false}
+            size="small"
+            scroll={{ x: 'max-content' }}
+          />
         </>
       ) : !claimId ? (
         <Alert
@@ -283,7 +307,10 @@ function ClaimsTab({ queueName }) {
         open={open}
         onOk={submit}
         confirmLoading={creating}
-        onCancel={() => { setOpen(false); form.resetFields(); }}
+        onCancel={() => {
+          setOpen(false);
+          form.resetFields();
+        }}
         okText={t('Create')}
         cancelText={t('Cancel')}
         destroyOnHidden
@@ -292,7 +319,11 @@ function ClaimsTab({ queueName }) {
           <Form.Item name="ttl" label={t('TTL (seconds)')} extra={t('How long (in seconds) the claim will be valid.')}>
             <InputNumber min={60} max={43200} style={{ width: '100%' }} />
           </Form.Item>
-          <Form.Item name="grace" label={t('Grace (seconds)')} extra={t('Extra seconds to allow consumers to ack after a claim expires.')}>
+          <Form.Item
+            name="grace"
+            label={t('Grace (seconds)')}
+            extra={t('Extra seconds to allow consumers to ack after a claim expires.')}
+          >
             <InputNumber min={60} max={43200} style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item name="limit" label={t('Limit')} extra={t('Maximum number of messages to claim (1–20).')}>

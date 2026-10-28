@@ -23,9 +23,5 @@ const Loader = () => (
 
 export const renderModuleRoutes = () =>
   moduleRoutes.map(({ path, component: Component, element }) => (
-    <Route
-      key={path}
-      path={path}
-      element={<Suspense fallback={<Loader />}>{element || <Component />}</Suspense>}
-    />
+    <Route key={path} path={path} element={<Suspense fallback={<Loader />}>{element || <Component />}</Suspense>} />
   ));

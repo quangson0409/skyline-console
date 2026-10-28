@@ -72,7 +72,10 @@ export const keypairLink = (name) =>
 /* ------------------------------------------------------------------ */
 
 export const labelsToList = (labels) =>
-  Object.entries(labels || {}).map(([key, value]) => ({ key, value: value === null || value === undefined ? '' : String(value) }));
+  Object.entries(labels || {}).map(([key, value]) => ({
+    key,
+    value: value === null || value === undefined ? '' : String(value),
+  }));
 
 export const listToLabels = (list) =>
   (list || []).reduce((acc, it) => {
@@ -175,7 +178,12 @@ export const imageColumns = () => [
   },
   { title: t('OS'), dataIndex: 'os_distro', key: 'os_distro', render: (v) => v || '-' },
   { title: t('OS Version'), dataIndex: 'os_version', key: 'os_version', render: (v) => v || '-' },
-  { title: t('Disk Format'), dataIndex: 'disk_format', key: 'disk_format', render: (v) => (v ? String(v).toUpperCase() : '-') },
+  {
+    title: t('Disk Format'),
+    dataIndex: 'disk_format',
+    key: 'disk_format',
+    render: (v) => (v ? String(v).toUpperCase() : '-'),
+  },
   { title: t('Size'), dataIndex: 'size', key: 'size', render: (v) => formatSize(v) },
   { title: t('Visibility'), dataIndex: 'visibility', key: 'visibility', render: (v) => v || '-' },
 ];
@@ -212,7 +220,8 @@ export const fetchKeypairs = async () => {
  * Magnum stores references by id or by name (templates created from the CLI often use names).
  * Find the matching row by id first, then by name.
  */
-export const findRef = (list = [], ref) => (ref ? list.find((it) => it.id === ref) || list.find((it) => it.name === ref) : undefined);
+export const findRef = (list = [], ref) =>
+  ref ? list.find((it) => it.id === ref) || list.find((it) => it.name === ref) : undefined;
 
 const UUID_RE = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 /** neutron / glance ids are uuids: a name is looked up by name directly (no 404 GET by id first) */
@@ -239,36 +248,39 @@ export const resolveFlavor = async (ref) => {
 
 export const resolveNetwork = async (ref) => {
   if (!ref) return null;
-  if (looksLikeId(ref)) try {
-    const res = await neutronApi.getNetwork(ref);
-    if (res?.network) return res.network;
-  } catch {
-    // name lookup below
-  }
+  if (looksLikeId(ref))
+    try {
+      const res = await neutronApi.getNetwork(ref);
+      if (res?.network) return res.network;
+    } catch {
+      // name lookup below
+    }
   const res = await neutronApi.listNetworks({ name: ref }).catch(() => ({}));
   return res?.networks?.[0] || null;
 };
 
 export const resolveSubnet = async (ref) => {
   if (!ref) return null;
-  if (looksLikeId(ref)) try {
-    const res = await neutronApi.getSubnet(ref);
-    if (res?.subnet) return res.subnet;
-  } catch {
-    // name lookup below
-  }
+  if (looksLikeId(ref))
+    try {
+      const res = await neutronApi.getSubnet(ref);
+      if (res?.subnet) return res.subnet;
+    } catch {
+      // name lookup below
+    }
   const res = await neutronApi.listSubnets({ name: ref }).catch(() => ({}));
   return res?.subnets?.[0] || null;
 };
 
 export const resolveImage = async (ref) => {
   if (!ref) return null;
-  if (looksLikeId(ref)) try {
-    const res = await glanceApi.getImage(ref);
-    if (res?.id) return res;
-  } catch {
-    // name lookup below
-  }
+  if (looksLikeId(ref))
+    try {
+      const res = await glanceApi.getImage(ref);
+      if (res?.id) return res;
+    } catch {
+      // name lookup below
+    }
   const res = await glanceApi.listImages({ name: ref }).catch(() => ({}));
   return res?.images?.[0] || null;
 };

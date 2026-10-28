@@ -1,10 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { Table, Input, Button, Space, Card, Tooltip, Typography, Switch, Pagination } from 'antd';
-import {
-  SearchOutlined,
-  ReloadOutlined,
-  PlusOutlined,
-  } from '@ant-design/icons';
+import { SearchOutlined, ReloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { t } from '@/core/i18n';
 import ResourceEmptyState from '@/components/Common/ResourceEmptyState';
 import MagicInput from '@/components/MagicInput';
@@ -104,8 +100,7 @@ export default function BaseTable({
             const q = String(val).toLowerCase().trim();
             if (key === 'name') {
               const match =
-                (item.name && item.name.toLowerCase().includes(q)) ||
-                (item.id && item.id.toLowerCase().includes(q));
+                (item.name && item.name.toLowerCase().includes(q)) || (item.id && item.id.toLowerCase().includes(q));
               if (!match) return false;
             } else if (key === 'status') {
               if (item.status && item.status.toUpperCase() !== q.toUpperCase()) return false;
@@ -300,7 +295,11 @@ export default function BaseTable({
                   type={['primary', 'dashed', 'link', 'text'].includes(action.type) ? action.type : 'default'}
                   icon={action.icon}
                   disabled={Boolean(action.disabled)}
-                  onClick={() => action.onClick ? action.onClick(selectedRowKeys) : onActionClick && onActionClick(action, selectedRowKeys)}
+                  onClick={() =>
+                    action.onClick
+                      ? action.onClick(selectedRowKeys)
+                      : onActionClick && onActionClick(action, selectedRowKeys)
+                  }
                   style={{ borderRadius: 6 }}
                 >
                   {action.title || action.label || action.buttonText}
@@ -373,21 +372,25 @@ export default function BaseTable({
                 }
               : undefined
           }
-          pagination={remote ? false : {
-            showSizeChanger: true,
-            showTotal: (total) => `${t('Total')}: ${total}`,
-            ...pagination,
-            current: page.current,
-            pageSize: page.pageSize,
-            onChange: (current, pageSize) => setPage({ current, pageSize }),
-          }}
+          pagination={
+            remote
+              ? false
+              : {
+                  showSizeChanger: true,
+                  showTotal: (total) => `${t('Total')}: ${total}`,
+                  ...pagination,
+                  current: page.current,
+                  pageSize: page.pageSize,
+                  onChange: (current, pageSize) => setPage({ current, pageSize }),
+                }
+          }
           locale={{
             emptyText: (
               <ResourceEmptyState
                 resourceName={t('data')}
                 description={t('No matching data found')}
                 onAction={allPrimaryActions[0] ? allPrimaryActions[0].onClick : undefined}
-                actionText={allPrimaryActions[0] ? (allPrimaryActions[0].title || allPrimaryActions[0].label) : undefined}
+                actionText={allPrimaryActions[0] ? allPrimaryActions[0].title || allPrimaryActions[0].label : undefined}
               />
             ),
           }}

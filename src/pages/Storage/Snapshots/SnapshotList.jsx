@@ -1,6 +1,13 @@
 import React from 'react';
 import { cinderApi } from '@/api/cinder';
-import ResourcePage, { nameColumn, IdNameCell, statusColumn, timeColumn, textColumn, deleteAction } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  IdNameCell,
+  statusColumn,
+  timeColumn,
+  textColumn,
+  deleteAction,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { withQuota, quotaItem } from '@/components/Quota/utils';
@@ -14,7 +21,16 @@ import { sortParams, pageParams } from '@/api/paging';
 import { volumeStatus, fetchVolumeTypeList, fetchCinderQuota, fetchVolumesPage } from '../Volumes/volumeShared';
 
 /* ------------------------------------------------------------------ resources/cinder/snapshot */
-export const snapshotTransitionStatuses = ['creating', 'deleting', 'updating', 'unmanaging', 'backing-up', 'restoring', 'uploading', 'rollbacking'];
+export const snapshotTransitionStatuses = [
+  'creating',
+  'deleting',
+  'updating',
+  'unmanaging',
+  'backing-up',
+  'restoring',
+  'uploading',
+  'rollbacking',
+];
 
 const hasCreatedVolumes = (item) => Array.isArray(item.child_volumes) && item.child_volumes.length > 0;
 
@@ -36,7 +52,10 @@ export const fetchSnapshots = async ({ isAdmin, params = {} } = {}) => {
       cinderApi.listVolumes(isAdmin ? { all_tenants: 1 } : {}).catch(() => ({})),
     ]);
     const volumeMap = Object.fromEntries((volRes?.volumes || []).map((v) => [v.id, v.name]));
-    items = (snapRes?.snapshots || []).map((s) => ({ ...s, volume_name: s.volume_name || volumeMap[s.volume_id] || '' }));
+    items = (snapRes?.snapshots || []).map((s) => ({
+      ...s,
+      volume_name: s.volume_name || volumeMap[s.volume_id] || '',
+    }));
     if (uuid) items = items.filter((s) => s.id === uuid);
     if (rest.volume_id) items = items.filter((s) => s.volume_id === rest.volume_id);
   }
@@ -75,7 +94,14 @@ export const editSnapshotAction = () => ({
   title: t('Edit'),
   getDefaultValues: (item) => ({ name: item.name, description: item.description }),
   formItems: [
-    { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+    {
+      name: 'name',
+      label: t('Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [nameRule()],
+    },
     { name: 'description', label: t('Description'), type: 'textarea', rows: 3 },
   ],
   onSubmit: (values, item) => cinderApi.updateSnapshot(item.id, values),
@@ -164,7 +190,14 @@ export const createVolumeFromSnapshotAction = () => ({
     const left = !g || g.limit === -1 ? null : Math.max(0, g.limit - (g.in_use || 0) - (g.reserved || 0));
     return [
       { name: 'snapshot', label: t('Volume Snapshot'), type: 'label' },
-      { name: 'name', label: t('Volume Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Volume Name'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input name'),
+        rules: [nameRule()],
+      },
       {
         name: 'size',
         label: t('Capacity (GiB)'),
@@ -217,22 +250,32 @@ export const createSnapshotAction = () => {
     width: 900,
     getDefaultValues: () => ({ volume_id: [] }),
     // legacy Volume/actions/CreateSnapshot quotaInfo: snapshots + snapshots_<volume type>
-    quota: withQuota(() => fetchCinderQuotaData(), (quota, values) => {
-      const volume = selectedVolume(values);
-      const typeName = volume?.volume_type;
-      return [
-        quotaItem(quota.snapshots, { name: 'snapshot', title: t('Volume Snapshot'), add: 1 }),
-        typeName &&
-          quota[`snapshots_${typeName}`] &&
-          quotaItem(quota[`snapshots_${typeName}`], {
-            name: 'type',
-            title: t('{name} type snapshots', { name: typeName }),
-            add: 1,
-          }),
-      ].filter(Boolean);
-    }),
+    quota: withQuota(
+      () => fetchCinderQuotaData(),
+      (quota, values) => {
+        const volume = selectedVolume(values);
+        const typeName = volume?.volume_type;
+        return [
+          quotaItem(quota.snapshots, { name: 'snapshot', title: t('Volume Snapshot'), add: 1 }),
+          typeName &&
+            quota[`snapshots_${typeName}`] &&
+            quotaItem(quota[`snapshots_${typeName}`], {
+              name: 'type',
+              title: t('{name} type snapshots', { name: typeName }),
+              add: 1,
+            }),
+        ].filter(Boolean);
+      }
+    ),
     getFormItems: async () => [
-      { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: 'snapshot-volume-01', rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Name'),
+        type: 'input',
+        required: true,
+        placeholder: 'snapshot-volume-01',
+        rules: [nameRule()],
+      },
       pagedSelectTableField({
         name: 'volume_id',
         label: t('Source Volume'),
@@ -296,7 +339,10 @@ export const snapshotActionConfigs = ({ isAdmin } = {}) =>
 export const snapshotColumns = ({ isAdmin, projectMap = {}, hideVolume } = {}) =>
   [
     // sortKey: legacy backend sort keys (skyline /extension/volume_snapshots sort_keys)
-    { ...nameColumn({ linkTo: (r) => `/storage/${isAdmin ? 'snapshot-admin' : 'snapshot'}/detail/${r.id}` }), sortKey: 'name' },
+    {
+      ...nameColumn({ linkTo: (r) => `/storage/${isAdmin ? 'snapshot-admin' : 'snapshot'}/detail/${r.id}` }),
+      sortKey: 'name',
+    },
     isAdmin && {
       title: t('Project ID/Name'),
       dataIndex: 'project_name',
@@ -304,7 +350,13 @@ export const snapshotColumns = ({ isAdmin, projectMap = {}, hideVolume } = {}) =
       render: (v, r) => <IdNameCell id={r.project_id} name={v || projectMap[r.project_id]} bold={false} />,
     },
     isAdmin && textColumn(t('Host'), 'host'),
-    { title: t('Size'), dataIndex: 'size', key: 'size', sorter: (a, b) => a.size - b.size, render: (v) => <b>{v} GiB</b> },
+    {
+      title: t('Size'),
+      dataIndex: 'size',
+      key: 'size',
+      sorter: (a, b) => a.size - b.size,
+      render: (v) => <b>{v} GiB</b>,
+    },
     { ...statusColumn({ textMap: volumeStatus() }), sortKey: 'status' },
     !hideVolume && {
       title: t('Volume ID/Name'),
@@ -354,9 +406,22 @@ const normalizeSnapshot = (s) => ({
  * name / status filters; the new-console "Volume Name" filter is resolved to volume_id.
  * Falls back to cinder /snapshots/detail paging when the extension is unavailable.
  */
-export const fetchSnapshotsPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
+export const fetchSnapshotsPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
   const { volume_name: volumeName, ...rest } = filters;
-  const params = { ...pageParams({ limit, marker }), ...rest, ...extraParams, ...sortParams('skyline', sortKey, sortDir) };
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...rest,
+    ...extraParams,
+    ...sortParams('skyline', sortKey, sortDir),
+  };
   if (ctx.isAdmin) params.all_projects = true;
   if (volumeName && !params.volume_id) {
     const vols = await cinderApi

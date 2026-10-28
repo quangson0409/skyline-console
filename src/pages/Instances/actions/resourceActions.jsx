@@ -10,13 +10,7 @@ import { hasEndpoint } from '@/api/endpoints';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
 import { isIpInRangeAll, isIPv4, isIpv6, ipTypeOptions } from '@/pages/Instances/Create/utils';
 import { isOsDisk } from '@/pages/Storage/Volumes/volumeShared';
-import {
-  isActiveOrShutOff,
-  isNotDeleting,
-  isNotError,
-  isNotLocked,
-  allowAttachVolumeInstance,
-} from '../resources';
+import { isActiveOrShutOff, isNotDeleting, isNotError, isNotLocked, allowAttachVolumeInstance } from '../resources';
 import { define, hasAdminRole, instanceLabel, tipsAlert, loadServerVolumes } from './common';
 import {
   selectTableRule,
@@ -152,7 +146,9 @@ export function buildResourceActions(isAdminPage = false) {
       return values;
     },
     onSubmit: (values, item) =>
-      Promise.all((values.interfaces?.selectedRowKeys || []).map((port) => novaApi.deleteServerInterfaceV(item.id, port))),
+      Promise.all(
+        (values.interfaces?.selectedRowKeys || []).map((port) => novaApi.deleteServerInterfaceV(item.id, port))
+      ),
   });
 
   const AttachVolume = define({
@@ -220,7 +216,9 @@ export function buildResourceActions(isAdminPage = false) {
     width: 1000,
     policy: 'update_floatingip',
     allowed: (item) =>
-      !isAdminPage && isNotError(item) && (item?.fixed_addresses || []).length > (item?.floating_addresses || []).length,
+      !isAdminPage &&
+      isNotError(item) &&
+      (item?.fixed_addresses || []).length > (item?.floating_addresses || []).length,
     getFormItems: async (item) => {
       const { rows, reach } = await loadFixedIpRows(item.id);
       return [
@@ -245,7 +243,8 @@ export function buildResourceActions(isAdminPage = false) {
     onSubmit: (values) => {
       const port = values.fixed_ip.selectedRows[0];
       const body = { port_id: port.port_id };
-      if (port.fixed_ip_address !== '' && port.fixed_ip_address !== undefined) body.fixed_ip_address = port.fixed_ip_address;
+      if (port.fixed_ip_address !== '' && port.fixed_ip_address !== undefined)
+        body.fixed_ip_address = port.fixed_ip_address;
       return neutronApi.updateFloatingIp(values.fip.selectedRowKeys[0], body);
     },
   });
@@ -291,7 +290,12 @@ export function buildResourceActions(isAdminPage = false) {
       item.__ports = ports; // eslint-disable-line no-param-reassign
       return [
         instanceLabel(),
-        { name: 'port', label: t('Port'), rules: [selectTableRule(t('Port'))], render: () => <PortSelect ports={ports} /> },
+        {
+          name: 'port',
+          label: t('Port'),
+          rules: [selectTableRule(t('Port'))],
+          render: () => <PortSelect ports={ports} />,
+        },
         {
           name: 'securityGroup',
           label: t('Security Group'),
@@ -311,8 +315,18 @@ export function buildResourceActions(isAdminPage = false) {
     },
     // legacy updatePortSecurityGroup: PUT /ports/{id} { port: { security_groups } }
     onSubmit: (values) =>
-      neutronApi.updatePort(values.port.selectedRowKeys[0], { security_groups: values.securityGroup?.selectedRowKeys || [] }),
+      neutronApi.updatePort(values.port.selectedRowKeys[0], {
+        security_groups: values.securityGroup?.selectedRowKeys || [],
+      }),
   });
 
-  return { AttachInterface, DetachInterface, AttachVolume, DetachVolume, AssociateFip, DisassociateFip, ManageSecurityGroup };
+  return {
+    AttachInterface,
+    DetachInterface,
+    AttachVolume,
+    DetachVolume,
+    AssociateFip,
+    DisassociateFip,
+    ManageSecurityGroup,
+  };
 }

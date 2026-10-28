@@ -275,8 +275,7 @@ export async function fetchNeutronQuotaItem(projectId, key) {
   }
 }
 
-export const quotaExceeded = (q, wish = 1) =>
-  !!q && q.limit !== undefined && q.limit !== -1 && q.used + wish > q.limit;
+export const quotaExceeded = (q, wish = 1) => !!q && q.limit !== undefined && q.limit !== -1 && q.used + wish > q.limit;
 
 /* ------------------------------------------------------------------ */
 /* custom form controls                                                */
@@ -304,12 +303,21 @@ export function CheckGroup({ value = {}, onChange, options = [] }) {
 const matchSearch = (record, q) => {
   if (!q) return true;
   const s = q.toLowerCase();
-  return ['name', 'id', 'network_name', 'device_name', 'ip_address', 'network_id', 'status', 'description']
-    .some((k) => record[k] !== undefined && record[k] !== null && String(record[k]).toLowerCase().includes(s));
+  return ['name', 'id', 'network_name', 'device_name', 'ip_address', 'network_id', 'status', 'description'].some(
+    (k) => record[k] !== undefined && record[k] !== null && String(record[k]).toLowerCase().includes(s)
+  );
 };
 
 /** legacy select-table: value { selectedRowKeys, selectedRows } */
-export function SelectTable({ value, onChange, data = [], columns = [], isMulti = false, loading = false, rowKey = 'id' }) {
+export function SelectTable({
+  value,
+  onChange,
+  data = [],
+  columns = [],
+  isMulti = false,
+  loading = false,
+  rowKey = 'id',
+}) {
   const [q, setQ] = useState('');
   const keys = value?.selectedRowKeys || [];
   const list = useMemo(() => (data || []).filter((it) => matchSearch(it, q)), [data, q]);
@@ -423,7 +431,11 @@ export const ruleTableColumns = () => [
 
 export const routerPortTableColumns = () => [
   // fetchRouterPorts sets name = port id (legacy), so the port has no displayable name here
-  { title: t('Port'), dataIndex: 'id', render: (v, r) => <IdNameCell id={v} name={r.name !== v ? r.name : undefined} /> },
+  {
+    title: t('Port'),
+    dataIndex: 'id',
+    render: (v, r) => <IdNameCell id={v} name={r.name !== v ? r.name : undefined} />,
+  },
   {
     title: t('Network'),
     dataIndex: 'network_name',
@@ -445,7 +457,11 @@ export const routerPortTableColumns = () => [
 ];
 
 export const instancePortTableColumns = () => [
-  { title: t('Port'), dataIndex: 'id', render: (v, r) => <IdNameCell id={v} name={r.name !== v ? r.name : undefined} /> },
+  {
+    title: t('Port'),
+    dataIndex: 'id',
+    render: (v, r) => <IdNameCell id={v} name={r.name !== v ? r.name : undefined} />,
+  },
   {
     title: t('Bind Resource'),
     dataIndex: 'server_name',
@@ -476,7 +492,9 @@ export const instancePortTableColumns = () => [
   {
     title: t('Network'),
     dataIndex: 'network_id',
-    render: (v, r) => <IdNameCell id={v} name={r.network_name} href={v ? detailPath('networks', v, false) : undefined} bold={false} />,
+    render: (v, r) => (
+      <IdNameCell id={v} name={r.network_name} href={v ? detailPath('networks', v, false) : undefined} bold={false} />
+    ),
   },
   { title: t('MAC Address'), dataIndex: 'mac_address', render: dash },
   { title: t('Status'), dataIndex: 'status', render: mapText(portStatus()) },
@@ -492,7 +510,9 @@ export const policyLink = (id, name, isAdmin) =>
 export const ruleLink = (id, name, isAdmin) =>
   id ? <Link to={detailPath('firewall-rule', id, isAdmin)}>{name || id}</Link> : '-';
 export const linkList = (list, linkFn, isAdmin) =>
-  !list?.length ? '-' : (
+  !list?.length ? (
+    '-'
+  ) : (
     <Space direction="vertical" size={0}>
       {list.map((it) => (
         <div key={it.id}>{linkFn(it.id, it.name, isAdmin)}</div>
@@ -502,7 +522,9 @@ export const linkList = (list, linkFn, isAdmin) =>
 
 /** Table cell variant of linkList: stack of ID/Name cells linking to `baseName` detail pages */
 export const idNameList = (list, baseName, isAdmin) =>
-  !list?.length ? '-' : (
+  !list?.length ? (
+    '-'
+  ) : (
     <Space direction="vertical" size={4}>
       {list.map((it) => (
         <IdNameCell key={it.id} id={it.id} name={it.name} href={detailPath(baseName, it.id, isAdmin)} bold={false} />

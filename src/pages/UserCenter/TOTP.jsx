@@ -55,7 +55,9 @@ function base32Decode(base32) {
 
 async function verifyTotpCode(seed, code) {
   if (!code || code.length !== 6) return false;
-  const key = await crypto.subtle.importKey('raw', base32Decode(seed), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', base32Decode(seed), { name: 'HMAC', hash: 'SHA-1' }, false, [
+    'sign',
+  ]);
   const now = Math.floor(Date.now() / 1000 / 30);
   const otps = await Promise.all(
     [now - 1, now, now + 1].map(async (counter) => {
@@ -355,7 +357,10 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
 export default function TOTPPage() {
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: t('User Center') }, { title: t('Two-Factor Authentication') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: t('User Center') }, { title: t('Two-Factor Authentication') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: '0 0 20px' }}>
         {t('Two-Factor Authentication')}
       </h1>

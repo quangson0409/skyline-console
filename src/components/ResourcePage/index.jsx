@@ -64,10 +64,7 @@ export default function ResourcePage({
   const projectId = currentProject?.id;
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
-  const ctx = useMemo(
-    () => ({ isAdmin, projectId, hasAdminRole, t }),
-    [isAdmin, projectId, hasAdminRole, t]
-  );
+  const ctx = useMemo(() => ({ isAdmin, projectId, hasAdminRole, t }), [isAdmin, projectId, hasAdminRole, t]);
 
   // legacy List `get policy()`: without the list permission the page shows a notice and fetches nothing
   const policyRules = usePolicyStore((st) => st.rules);
@@ -183,9 +180,7 @@ export default function ResourcePage({
       if (allowedItems.length === 0) return;
       const skipped = selectedRecords.length - allowedItems.length;
       if (skipped > 0) {
-        message.warning(
-          t('{count} item(s) skipped because the action is not available for them', { count: skipped })
-        );
+        message.warning(t('{count} item(s) skipped because the action is not available for them', { count: skipped }));
       }
       handleAction(action, allowedItems);
     },
@@ -221,9 +216,7 @@ export default function ResourcePage({
             <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
               {title}
             </h1>
-            {description ? (
-              <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>{description}</p>
-            ) : null}
+            {description ? <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>{description}</p> : null}
           </div>
         </>
       )}

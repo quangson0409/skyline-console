@@ -51,7 +51,13 @@ const flavorFilters = () => [
  * architecture radio buttons (from the skyline "flavor_families" setting), category buttons,
  * flavor select-table with architecture specific columns.
  */
-export default function FlavorSelectTable({ value, onChange, isIronic = false, filterIronic = true, excludeFlavors = [] }) {
+export default function FlavorSelectTable({
+  value,
+  onChange,
+  isIronic = false,
+  filterIronic = true,
+  excludeFlavors = [],
+}) {
   const { token } = theme.useToken();
   const [settings, setSettings] = useState(null);
   const [flavors, setFlavors] = useState([]);
@@ -129,7 +135,10 @@ export default function FlavorSelectTable({ value, onChange, isIronic = false, f
     if (!categoryHasIOPS(category)) base = base.filter((it) => it.dataIndex !== 'quota:disk_total_iops_sec');
     if (!categoryHasEphemeral(category)) base = base.filter((it) => it.dataIndex !== 'OS-FLV-EXT-DATA:ephemeral');
     if (arch === 'all') {
-      base = [...base, col(t('Architecture'), 'architecture', { key: 'arch-info', render: (_, r) => getFlavorArchInfo(r) })];
+      base = [
+        ...base,
+        col(t('Architecture'), 'architecture', { key: 'arch-info', render: (_, r) => getFlavorArchInfo(r) }),
+      ];
     }
     if (isBareMetal(arch)) return base.filter((_, index) => index < 3);
     if (arch !== 'heterogeneous_computing') return base;
@@ -170,7 +179,12 @@ export default function FlavorSelectTable({ value, onChange, isIronic = false, f
       {arch !== 'custom' && arch !== 'all' ? (
         <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <span style={labelStyle}>{t('Category')}</span>
-          <Radio.Group id="flavor-select-category" value={category} buttonStyle="solid" onChange={(e) => setCategory(e.target.value)}>
+          <Radio.Group
+            id="flavor-select-category"
+            value={category}
+            buttonStyle="solid"
+            onChange={(e) => setCategory(e.target.value)}
+          >
             {categories.map(({ name }) => (
               <Radio.Button value={name} key={name}>
                 {catNames[name] || name}

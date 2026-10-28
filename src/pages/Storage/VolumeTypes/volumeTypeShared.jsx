@@ -220,7 +220,11 @@ export const editVolumeTypeAction = ({ existingNames = () => [] } = {}) => ({
 });
 
 export const deleteVolumeTypeAction = () => ({
-  ...deleteAction({ name: t('Volume Type'), title: t('Delete Volume Type'), onDelete: (it) => cinderApi.deleteVolumeType(it.id) }),
+  ...deleteAction({
+    name: t('Volume Type'),
+    title: t('Delete Volume Type'),
+    onDelete: (it) => cinderApi.deleteVolumeType(it.id),
+  }),
   policy: 'volume_extension:type_delete',
 });
 
@@ -338,7 +342,9 @@ export const createEncryptionAction = () => ({
     { name: 'key_size', label: t('Key Size (bits)'), type: 'number', min: 1, placeholder: t('Please input key size') },
   ],
   onSubmit: ({ name, ...values }, item) => {
-    const body = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+    const body = Object.fromEntries(
+      Object.entries(values).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    );
     return cinderApi.createVolumeTypeEncryption(item.id, body);
   },
 });
@@ -374,7 +380,12 @@ export const volumeTypeColumns = () => [
     key: 'qos_specs_name',
     render: (v, r) =>
       r.qos_specs_id ? (
-        <IdNameCell id={r.qos_specs_id} name={v} href={`/storage/volume-type-admin/qos/detail/${r.qos_specs_id}`} bold={false} />
+        <IdNameCell
+          id={r.qos_specs_id}
+          name={v}
+          href={`/storage/volume-type-admin/qos/detail/${r.qos_specs_id}`}
+          bold={false}
+        />
       ) : (
         '-'
       ),
@@ -395,7 +406,12 @@ export const extraSpecsToList = (obj = {}) =>
 
 export const extraSpecColumns = () => [
   { title: t('Parameter'), dataIndex: 'keyname', key: 'keyname' },
-  { title: t('Value'), dataIndex: 'value', key: 'value', render: (v) => (v === undefined || v === null ? '-' : String(v)) },
+  {
+    title: t('Value'),
+    dataIndex: 'value',
+    key: 'value',
+    render: (v) => (v === undefined || v === null ? '-' : String(v)),
+  },
 ];
 
 export const typeExtraSpecActions = (typeId) => {
@@ -405,7 +421,13 @@ export const typeExtraSpecActions = (typeId) => {
     policy: 'volume_extension:types_extra_specs:create',
     title: t('Create Extra Spec'),
     formItems: [
-      { name: 'keyname', label: t('Parameter'), type: 'input', required: true, placeholder: t('Please input a parameter') },
+      {
+        name: 'keyname',
+        label: t('Parameter'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input a parameter'),
+      },
       { name: 'value', label: t('Value'), type: 'input', required: true, placeholder: t('Please input a value') },
     ],
     onSubmit: ({ keyname, value }) => cinderApi.setVolumeTypeExtraSpecs(typeId, { [keyname]: value }),
@@ -441,7 +463,14 @@ export const createQosAction = () => ({
   policy: 'volume_extension:qos_specs_manage:create',
   title: t('Create QoS Spec'),
   formItems: [
-    { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+    {
+      name: 'name',
+      label: t('Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [nameRule()],
+    },
     { name: 'consumer', label: t('Consumer'), type: 'select', required: true, options: consumerOptions() },
   ],
   onSubmit: (values) => cinderApi.createQosSpec(values),
@@ -459,7 +488,11 @@ export const editConsumerAction = () => ({
 });
 
 export const deleteQosAction = () => ({
-  ...deleteAction({ name: t('QoS Spec'), title: t('Delete QoS Spec'), onDelete: (it) => cinderApi.deleteQosSpec(it.id) }),
+  ...deleteAction({
+    name: t('QoS Spec'),
+    title: t('Delete QoS Spec'),
+    onDelete: (it) => cinderApi.deleteQosSpec(it.id),
+  }),
   policy: 'volume_extension:qos_specs_manage:delete',
 });
 
@@ -489,7 +522,10 @@ export const qosKeyActions = (qosId) => {
     policy: 'volume_extension:qos_specs_manage:update',
     title: t('Edit Extra Spec'),
     buttonText: t('Edit'),
-    getDefaultValues: (item) => ({ keyname: item.keyname, value: Number.isNaN(Number(item.value)) ? undefined : Number(item.value) }),
+    getDefaultValues: (item) => ({
+      keyname: item.keyname,
+      value: Number.isNaN(Number(item.value)) ? undefined : Number(item.value),
+    }),
     formItems: [
       { name: 'keyname', label: t('Parameter'), type: 'input', disabled: true },
       { name: 'value', label: t('Value'), type: 'number', tip: t('Please input a number') },

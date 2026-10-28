@@ -73,7 +73,7 @@ export const t = (key, variables = {}) => {
   const currentLocale = useLocaleStore.getState().locale;
   const dict = locales[currentLocale] || locales.en;
 
-  let message = dict[key] !== undefined ? dict[key] : (locales.en[key] !== undefined ? locales.en[key] : key);
+  let message = dict[key] !== undefined ? dict[key] : locales.en[key] !== undefined ? locales.en[key] : key;
 
   if (variables && typeof variables === 'object') {
     Object.keys(variables).forEach((varKey) => {
@@ -94,7 +94,7 @@ export const useTranslation = () => {
     (key, variables) => {
       if (!key) return '';
       const dict = locales[locale] || locales.en;
-      let message = dict[key] !== undefined ? dict[key] : (locales.en[key] !== undefined ? locales.en[key] : key);
+      let message = dict[key] !== undefined ? dict[key] : locales.en[key] !== undefined ? locales.en[key] : key;
 
       if (variables && typeof variables === 'object') {
         Object.keys(variables).forEach((varKey) => {

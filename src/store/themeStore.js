@@ -2,9 +2,9 @@ import { create } from 'zustand';
 import { theme } from 'antd';
 
 export const THEMES = {
-  SKYLINE_LIGHT: 'skyline-light',   // Default Skyline Console theme (clean white layout)
-  TECH_BLUE: 'tech-blue',           // Option 1 (Slate sidebar)
-  DARK_OPS: 'dark-ops',             // Option 2 (Dark mode)
+  SKYLINE_LIGHT: 'skyline-light', // Default Skyline Console theme (clean white layout)
+  TECH_BLUE: 'tech-blue', // Option 1 (Slate sidebar)
+  DARK_OPS: 'dark-ops', // Option 2 (Dark mode)
   EMERALD_INDIGO: 'emerald-indigo', // Option 3 (Indigo)
 };
 
@@ -74,9 +74,9 @@ export const useThemeStore = create((set, get) => ({
         return {
           algorithm: theme.defaultAlgorithm,
           token: {
-            colorPrimary: '#0068ff',         // Skyline Console primary color from variables.less
+            colorPrimary: '#0068ff', // Skyline Console primary color from variables.less
             colorInfo: '#1677ff',
-            colorSuccess: '#10b981',         // Green ACTIVE
+            colorSuccess: '#10b981', // Green ACTIVE
             colorWarning: '#fa8c16',
             colorError: '#ef4444',
             colorTextBase: '#0f172a',

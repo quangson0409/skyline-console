@@ -1,14 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  Dropdown,
-  Space,
-  Avatar,
-  Segmented,
-  Button,
-  Tag,
-  message,
-} from 'antd';
+import { Dropdown, Space, Avatar, Segmented, Button, Tag, message } from 'antd';
 import {
   MenuOutlined,
   DownOutlined,
@@ -37,14 +29,7 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
   const location = useLocation();
   const { t } = useTranslation();
 
-  const {
-    currentRegion,
-    regions,
-    switchRegion,
-    hasAdminPageRole,
-    user,
-    logout,
-  } = useAuthStore();
+  const { currentRegion, regions, switchRegion, hasAdminPageRole, user, logout } = useAuthStore();
 
   const { currentTheme, setTheme } = useThemeStore();
   const isDark = currentTheme === THEMES.DARK_OPS;
@@ -91,7 +76,17 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
       label: (
         <div style={{ padding: '6px 4px' }}>
           <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 13 }}>{(user && user.username) || 'admin'}</div>
-          <div style={{ fontSize: 11, color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+          <div
+            style={{
+              fontSize: 11,
+              color: '#64748b',
+              marginTop: 2,
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 2,
+            }}
+          >
             {t('Domain')}: <b>{(user && user.domain) || 'Default'}</b> | {t('Roles')}: {userRoleTags}
           </div>
         </div>
@@ -236,9 +231,7 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
           <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: -0.2, whiteSpace: 'nowrap' }}>
             <span style={{ color: '#0068ff' }}>Skyline</span>
             {!isMobile && (
-              <span style={{ color: isDark ? '#ffffff' : '#0f172a', fontWeight: 600, marginLeft: 4 }}>
-                Console
-              </span>
+              <span style={{ color: isDark ? '#ffffff' : '#0f172a', fontWeight: 600, marginLeft: 4 }}>Console</span>
             )}
           </div>
         </div>

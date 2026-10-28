@@ -104,10 +104,10 @@ export const hasEndpoint = (service) => {
   if (service === 'watcher' || service === 'infra-optim') {
     return Boolean(
       endpoints.watcher ||
-      endpoints['infra-optim'] ||
-      endpoints.infra_optim ||
-      endpoints.watcher_api ||
-      endpoints['watcher-api']
+        endpoints['infra-optim'] ||
+        endpoints.infra_optim ||
+        endpoints.watcher_api ||
+        endpoints['watcher-api']
     );
   }
 

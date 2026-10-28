@@ -50,7 +50,9 @@ const PAGE_SIZE_RE =
 
 const pageSizeValueRule = {
   validator: (_, value) =>
-    PAGE_SIZE_RE.test(value || '') ? Promise.resolve() : Promise.reject(new Error(t('Please enter right format memory page value!'))),
+    PAGE_SIZE_RE.test(value || '')
+      ? Promise.resolve()
+      : Promise.reject(new Error(t('Please enter right format memory page value!'))),
 };
 
 const getPageSizeValue = (type, value) => (type === 'custom' ? value : type);
@@ -284,7 +286,9 @@ export default function FlavorCreate() {
 
   const traitPropsRule = {
     validator: (_, values = []) =>
-      (values || []).some((it) => !it) ? Promise.reject(new Error(t('Please enter right format trait!'))) : Promise.resolve(),
+      (values || []).some((it) => !it)
+        ? Promise.reject(new Error(t('Please enter right format trait!')))
+        : Promise.resolve(),
   };
 
   const required = (label) => ({ required: true, message: `${t('Please enter/select')} ${label}!` });
@@ -401,7 +405,11 @@ export default function FlavorCreate() {
                 </Form.Item>
               ) : null}
               {hasEphemeral ? (
-                <Form.Item name="ephemeral" label={t('Ephemeral Disk (GiB)')} rules={[required(t('Ephemeral Disk (GiB)'))]}>
+                <Form.Item
+                  name="ephemeral"
+                  label={t('Ephemeral Disk (GiB)')}
+                  rules={[required(t('Ephemeral Disk (GiB)'))]}
+                >
                   <InputNumber min={0} precision={0} style={{ width: 200 }} />
                 </Form.Item>
               ) : null}
@@ -431,7 +439,12 @@ export default function FlavorCreate() {
                 </>
               ) : null}
               {showMemPageMore ? (
-                <Form.Item name="memPageSizeMore" label={t('Memory Page')} rules={[required(t('Memory Page'))]} tooltip={largePageTip}>
+                <Form.Item
+                  name="memPageSizeMore"
+                  label={t('Memory Page')}
+                  rules={[required(t('Memory Page'))]}
+                  tooltip={largePageTip}
+                >
                   <Select options={pageTypeList()} style={{ maxWidth: 360 }} />
                 </Form.Item>
               ) : null}
@@ -483,8 +496,15 @@ export default function FlavorCreate() {
                   >
                     <NumaNodesInput />
                   </Form.Item>
-                  <Form.Item name="cpuPolicy" label={t('CPU Policy')} rules={[required(t('CPU Policy'))]} tooltip={cpuBindTip}>
-                    <Radio.Group options={Object.entries(cpuPolicyList()).map(([value, label]) => ({ value, label }))} />
+                  <Form.Item
+                    name="cpuPolicy"
+                    label={t('CPU Policy')}
+                    rules={[required(t('CPU Policy'))]}
+                    tooltip={cpuBindTip}
+                  >
+                    <Radio.Group
+                      options={Object.entries(cpuPolicyList()).map(([value, label]) => ({ value, label }))}
+                    />
                   </Form.Item>
                   <Form.Item
                     name="cpuThreadPolicy"
@@ -492,9 +512,18 @@ export default function FlavorCreate() {
                     rules={[required(t('CPU Thread Policy'))]}
                     tooltip={cpuThreadBindTip}
                   >
-                    <Select options={cpuThreadPolicyList()} style={{ maxWidth: 360 }} placeholder={t('Please select')} />
+                    <Select
+                      options={cpuThreadPolicyList()}
+                      style={{ maxWidth: 360 }}
+                      placeholder={t('Please select')}
+                    />
                   </Form.Item>
-                  <Form.Item name="memPageSize" label={t('Memory Page')} rules={[required(t('Memory Page'))]} tooltip={largePageTip}>
+                  <Form.Item
+                    name="memPageSize"
+                    label={t('Memory Page')}
+                    rules={[required(t('Memory Page'))]}
+                    tooltip={largePageTip}
+                  >
                     <Select options={pageTypeList()} style={{ maxWidth: 360 }} />
                   </Form.Item>
                   {showPageSizeInput ? (
@@ -561,7 +590,11 @@ export default function FlavorCreate() {
                       </div>
                     }
                   >
-                    <KeyValueList addText={t('Add Property')} readonlyKeys={RESOURCE_NEED_KEYS} minCount={RESOURCE_NEED_KEYS.length} />
+                    <KeyValueList
+                      addText={t('Add Property')}
+                      readonlyKeys={RESOURCE_NEED_KEYS}
+                      minCount={RESOURCE_NEED_KEYS.length}
+                    />
                   </Form.Item>
                   <Form.Item
                     name="traitProps"
@@ -612,7 +645,9 @@ export default function FlavorCreate() {
             type="info"
             showIcon
             style={{ marginBottom: 16 }}
-            message={t('Flavor families are not configured in the Skyline settings; default architectures and categories are used.')}
+            message={t(
+              'Flavor families are not configured in the Skyline settings; default architectures and categories are used.'
+            )}
           />
         ) : null}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

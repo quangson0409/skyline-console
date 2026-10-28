@@ -144,7 +144,9 @@ export default function MainLayout() {
                     <Result
                       status="info"
                       title={t('Service unavailable')}
-                      subTitle={t('The {service} service is not deployed in the current region.', { service: endpoint })}
+                      subTitle={t('The {service} service is not deployed in the current region.', {
+                        service: endpoint,
+                      })}
                       extra={<Button onClick={() => navigate('/base/overview')}>{t('Back to Home')}</Button>}
                     />
                   );

@@ -3,7 +3,13 @@ import { Tooltip } from 'antd';
 import { skylineApi } from '@/api/skyline';
 import apiClient from '@/api/client';
 import { serviceBase, versionHeaders } from '@/api/endpoints';
-import ResourcePage, { nameColumn, projectColumn, IdNameCell, formatTime, useIsAdminPage } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  projectColumn,
+  IdNameCell,
+  formatTime,
+  useIsAdminPage,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { sinceTime } from '@/components/ResourcePage/helpers';
@@ -77,8 +83,7 @@ export const forceDeleteAction = () => ({
   onSubmit: runEach(recycleApi.forceDelete),
 });
 
-const listOf = (values) =>
-  values && values.length ? values.map((it) => <div key={it}>{it}</div>) : '-';
+const listOf = (values) => (values && values.length ? values.map((it) => <div key={it}>{it}</div>) : '-');
 
 export default function RecycleBinList() {
   const projectMap = useProjectMap();

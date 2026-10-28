@@ -141,7 +141,10 @@ export const isInstanceTransition = (item = {}) => {
   const task = item.task_state || item.taskState;
   if (task && task !== 'None' && task !== 'null') return true;
   const status = String(item.status || '').toLowerCase();
-  return Object.keys(transitionStatus()).includes(status) || ['resize', 'revert_resize', 'rebuild', 'password'].includes(status);
+  return (
+    Object.keys(transitionStatus()).includes(status) ||
+    ['resize', 'revert_resize', 'rebuild', 'password'].includes(status)
+  );
 };
 
 /* ------------------------------------------------------------------ */

@@ -31,8 +31,8 @@ import {
   qosEnabled,
 } from './helpers';
 
-
-const clean = (obj) => Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== undefined && !k.startsWith('_')));
+const clean = (obj) =>
+  Object.fromEntries(Object.entries(obj).filter(([k, v]) => v !== undefined && !k.startsWith('_')));
 
 const isAdminPath = () => /-admin(\/|$)/.test(window.location.pathname);
 
@@ -63,7 +63,6 @@ const quotaLeft = (q = {}) => {
   if (limit === -1) return Infinity;
   return Math.max(0, limit - used - reserved);
 };
-
 
 function SubnetSelect({ form, value, onChange }) {
   const networkId = Form.useWatch('floating_network_id', form);
@@ -389,7 +388,9 @@ function AssociateTarget({ fip, value, onChange }) {
           searchKeys={['name', 'id', (r) => (r.fixed_ips || []).map((f) => f.ip_address).join(' ')]}
         />
       )}
-      <div style={{ fontWeight: 500, margin: '12px 0 4px' }}>{type === 'instance' ? t('Instance IP') : t('Fixed IP')}</div>
+      <div style={{ fontWeight: 500, margin: '12px 0 4px' }}>
+        {type === 'instance' ? t('Instance IP') : t('Fixed IP')}
+      </div>
       <SelectTable
         data={ipRows}
         loading={ipLoading}
@@ -663,7 +664,9 @@ const makePfValidators = ({ usedPorts, supportRange, editId }) => {
     const length = end - start + 1;
     if (length <= 1) {
       return {
-        error: t('The value of the upper limit of the range must be greater than the value of the lower limit of the range.'),
+        error: t(
+          'The value of the upper limit of the range must be greater than the value of the lower limit of the range.'
+        ),
       };
     }
     if (length > maxRangeSize) return { error: maxRangeSizeTip };
@@ -692,15 +695,17 @@ const makePfValidators = ({ usedPorts, supportRange, editId }) => {
       ? t('The size of the external port range is required to be the same as the size of the internal port range')
       : '';
   };
-  const rule = (type) => ({ getFieldValue }) => ({
-    validator: (_, val) => {
-      const value = val === undefined || val === null ? '' : `${val}`;
-      if (!isPortRange(value)) return Promise.resolve();
-      const other = `${getFieldValue(type === 'external' ? 'internal_port' : 'external_port') ?? ''}`;
-      const result = checkInput(value, other, type, getFieldValue('protocol'), getFieldValue('target'));
-      return result ? Promise.reject(new Error(result)) : Promise.resolve();
-    },
-  });
+  const rule =
+    (type) =>
+    ({ getFieldValue }) => ({
+      validator: (_, val) => {
+        const value = val === undefined || val === null ? '' : `${val}`;
+        if (!isPortRange(value)) return Promise.resolve();
+        const other = `${getFieldValue(type === 'external' ? 'internal_port' : 'external_port') ?? ''}`;
+        const result = checkInput(value, other, type, getFieldValue('protocol'), getFieldValue('target'));
+        return result ? Promise.reject(new Error(result)) : Promise.resolve();
+      },
+    });
   const portsOf = (input) => {
     const { length, start } = checkRange(input);
     return Array.from({ length }, (_, i) => start + i);

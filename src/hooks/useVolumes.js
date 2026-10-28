@@ -29,9 +29,10 @@ export const normalizeVolume = (vol) => {
     multiattach: Boolean(vol.multiattach),
     zone: vol.availability_zone || 'nova',
     attachments,
-    attachedTo: attachments.length > 0
-      ? attachments.map((a) => `${a.device || 'disk'} (${a.hostName || a.serverId?.substring(0, 8)})`).join(', ')
-      : null,
+    attachedTo:
+      attachments.length > 0
+        ? attachments.map((a) => `${a.device || 'disk'} (${a.hostName || a.serverId?.substring(0, 8)})`).join(', ')
+        : null,
     createdAt: vol.created_at ? vol.created_at.replace('T', ' ').substring(0, 19) : '',
     updatedAt: vol.updated_at ? vol.updated_at.replace('T', ' ').substring(0, 19) : '',
     raw: vol,

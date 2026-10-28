@@ -36,13 +36,15 @@ export function useAutoRefresh({
   refetchRef.current = refetch;
 
   const list = Array.isArray(data) ? data : data ? [data] : [];
-  const hasTransition = enabled && list.some((it) => {
-    try {
-      return isTransition(it);
-    } catch {
-      return false;
-    }
-  });
+  const hasTransition =
+    enabled &&
+    list.some((it) => {
+      try {
+        return isTransition(it);
+      } catch {
+        return false;
+      }
+    });
 
   const resetAutoRefresh = useCallback(() => {
     countRef.current = 0;

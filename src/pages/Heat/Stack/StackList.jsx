@@ -1,7 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { heatApi } from '@/api/heat';
-import ResourcePage, { nameColumn, statusColumn, timeColumn, projectColumn, useIsAdminPage } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  timeColumn,
+  projectColumn,
+  useIsAdminPage,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { sortParams, pageParams } from '@/api/paging';
@@ -25,7 +31,12 @@ export const fetchStacks = async ({ isAdmin, projectId }) => {
  */
 export const fetchStacksPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir } = {}) => {
   const { project_id: tenantFilter, ...rest } = filters;
-  const params = { ...pageParams({ limit, marker }), ...rest, ...sortParams('heat', sortKey, sortDir), with_count: true };
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...rest,
+    ...sortParams('heat', sortKey, sortDir),
+    with_count: true,
+  };
   if (ctx.isAdmin) {
     params.global_tenant = true;
     if (tenantFilter) params.tenant = tenantFilter;

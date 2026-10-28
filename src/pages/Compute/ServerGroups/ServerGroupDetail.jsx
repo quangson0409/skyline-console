@@ -30,9 +30,7 @@ export default function ServerGroupDetail() {
           { label: t('User ID'), value: d.user_id },
           { label: t('Policy'), value: d.policy, render: () => <PolicyTag policy={d.policy} /> },
           { label: t('Member Count'), value: String(d.members.length) },
-          d.rules && Object.keys(d.rules).length
-            ? { label: t('Rules'), value: JSON.stringify(d.rules) }
-            : null,
+          d.rules && Object.keys(d.rules).length ? { label: t('Rules'), value: JSON.stringify(d.rules) } : null,
         ].filter(Boolean)
       }
       tabs={(d, { isAdmin }) =>

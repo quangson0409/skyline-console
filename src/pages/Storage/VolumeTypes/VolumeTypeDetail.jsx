@@ -59,40 +59,46 @@ export default function VolumeTypeDetail() {
           label: t('QoS Spec ID'),
           value: d.qos_specs_id,
           render: () =>
-            d.qos_specs_id ? <Link to={`/storage/volume-type-admin/qos/detail/${d.qos_specs_id}`}>{d.qos_specs_id}</Link> : '-',
+            d.qos_specs_id ? (
+              <Link to={`/storage/volume-type-admin/qos/detail/${d.qos_specs_id}`}>{d.qos_specs_id}</Link>
+            ) : (
+              '-'
+            ),
         },
       ]}
-      tabs={(d) => filterTabsByPolicy([
-        ...(hasEncryption(d)
-          ? [
-              {
-                key: 'baseDetail',
-                label: t('Detail'),
-                render: () => (
-                  <DetailCard
-                    title={t('Encryption Info')}
-                    items={[
-                      { label: t('Provider'), value: d.encryption.provider },
-                      {
-                        label: t('Control Location'),
-                        value: controls()[d.encryption.control_location] || d.encryption.control_location,
-                      },
-                      { label: t('Cipher'), value: d.encryption.cipher },
-                      { label: t('Key Size (bits)'), value: d.encryption.key_size },
-                      { label: t('Created At'), value: formatTime(d.encryption.created_at) },
-                    ]}
-                  />
-                ),
-              },
-            ]
-          : []),
-        {
-          key: 'ExtraSpec',
-          label: t('Extra Specs'),
-          policy: 'volume_extension:types_extra_specs:index',
-          render: () => <ExtraSpecTab typeId={d.id} />,
-        },
-      ])}
+      tabs={(d) =>
+        filterTabsByPolicy([
+          ...(hasEncryption(d)
+            ? [
+                {
+                  key: 'baseDetail',
+                  label: t('Detail'),
+                  render: () => (
+                    <DetailCard
+                      title={t('Encryption Info')}
+                      items={[
+                        { label: t('Provider'), value: d.encryption.provider },
+                        {
+                          label: t('Control Location'),
+                          value: controls()[d.encryption.control_location] || d.encryption.control_location,
+                        },
+                        { label: t('Cipher'), value: d.encryption.cipher },
+                        { label: t('Key Size (bits)'), value: d.encryption.key_size },
+                        { label: t('Created At'), value: formatTime(d.encryption.created_at) },
+                      ]}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          {
+            key: 'ExtraSpec',
+            label: t('Extra Specs'),
+            policy: 'volume_extension:types_extra_specs:index',
+            render: () => <ExtraSpecTab typeId={d.id} />,
+          },
+        ])
+      }
       actions={() => volumeTypeRowActions({ existingNames: loadVolumeTypeNames })}
     />
   );

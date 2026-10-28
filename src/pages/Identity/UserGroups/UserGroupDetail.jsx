@@ -21,7 +21,8 @@ export default function UserGroupDetail() {
         {
           label: t('Domain'),
           value: d.domainName,
-          render: () => (d.domain_id ? <Link to={detailPath.domain(d.domain_id)}>{d.domain?.name || d.domain_id}</Link> : '-'),
+          render: () =>
+            d.domain_id ? <Link to={detailPath.domain(d.domain_id)}>{d.domain?.name || d.domain_id}</Link> : '-',
         },
         { label: t('User Num'), value: d.userCount },
         { label: t('Description'), value: d.description },

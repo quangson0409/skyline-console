@@ -11,7 +11,6 @@ import AddSelect from '../components/AddSelect';
 import { FormDivider, selectTableRule, tableWrapper } from '@/components/form/fields';
 import { isIPv4, isIpv6 } from '../utils';
 
-
 const portStatus = () => ({
   ACTIVE: t('Active'),
   BUILD: t('Build'),
@@ -25,7 +24,9 @@ function RuleButton({ item }) {
   const [open, setOpen] = useState(false);
   const data = item?.security_group_rules || [];
   const columns = [
-    col(t('Direction'), 'direction', { render: (v) => (v === 'ingress' ? t('Ingress') : v === 'egress' ? t('Egress') : v) }),
+    col(t('Direction'), 'direction', {
+      render: (v) => (v === 'ingress' ? t('Ingress') : v === 'egress' ? t('Egress') : v),
+    }),
     col(t('Ether Type'), 'ethertype'),
     col(t('Protocol'), 'protocol', { render: (v) => v || t('Any') }),
     col(t('Port Range'), 'port_range_min', {
@@ -50,7 +51,14 @@ function RuleButton({ item }) {
       >
         {t('View Rules')}
       </Button>
-      <Modal open={open} title={t('Security Group Rules')} width={960} footer={null} onCancel={() => setOpen(false)} destroyOnHidden>
+      <Modal
+        open={open}
+        title={t('Security Group Rules')}
+        width={960}
+        footer={null}
+        onCancel={() => setOpen(false)}
+        destroyOnHidden
+      >
         <div onClick={(e) => e.stopPropagation()} style={{ overflowX: 'auto' }}>
           <Table size="small" rowKey="id" columns={columns} dataSource={data} pagination={false} />
         </div>
@@ -171,7 +179,10 @@ export default function NetworkStep({ form, context, updateContext, hasAdminRole
       });
       if (item) return item;
       return {
-        value: buildNetworkValue({ network: network.id, subnet: subnet?.id || null, ipType: 0 }, { networks: rows, subnets: allSubnets }),
+        value: buildNetworkValue(
+          { network: network.id, subnet: subnet?.id || null, ipType: 0 },
+          { networks: rows, subnets: allSubnets }
+        ),
         index,
       };
     });
@@ -217,7 +228,8 @@ export default function NetworkStep({ form, context, updateContext, hasAdminRole
 
   const networkHeader = (
     <div>
-      {t('Please reasonably plan the network and subnet to which the virtual network card belongs.')} {t('You can go to the console to')}{' '}
+      {t('Please reasonably plan the network and subnet to which the virtual network card belongs.')}{' '}
+      {t('You can go to the console to')}{' '}
       <Link to="/network/networks" target="_blank">
         {`${t('create a new network/subnet')} > `}
       </Link>
@@ -248,7 +260,13 @@ export default function NetworkStep({ form, context, updateContext, hasAdminRole
           name="networks"
           label={ironic ? t('Virtual LAN') : t('Virtual Interface')}
           required
-          tooltip={ironic ? undefined : t('Specify a subnet of the network and assign fixed IP address automatically or manually for the instance')}
+          tooltip={
+            ironic
+              ? undefined
+              : t(
+                  'Specify a subnet of the network and assign fixed IP address automatically or manually for the instance'
+                )
+          }
           rules={[
             {
               validator: (_, value) =>
@@ -323,7 +341,9 @@ export default function NetworkStep({ form, context, updateContext, hasAdminRole
             onRefresh={loadSecurityGroups}
             header={
               <div>
-                {t('The security group is similar to the firewall function and is used to set up network access control.')}{' '}
+                {t(
+                  'The security group is similar to the firewall function and is used to set up network access control.'
+                )}{' '}
                 {t('You can go to the console to')}{' '}
                 <Link to="/network/security-group" target="_blank">
                   {`${t('create a new security group')}> `}

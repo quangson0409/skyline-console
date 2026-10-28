@@ -70,7 +70,7 @@ import {
   isInstanceTransition,
   isIronicInstance,
   instanceStatusText,
-  } from '@/pages/Instances/resources';
+} from '@/pages/Instances/resources';
 import {
   VolumesTab,
   SnapshotsTab,
@@ -215,205 +215,213 @@ export default function InstanceDetail() {
   const [addRuleForm] = Form.useForm();
 
   // Fetch instance details and resolve all related entities
-  const fetchServerDetail = useCallback(async (opts) => {
-    if (!id) return;
-    if (!canView) {
-      setLoading(false);
-      return;
-    }
-    const quiet = Boolean(opts && opts.quiet);
-    if (!quiet) setLoading(true);
-    try {
-      // microversion 2.79: embedded flavor (original_name, vcpus, ram) like legacy
-      const res = await novaApi.getServerV(id);
-      const srv = res?.server || res;
-      if (!srv) {
-        setInstance(null);
+  const fetchServerDetail = useCallback(
+    async (opts) => {
+      if (!id) return;
+      if (!canView) {
+        setLoading(false);
         return;
       }
-      // legacy Instance/Detail: a soft-deleted server is shown in the recycle bin detail
-      if (!isRecycleBinDetail && String(srv.status).toLowerCase() === 'soft_deleted') {
-        navigate(`/management/recycle-bin${isAdminPage ? '-admin' : ''}/detail/${srv.id || id}`, { replace: true });
-        return;
-      }
-
-      const instanceProjectId = srv.tenant_id || srv.project_id || currentProject?.id;
-
-      // Concurrently query flavor list, neutron ports, security groups scoped to project
-      const [flavorsRes, portsRes, secGroupsRes] = await Promise.allSettled([
-        novaApi.listFlavorsV(),
-        neutronApi.listPorts({ device_id: id }),
-        neutronApi.listSecurityGroups(instanceProjectId ? { project_id: instanceProjectId } : {}),
-      ]);
-
-      // Enrich flavor information
-      let enrichedFlavor = srv.flavor || {};
-      if (flavorsRes.status === 'fulfilled' && flavorsRes.value?.flavors) {
-        const match = flavorsRes.value.flavors.find((f) => String(f.id) === String(srv.flavor?.id));
-        if (match) {
-          enrichedFlavor = {
-            ...enrichedFlavor,
-            ...match,
-            original_name: match.name,
-          };
+      const quiet = Boolean(opts && opts.quiet);
+      if (!quiet) setLoading(true);
+      try {
+        // microversion 2.79: embedded flavor (original_name, vcpus, ram) like legacy
+        const res = await novaApi.getServerV(id);
+        const srv = res?.server || res;
+        if (!srv) {
+          setInstance(null);
+          return;
         }
-      }
+        // legacy Instance/Detail: a soft-deleted server is shown in the recycle bin detail
+        if (!isRecycleBinDetail && String(srv.status).toLowerCase() === 'soft_deleted') {
+          navigate(`/management/recycle-bin${isAdminPage ? '-admin' : ''}/detail/${srv.id || id}`, { replace: true });
+          return;
+        }
 
-      // Resolve attached volumes via Cinder
-      const attached = srv['os-extended-volumes:volumes_attached'] || [];
-      let enrichedVolumes = [];
-      if (attached.length > 0 && srv.tenant_id) {
-        const volPromises = attached.map((v) =>
-          cinderApi.getVolume(srv.tenant_id, v.id).catch(() => null)
-        );
-        const volResults = await Promise.allSettled(volPromises);
-        enrichedVolumes = volResults.map((r, i) => {
-          if (r.status === 'fulfilled' && r.value?.volume) {
-            const vData = r.value.volume;
-            const att = (vData.attachments || []).find((a) => a.server_id === id);
-            return {
-              ...attached[i],
-              ...vData,
-              device: att?.device || '/dev/vda',
-              isBootable: vData.bootable === 'true' || vData.bootable === true,
+        const instanceProjectId = srv.tenant_id || srv.project_id || currentProject?.id;
+
+        // Concurrently query flavor list, neutron ports, security groups scoped to project
+        const [flavorsRes, portsRes, secGroupsRes] = await Promise.allSettled([
+          novaApi.listFlavorsV(),
+          neutronApi.listPorts({ device_id: id }),
+          neutronApi.listSecurityGroups(instanceProjectId ? { project_id: instanceProjectId } : {}),
+        ]);
+
+        // Enrich flavor information
+        let enrichedFlavor = srv.flavor || {};
+        if (flavorsRes.status === 'fulfilled' && flavorsRes.value?.flavors) {
+          const match = flavorsRes.value.flavors.find((f) => String(f.id) === String(srv.flavor?.id));
+          if (match) {
+            enrichedFlavor = {
+              ...enrichedFlavor,
+              ...match,
+              original_name: match.name,
             };
           }
-          return {
-            ...attached[i],
-            id: attached[i]?.id,
-            device: '/dev/vda',
-            isBootable: true,
-          };
-        });
-      }
-
-      // Resolve image from root volume if server.image is empty (boot-from-volume)
-      let enrichedImage = srv.image;
-      // nova returns { id, links } only: resolve name / os_distro from glance (legacy itemInList.image_name)
-      if (enrichedImage && typeof enrichedImage === 'object' && enrichedImage.id && !enrichedImage.name) {
-        try {
-          const img = await glanceApi.getImage(enrichedImage.id);
-          if (img?.id) enrichedImage = { ...enrichedImage, name: img.name, os_distro: img.os_distro, disk_format: img.disk_format };
-        } catch {
-          // image deleted or not visible
         }
-      }
-      const rootVol = enrichedVolumes.find((v) => v.isBootable || v.device === '/dev/vda');
-      if (!enrichedImage || typeof enrichedImage === 'string') {
-        if (rootVol?.volume_image_metadata?.image_name) {
-          enrichedImage = {
-            id: rootVol.volume_image_metadata.image_id,
-            name: rootVol.volume_image_metadata.image_name,
-            os_distro: rootVol.volume_image_metadata.os_distro || 'linux',
-            disk_format: rootVol.volume_image_metadata.disk_format,
-          };
-        } else if (typeof srv.image === 'string' && srv.image.length > 0) {
-          enrichedImage = { id: srv.image, name: srv.image };
-        } else {
-          enrichedImage = { name: t('Boot from Volume'), isVolumeBacked: true };
+
+        // Resolve attached volumes via Cinder
+        const attached = srv['os-extended-volumes:volumes_attached'] || [];
+        let enrichedVolumes = [];
+        if (attached.length > 0 && srv.tenant_id) {
+          const volPromises = attached.map((v) => cinderApi.getVolume(srv.tenant_id, v.id).catch(() => null));
+          const volResults = await Promise.allSettled(volPromises);
+          enrichedVolumes = volResults.map((r, i) => {
+            if (r.status === 'fulfilled' && r.value?.volume) {
+              const vData = r.value.volume;
+              const att = (vData.attachments || []).find((a) => a.server_id === id);
+              return {
+                ...attached[i],
+                ...vData,
+                device: att?.device || '/dev/vda',
+                isBootable: vData.bootable === 'true' || vData.bootable === true,
+              };
+            }
+            return {
+              ...attached[i],
+              id: attached[i]?.id,
+              device: '/dev/vda',
+              isBootable: true,
+            };
+          });
         }
-      }
 
-      // Ports
-      let enrichedPorts = [];
-      if (portsRes.status === 'fulfilled' && portsRes.value?.ports) {
-        enrichedPorts = portsRes.value.ports;
-      }
-
-      // Resolve Security Groups and their rules
-      const attachedSgIds = new Set();
-      enrichedPorts.forEach((p) => {
-        (p.security_groups || []).forEach((sgId) => attachedSgIds.add(sgId));
-      });
-
-      let allSgs = [];
-      if (secGroupsRes.status === 'fulfilled' && secGroupsRes.value?.security_groups) {
-        allSgs = secGroupsRes.value.security_groups;
-      }
-
-      // For any attached security group ID not found in list, query individually
-      const missingIds = [...attachedSgIds].filter((sgId) => !allSgs.some((s) => s.id === sgId));
-      if (missingIds.length > 0) {
-        const missingPromises = missingIds.map((sgId) => neutronApi.getSecurityGroup(sgId).catch(() => null));
-        const missingResults = await Promise.allSettled(missingPromises);
-        missingResults.forEach((r) => {
-          if (r.status === 'fulfilled' && r.value?.security_group) {
-            allSgs.push(r.value.security_group);
+        // Resolve image from root volume if server.image is empty (boot-from-volume)
+        let enrichedImage = srv.image;
+        // nova returns { id, links } only: resolve name / os_distro from glance (legacy itemInList.image_name)
+        if (enrichedImage && typeof enrichedImage === 'object' && enrichedImage.id && !enrichedImage.name) {
+          try {
+            const img = await glanceApi.getImage(enrichedImage.id);
+            if (img?.id)
+              enrichedImage = {
+                ...enrichedImage,
+                name: img.name,
+                os_distro: img.os_distro,
+                disk_format: img.disk_format,
+              };
+          } catch {
+            // image deleted or not visible
           }
-        });
-      }
-
-      // Filter all security groups belonging to this project for the attach selector
-      const tenantSgs = allSgs.filter(
-        (sg) => !srv.tenant_id || sg.project_id === srv.tenant_id || sg.tenant_id === srv.tenant_id
-      );
-      setAllProjectSgs(tenantSgs);
-
-      // Filter security groups that strictly belong to this instance
-      const matchedSgs = allSgs.filter((sg) => {
-        // 1. Primary ground truth: security group attached to the instance's active network ports
-        if (attachedSgIds.size > 0 && attachedSgIds.has(sg.id)) {
-          return true;
         }
-        // 2. Attached via Nova server metadata (MUST belong to the same project to avoid cross-tenant name collisions)
-        const isSameProject =
-          !srv.tenant_id || sg.project_id === srv.tenant_id || sg.tenant_id === srv.tenant_id;
-        const matchedByName = (srv.security_groups || []).some(
-          (s) => s.name === sg.name || s.id === sg.id
+        const rootVol = enrichedVolumes.find((v) => v.isBootable || v.device === '/dev/vda');
+        if (!enrichedImage || typeof enrichedImage === 'string') {
+          if (rootVol?.volume_image_metadata?.image_name) {
+            enrichedImage = {
+              id: rootVol.volume_image_metadata.image_id,
+              name: rootVol.volume_image_metadata.image_name,
+              os_distro: rootVol.volume_image_metadata.os_distro || 'linux',
+              disk_format: rootVol.volume_image_metadata.disk_format,
+            };
+          } else if (typeof srv.image === 'string' && srv.image.length > 0) {
+            enrichedImage = { id: srv.image, name: srv.image };
+          } else {
+            enrichedImage = { name: t('Boot from Volume'), isVolumeBacked: true };
+          }
+        }
+
+        // Ports
+        let enrichedPorts = [];
+        if (portsRes.status === 'fulfilled' && portsRes.value?.ports) {
+          enrichedPorts = portsRes.value.ports;
+        }
+
+        // Resolve Security Groups and their rules
+        const attachedSgIds = new Set();
+        enrichedPorts.forEach((p) => {
+          (p.security_groups || []).forEach((sgId) => attachedSgIds.add(sgId));
+        });
+
+        let allSgs = [];
+        if (secGroupsRes.status === 'fulfilled' && secGroupsRes.value?.security_groups) {
+          allSgs = secGroupsRes.value.security_groups;
+        }
+
+        // For any attached security group ID not found in list, query individually
+        const missingIds = [...attachedSgIds].filter((sgId) => !allSgs.some((s) => s.id === sgId));
+        if (missingIds.length > 0) {
+          const missingPromises = missingIds.map((sgId) => neutronApi.getSecurityGroup(sgId).catch(() => null));
+          const missingResults = await Promise.allSettled(missingPromises);
+          missingResults.forEach((r) => {
+            if (r.status === 'fulfilled' && r.value?.security_group) {
+              allSgs.push(r.value.security_group);
+            }
+          });
+        }
+
+        // Filter all security groups belonging to this project for the attach selector
+        const tenantSgs = allSgs.filter(
+          (sg) => !srv.tenant_id || sg.project_id === srv.tenant_id || sg.tenant_id === srv.tenant_id
         );
-        return isSameProject && matchedByName;
-      });
+        setAllProjectSgs(tenantSgs);
 
-      const enrichedSgs = (matchedSgs.length > 0 ? matchedSgs : (srv.security_groups || []).map((s) => ({ name: s.name, security_group_rules: [] }))).map((sg) => ({
-        id: sg.id || '',
-        name: sg.name || sg.id || 'default',
-        description: sg.description || '',
-        rules: (sg.security_group_rules || []).map((r) => ({
-          key: r.id,
-          id: r.id,
-          direction: (r.direction || 'ingress').toUpperCase(),
-          ethertype: r.ethertype || 'IPv4',
-          protocol: (r.protocol || 'ANY').toUpperCase(),
-          portRange:
-            r.port_range_min === r.port_range_max
-              ? r.port_range_min !== null
-                ? String(r.port_range_min)
-                : t('All Ports')
-              : r.port_range_min !== null && r.port_range_max !== null
-              ? `${r.port_range_min} - ${r.port_range_max}`
-              : t('All Ports'),
-          remote: r.remote_ip_prefix
-            ? r.remote_ip_prefix
-            : r.remote_group_id
-            ? `Group: ${r.remote_group_id.substring(0, 8)}...`
-            : '0.0.0.0/0',
-          description: r.description || '-',
-        })),
-      }));
+        // Filter security groups that strictly belong to this instance
+        const matchedSgs = allSgs.filter((sg) => {
+          // 1. Primary ground truth: security group attached to the instance's active network ports
+          if (attachedSgIds.size > 0 && attachedSgIds.has(sg.id)) {
+            return true;
+          }
+          // 2. Attached via Nova server metadata (MUST belong to the same project to avoid cross-tenant name collisions)
+          const isSameProject = !srv.tenant_id || sg.project_id === srv.tenant_id || sg.tenant_id === srv.tenant_id;
+          const matchedByName = (srv.security_groups || []).some((s) => s.name === sg.name || s.id === sg.id);
+          return isSameProject && matchedByName;
+        });
 
-      setInstance({
-        ...srv,
-        flavor: enrichedFlavor,
-        image: enrichedImage,
-        raw: srv,
-        volumesAttached: enrichedVolumes.length > 0 ? enrichedVolumes : attached,
-        security_groups: enrichedSgs,
-      });
-      setVolumes(enrichedVolumes);
-      setPorts(enrichedPorts);
-      // legacy serverGroupCard
-      if ((srv.server_groups || [])[0]) {
-        novaApi
-          .getServerGroupV(srv.server_groups[0])
-          .then((r) => setServerGroup(r?.server_group || null))
-          .catch(() => setServerGroup(null));
+        const enrichedSgs = (
+          matchedSgs.length > 0
+            ? matchedSgs
+            : (srv.security_groups || []).map((s) => ({ name: s.name, security_group_rules: [] }))
+        ).map((sg) => ({
+          id: sg.id || '',
+          name: sg.name || sg.id || 'default',
+          description: sg.description || '',
+          rules: (sg.security_group_rules || []).map((r) => ({
+            key: r.id,
+            id: r.id,
+            direction: (r.direction || 'ingress').toUpperCase(),
+            ethertype: r.ethertype || 'IPv4',
+            protocol: (r.protocol || 'ANY').toUpperCase(),
+            portRange:
+              r.port_range_min === r.port_range_max
+                ? r.port_range_min !== null
+                  ? String(r.port_range_min)
+                  : t('All Ports')
+                : r.port_range_min !== null && r.port_range_max !== null
+                  ? `${r.port_range_min} - ${r.port_range_max}`
+                  : t('All Ports'),
+            remote: r.remote_ip_prefix
+              ? r.remote_ip_prefix
+              : r.remote_group_id
+                ? `Group: ${r.remote_group_id.substring(0, 8)}...`
+                : '0.0.0.0/0',
+            description: r.description || '-',
+          })),
+        }));
+
+        setInstance({
+          ...srv,
+          flavor: enrichedFlavor,
+          image: enrichedImage,
+          raw: srv,
+          volumesAttached: enrichedVolumes.length > 0 ? enrichedVolumes : attached,
+          security_groups: enrichedSgs,
+        });
+        setVolumes(enrichedVolumes);
+        setPorts(enrichedPorts);
+        // legacy serverGroupCard
+        if ((srv.server_groups || [])[0]) {
+          novaApi
+            .getServerGroupV(srv.server_groups[0])
+            .then((r) => setServerGroup(r?.server_group || null))
+            .catch(() => setServerGroup(null));
+        }
+      } catch (err) {
+        if (!quiet) message.error(t('Failed to load instance details: ') + err.message);
+      } finally {
+        if (!quiet) setLoading(false);
       }
-    } catch (err) {
-      if (!quiet) message.error(t('Failed to load instance details: ') + err.message);
-    } finally {
-      if (!quiet) setLoading(false);
-    }
-  }, [id, t, canView, isRecycleBinDetail, isAdminPage, navigate, currentProject?.id]);
+    },
+    [id, t, canView, isRecycleBinDetail, isAdminPage, navigate, currentProject?.id]
+  );
 
   const { handleAction, actionModal } = useActionRunner({ onRefresh: () => fetchServerDetail({ quiet: true }) });
 
@@ -474,10 +482,18 @@ export default function InstanceDetail() {
               marginTop: 8,
             }}
           >
-            <div><b>{t('Direction')}:</b> {rule.direction}</div>
-            <div><b>{t('Protocol')}:</b> {rule.protocol}</div>
-            <div><b>{t('Port')}:</b> {rule.portRange}</div>
-            <div><b>{t('Remote')}:</b> {rule.remote}</div>
+            <div>
+              <b>{t('Direction')}:</b> {rule.direction}
+            </div>
+            <div>
+              <b>{t('Protocol')}:</b> {rule.protocol}
+            </div>
+            <div>
+              <b>{t('Port')}:</b> {rule.portRange}
+            </div>
+            <div>
+              <b>{t('Remote')}:</b> {rule.remote}
+            </div>
           </div>
         </div>
       ),
@@ -642,7 +658,7 @@ export default function InstanceDetail() {
       port_min,
       port_max,
       remoteType: isGroup ? 'sg' : 'cidr',
-      remote_ip_prefix: isGroup ? '0.0.0.0/0' : (rule.remote || '0.0.0.0/0'),
+      remote_ip_prefix: isGroup ? '0.0.0.0/0' : rule.remote || '0.0.0.0/0',
       description: rule.description !== '-' ? rule.description : '',
     });
     setAddRuleModalVisible(true);
@@ -684,7 +700,6 @@ export default function InstanceDetail() {
       },
     });
   };
-
 
   // legacy Detail/SecurityGroup/action/Detach: PUT /ports/{id} { port: { security_groups } }
   const handleDetachPortSecurityGroup = (port, sg) => {
@@ -848,18 +863,21 @@ export default function InstanceDetail() {
                   {instance.name}
                 </h1>
                 {!isAdminPage && !isRecycleBinDetail && (
-                <Tooltip title={t('Edit Instance')}>
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<EditOutlined style={{ color: '#0068ff' }} />}
-                    disabled={!can(EditInstanceAction)}
-                    onClick={() => handleAction(EditInstanceAction, actionItem)}
-                    style={{ width: 28, height: 28, minWidth: 28 }}
-                  />
-                </Tooltip>
+                  <Tooltip title={t('Edit Instance')}>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<EditOutlined style={{ color: '#0068ff' }} />}
+                      disabled={!can(EditInstanceAction)}
+                      onClick={() => handleAction(EditInstanceAction, actionItem)}
+                      style={{ width: 28, height: 28, minWidth: 28 }}
+                    />
+                  </Tooltip>
                 )}
-                <Status status={String(instance.status || '').toLowerCase()} text={instanceStatusText(instance.status)} />
+                <Status
+                  status={String(instance.status || '').toLowerCase()}
+                  text={instanceStatusText(instance.status)}
+                />
                 {instance.locked && (
                   <Tag color="warning" icon={<LockOutlined />}>
                     {t('Locked')}
@@ -893,134 +911,132 @@ export default function InstanceDetail() {
 
           {/* Action Toolbar matching legacy Skyline & UI/UX guidelines */}
           {!isRecycleBinDetail && (
-          <Space wrap size={8} style={{ alignItems: 'center' }}>
-            {/* 1. Primary CTA: Console (legacy first action) */}
-            <Button
-              type="primary"
-              icon={<CodeOutlined />}
-              disabled={!can(ConsoleAction)}
-              onClick={() => handleAction(ConsoleAction, actionItem)}
-              style={{
-                backgroundColor: '#0068ff',
-                fontWeight: 600,
-                boxShadow: '0 2px 8px rgba(0, 104, 255, 0.25)',
-              }}
-            >
-              {t('Console')}
-            </Button>
-
-            {/* 2. Contextual Primary / Secondary Lifecycle Button */}
-            {can(StartAction) && (
+            <Space wrap size={8} style={{ alignItems: 'center' }}>
+              {/* 1. Primary CTA: Console (legacy first action) */}
               <Button
                 type="primary"
-                icon={<PlayCircleOutlined />}
-                onClick={() => handleAction(StartAction, actionItem)}
+                icon={<CodeOutlined />}
+                disabled={!can(ConsoleAction)}
+                onClick={() => handleAction(ConsoleAction, actionItem)}
                 style={{
-                  backgroundColor: '#10b981',
-                  borderColor: '#10b981',
+                  backgroundColor: '#0068ff',
                   fontWeight: 600,
-                  boxShadow: '0 2px 8px rgba(16, 185, 129, 0.2)',
+                  boxShadow: '0 2px 8px rgba(0, 104, 255, 0.25)',
                 }}
               >
-                {t('Start')}
+                {t('Console')}
               </Button>
-            )}
 
-            {(can(StopAction) || can(SoftRebootAction) || can(RebootAction)) && (
-              <>
-                <Button
-                  icon={<PauseCircleOutlined />}
-                  disabled={!can(StopAction)}
-                  onClick={() => handleAction(StopAction, actionItem)}
-                >
-                  {t('Stop')}
-                </Button>
-
-                <Dropdown
-                  menu={{
-                    items: [
-                      {
-                        key: 'soft',
-                        icon: <ReloadOutlined />,
-                        label: t('Soft Reboot'),
-                        disabled: !can(SoftRebootAction),
-                        onClick: () => handleAction(SoftRebootAction, actionItem),
-                      },
-                      {
-                        key: 'hard',
-                        icon: <ReloadOutlined style={{ color: '#ef4444' }} />,
-                        label: t('Hard Reboot'),
-                        danger: true,
-                        disabled: !can(RebootAction),
-                        onClick: () => handleAction(RebootAction, actionItem),
-                      },
-                    ],
-                  }}
-                >
-                  <Button icon={<ReloadOutlined />}>
-                    {t('Reboot')} <DownOutlined style={{ fontSize: 10 }} />
-                  </Button>
-                </Dropdown>
-              </>
-            )}
-
-            {can(ConfirmResizeAction) && (
-              <>
+              {/* 2. Contextual Primary / Secondary Lifecycle Button */}
+              {can(StartAction) && (
                 <Button
                   type="primary"
-                  style={{ backgroundColor: '#10b981', borderColor: '#10b981', fontWeight: 600 }}
-                  onClick={() => handleAction(ConfirmResizeAction, actionItem)}
+                  icon={<PlayCircleOutlined />}
+                  onClick={() => handleAction(StartAction, actionItem)}
+                  style={{
+                    backgroundColor: '#10b981',
+                    borderColor: '#10b981',
+                    fontWeight: 600,
+                    boxShadow: '0 2px 8px rgba(16, 185, 129, 0.2)',
+                  }}
                 >
-                  {t('Confirm Resize')}
+                  {t('Start')}
                 </Button>
+              )}
+
+              {(can(StopAction) || can(SoftRebootAction) || can(RebootAction)) && (
+                <>
+                  <Button
+                    icon={<PauseCircleOutlined />}
+                    disabled={!can(StopAction)}
+                    onClick={() => handleAction(StopAction, actionItem)}
+                  >
+                    {t('Stop')}
+                  </Button>
+
+                  <Dropdown
+                    menu={{
+                      items: [
+                        {
+                          key: 'soft',
+                          icon: <ReloadOutlined />,
+                          label: t('Soft Reboot'),
+                          disabled: !can(SoftRebootAction),
+                          onClick: () => handleAction(SoftRebootAction, actionItem),
+                        },
+                        {
+                          key: 'hard',
+                          icon: <ReloadOutlined style={{ color: '#ef4444' }} />,
+                          label: t('Hard Reboot'),
+                          danger: true,
+                          disabled: !can(RebootAction),
+                          onClick: () => handleAction(RebootAction, actionItem),
+                        },
+                      ],
+                    }}
+                  >
+                    <Button icon={<ReloadOutlined />}>
+                      {t('Reboot')} <DownOutlined style={{ fontSize: 10 }} />
+                    </Button>
+                  </Dropdown>
+                </>
+              )}
+
+              {can(ConfirmResizeAction) && (
+                <>
+                  <Button
+                    type="primary"
+                    style={{ backgroundColor: '#10b981', borderColor: '#10b981', fontWeight: 600 }}
+                    onClick={() => handleAction(ConfirmResizeAction, actionItem)}
+                  >
+                    {t('Confirm Resize')}
+                  </Button>
+                  <Button
+                    danger
+                    disabled={!can(RevertResizeAction)}
+                    onClick={() => handleAction(RevertResizeAction, actionItem)}
+                  >
+                    {t('Revert Resize')}
+                  </Button>
+                </>
+              )}
+
+              {can(UnrescueAction) && (
                 <Button
-                  danger
-                  disabled={!can(RevertResizeAction)}
-                  onClick={() => handleAction(RevertResizeAction, actionItem)}
+                  type="primary"
+                  icon={<UndoOutlined />}
+                  style={{ backgroundColor: '#10b981', borderColor: '#10b981', fontWeight: 600 }}
+                  onClick={() => handleAction(UnrescueAction, actionItem)}
                 >
-                  {t('Revert Resize')}
+                  {t('Unrescue')}
                 </Button>
-              </>
-            )}
+              )}
 
-            {can(UnrescueAction) && (
-              <Button
-                type="primary"
-                icon={<UndoOutlined />}
-                style={{ backgroundColor: '#10b981', borderColor: '#10b981', fontWeight: 600 }}
-                onClick={() => handleAction(UnrescueAction, actionItem)}
+              {instance.status === 'ERROR' && can(RebuildAction) && !isAdminPage && (
+                <Button danger icon={<SyncOutlined />} onClick={() => handleAction(RebuildAction, actionItem)}>
+                  {t('Rebuild')}
+                </Button>
+              )}
+
+              {/* 3. Snapshot Quick Action (not in the administrator action set) */}
+              {!isAdminPage && can(CreateSnapshotAction) && (
+                <Button icon={<CameraOutlined />} onClick={() => handleAction(CreateSnapshotAction, actionItem)}>
+                  {t('Create Snapshot')}
+                </Button>
+              )}
+
+              {/* 4. Complete Categorized More Actions Dropdown */}
+              <Dropdown
+                menu={{ items: moreMenuItems }}
+                trigger={['click']}
+                placement="bottomRight"
+                disabled={!moreMenuItems.length}
               >
-                {t('Unrescue')}
-              </Button>
-            )}
-
-            {instance.status === 'ERROR' && can(RebuildAction) && !isAdminPage && (
-              <Button
-                danger
-                icon={<SyncOutlined />}
-                onClick={() => handleAction(RebuildAction, actionItem)}
-              >
-                {t('Rebuild')}
-              </Button>
-            )}
-
-            {/* 3. Snapshot Quick Action (not in the administrator action set) */}
-            {!isAdminPage && can(CreateSnapshotAction) && (
-            <Button
-              icon={<CameraOutlined />}
-              onClick={() => handleAction(CreateSnapshotAction, actionItem)}
-            >
-              {t('Create Snapshot')}
-            </Button>
-            )}
-
-            {/* 4. Complete Categorized More Actions Dropdown */}
-            <Dropdown menu={{ items: moreMenuItems }} trigger={['click']} placement="bottomRight" disabled={!moreMenuItems.length}>
-              <Button icon={<MoreOutlined />}>
-                {t('More Actions')} <DownOutlined style={{ fontSize: 10 }} />
-              </Button>
-            </Dropdown>
-          </Space>
+                <Button icon={<MoreOutlined />}>
+                  {t('More Actions')} <DownOutlined style={{ fontSize: 10 }} />
+                </Button>
+              </Dropdown>
+            </Space>
           )}
         </div>
       </div>
@@ -1084,9 +1100,7 @@ export default function InstanceDetail() {
                                   </div>
                                 </div>
                               </Space>
-                              <Tag color={item.type === 'floating' ? 'cyan' : 'geekblue'}>
-                                {item.type}
-                              </Tag>
+                              <Tag color={item.type === 'floating' ? 'cyan' : 'geekblue'}>{item.type}</Tag>
                             </div>
                           ))}
                         </div>
@@ -1123,15 +1137,21 @@ export default function InstanceDetail() {
                           <b>{instance.flavor?.original_name || instance.flavor?.name || instance.flavor?.id || '-'}</b>
                         </Descriptions.Item>
                         <Descriptions.Item label="vCPU">
-                          <b>{instance.flavor?.vcpus ?? '-'} {t('Cores')}</b>
-                        </Descriptions.Item>
-                        <Descriptions.Item label="RAM">
                           <b>
-                            {instance.flavor?.ram ? `${instance.flavor.ram / 1024} GiB` : '-'}
+                            {instance.flavor?.vcpus ?? '-'} {t('Cores')}
                           </b>
                         </Descriptions.Item>
+                        <Descriptions.Item label="RAM">
+                          <b>{instance.flavor?.ram ? `${instance.flavor.ram / 1024} GiB` : '-'}</b>
+                        </Descriptions.Item>
                         <Descriptions.Item label={t('Root Disk')}>
-                          <b>{volumes[0]?.size ? `${volumes[0].size} GiB` : instance.flavor?.disk ? `${instance.flavor.disk} GiB` : '-'}</b>
+                          <b>
+                            {volumes[0]?.size
+                              ? `${volumes[0].size} GiB`
+                              : instance.flavor?.disk
+                                ? `${instance.flavor.disk} GiB`
+                                : '-'}
+                          </b>
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -1149,7 +1169,9 @@ export default function InstanceDetail() {
                     >
                       <Descriptions column={2} size="small" bordered>
                         <Descriptions.Item label={t('Name')}>
-                          {instance.image?.name || (volumes[0]?.volume_image_metadata?.image_name) || t('Boot from Volume')}
+                          {instance.image?.name ||
+                            volumes[0]?.volume_image_metadata?.image_name ||
+                            t('Boot from Volume')}
                         </Descriptions.Item>
                         <Descriptions.Item label={t('OS Distro')}>
                           <Tag color="cyan">
@@ -1184,7 +1206,12 @@ export default function InstanceDetail() {
                           {securityGroups.length > 0 ? (
                             <Space wrap>
                               {securityGroups.map((sg, i) => (
-                                <Tag key={i} color="blue" onClick={() => setActiveTab('securityGroup')} style={{ cursor: 'pointer' }}>
+                                <Tag
+                                  key={i}
+                                  color="blue"
+                                  onClick={() => setActiveTab('securityGroup')}
+                                  style={{ cursor: 'pointer' }}
+                                >
                                   {sg.name}
                                 </Tag>
                               ))}
@@ -1198,7 +1225,9 @@ export default function InstanceDetail() {
                             isAdminPage ? (
                               instance.key_name
                             ) : (
-                              <Link to={`/compute/keypair/detail/${encodeURIComponent(instance.key_name)}`}>{instance.key_name}</Link>
+                              <Link to={`/compute/keypair/detail/${encodeURIComponent(instance.key_name)}`}>
+                                {instance.key_name}
+                              </Link>
                             )
                           ) : (
                             <span style={{ color: '#94a3b8' }}>{t('None')}</span>
@@ -1249,7 +1278,9 @@ export default function InstanceDetail() {
                       {tags.length > 0 ? (
                         <Space wrap>
                           {tags.map((tag, idx) => (
-                            <Tag key={idx} color="geekblue">{tag}</Tag>
+                            <Tag key={idx} color="geekblue">
+                              {tag}
+                            </Tag>
                           ))}
                         </Space>
                       ) : (
@@ -1271,13 +1302,23 @@ export default function InstanceDetail() {
                           <Descriptions.Item label={t('Message')}>{instance.fault.message}</Descriptions.Item>
                           {hasAdminRole && instance.fault.details ? (
                             <Descriptions.Item label={t('Details')}>
-                              <pre style={{ whiteSpace: 'pre-wrap', margin: 0, fontSize: 11, maxHeight: 240, overflow: 'auto' }}>
+                              <pre
+                                style={{
+                                  whiteSpace: 'pre-wrap',
+                                  margin: 0,
+                                  fontSize: 11,
+                                  maxHeight: 240,
+                                  overflow: 'auto',
+                                }}
+                              >
                                 {instance.fault.details}
                               </pre>
                             </Descriptions.Item>
                           ) : null}
                           <Descriptions.Item label={t('Code')}>{instance.fault.code}</Descriptions.Item>
-                          <Descriptions.Item label={t('Created At')}>{formatTime(instance.fault.created)}</Descriptions.Item>
+                          <Descriptions.Item label={t('Created At')}>
+                            {formatTime(instance.fault.created)}
+                          </Descriptions.Item>
                         </Descriptions>
                       </Card>
                     )}
@@ -1297,9 +1338,22 @@ export default function InstanceDetail() {
                       <div style={{ textAlign: 'center', padding: '16px 12px' }}>
                         {/* 1. Connected Network Ports Node */}
                         <div style={{ marginBottom: 16 }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 8, textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: '#475569',
+                              marginBottom: 8,
+                              textAlign: 'left',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
                             <ApartmentOutlined style={{ color: '#10b981' }} />
-                            <span>{t('Network Ports')} ({networkList.length})</span>
+                            <span>
+                              {t('Network Ports')} ({networkList.length})
+                            </span>
                           </div>
                           {networkList.map((net, idx) => (
                             <div
@@ -1316,14 +1370,17 @@ export default function InstanceDetail() {
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span style={{ fontWeight: 600, color: '#0f172a' }}>{net.networkName}</span>
-                                <Tag color="green" style={{ margin: 0, fontSize: 10 }}>{net.portStatus}</Tag>
+                                <Tag color="green" style={{ margin: 0, fontSize: 10 }}>
+                                  {net.portStatus}
+                                </Tag>
                               </div>
                               <div style={{ fontSize: 12, color: '#334155', marginTop: 4 }}>
                                 IP: <code>{net.ip}</code>
                               </div>
                               {net.portId !== '-' && (
                                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                                  {t('Port')}: <CopyableText text={net.portId} display={`${net.portId.substring(0, 10)}...`} />
+                                  {t('Port')}:{' '}
+                                  <CopyableText text={net.portId} display={`${net.portId.substring(0, 10)}...`} />
                                 </div>
                               )}
                             </div>
@@ -1356,10 +1413,13 @@ export default function InstanceDetail() {
                           <DesktopOutlined style={{ fontSize: 28, marginBottom: 6 }} />
                           <div style={{ fontWeight: 700, fontSize: 14 }}>{instance.name}</div>
                           <div style={{ fontSize: 11, opacity: 0.9, marginTop: 4 }}>
-                            {t('Status')}: <b>{instance.status}</b> | {t('Host')}: <b>{instance['OS-EXT-SRV-ATTR:host'] || 'nova'}</b>
+                            {t('Status')}: <b>{instance.status}</b> | {t('Host')}:{' '}
+                            <b>{instance['OS-EXT-SRV-ATTR:host'] || 'nova'}</b>
                           </div>
                           <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
-                            {instance.flavor?.original_name || instance.flavor?.name || instance.flavor?.id || '-'} ({instance.flavor?.vcpus ?? '-'} vCPU / {instance.flavor?.ram ? instance.flavor.ram / 1024 : '-'} GiB)
+                            {instance.flavor?.original_name || instance.flavor?.name || instance.flavor?.id || '-'} (
+                            {instance.flavor?.vcpus ?? '-'} vCPU /{' '}
+                            {instance.flavor?.ram ? instance.flavor.ram / 1024 : '-'} GiB)
                           </div>
                         </div>
 
@@ -1375,9 +1435,21 @@ export default function InstanceDetail() {
 
                         {/* 3. Connected Attached Volumes Node */}
                         <div style={{ textAlign: 'left', marginTop: 8 }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: '#475569',
+                              marginBottom: 8,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                            }}
+                          >
                             <HddOutlined style={{ color: '#0068ff' }} />
-                            <span>{t('Volumes')} ({volumes.length})</span>
+                            <span>
+                              {t('Volumes')} ({volumes.length})
+                            </span>
                           </div>
                           {volumes.length > 0 ? (
                             volumes.map((vol, idx) => (
@@ -1395,7 +1467,10 @@ export default function InstanceDetail() {
                               >
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                   <Space size={6}>
-                                    <Tag color={vol.isBootable ? 'geekblue' : 'default'} style={{ margin: 0, fontWeight: 600 }}>
+                                    <Tag
+                                      color={vol.isBootable ? 'geekblue' : 'default'}
+                                      style={{ margin: 0, fontWeight: 600 }}
+                                    >
                                       {vol.isBootable ? t('Root Disk') : t('Data Disk')}
                                     </Tag>
                                     <span style={{ fontWeight: 600, color: '#0f172a' }}>
@@ -1406,9 +1481,21 @@ export default function InstanceDetail() {
                                     {vol.size ? `${vol.size} GiB` : '-'}
                                   </Tag>
                                 </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: '#64748b' }}>
-                                  <span>{t('Type')}: <b>{vol.volume_type || 'ssd'}</b></span>
-                                  <span>{t('Device')}: <code>{vol.device || '/dev/vda'}</code></span>
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    marginTop: 6,
+                                    fontSize: 11,
+                                    color: '#64748b',
+                                  }}
+                                >
+                                  <span>
+                                    {t('Type')}: <b>{vol.volume_type || 'ssd'}</b>
+                                  </span>
+                                  <span>
+                                    {t('Device')}: <code>{vol.device || '/dev/vda'}</code>
+                                  </span>
                                 </div>
                                 <div style={{ marginTop: 4, fontSize: 11, color: '#64748b' }}>
                                   ID: <CopyableText text={vol.id} display={`${vol.id?.substring(0, 12)}...`} />
@@ -1416,7 +1503,16 @@ export default function InstanceDetail() {
                               </div>
                             ))
                           ) : (
-                            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12, fontSize: 12, color: '#64748b' }}>
+                            <div
+                              style={{
+                                background: '#ffffff',
+                                border: '1px solid #e2e8f0',
+                                borderRadius: 8,
+                                padding: 12,
+                                fontSize: 12,
+                                color: '#64748b',
+                              }}
+                            >
                               {t('Root disk (Ephemeral Storage)')}
                             </div>
                           )}
@@ -1436,17 +1532,20 @@ export default function InstanceDetail() {
                   isAdminPage={isAdminPage}
                   attachButton={
                     can(AttachVolumeAction) ? (
-                      <AddButton onClick={() => handleAction(AttachVolumeAction, actionItem)}>{t('Attach Volume')}</AddButton>
+                      <AddButton onClick={() => handleAction(AttachVolumeAction, actionItem)}>
+                        {t('Attach Volume')}
+                      </AddButton>
                     ) : null
                   }
                 />
               ),
             },
-            !ironic && canTab('get_images') && {
-              key: 'snapshots',
-              label: t('Snapshots'),
-              children: <SnapshotsTab item={actionItem} />,
-            },
+            !ironic &&
+              canTab('get_images') && {
+                key: 'snapshots',
+                label: t('Snapshots'),
+                children: <SnapshotsTab item={actionItem} />,
+              },
             canTab('get_port') && {
               key: 'interface',
               label: t('Interfaces'),
@@ -1456,7 +1555,9 @@ export default function InstanceDetail() {
                   count={ports.length}
                   attachButton={
                     can(AttachInterfaceAction) ? (
-                      <AddButton onClick={() => handleAction(AttachInterfaceAction, actionItem)}>{t('Attach Interface')}</AddButton>
+                      <AddButton onClick={() => handleAction(AttachInterfaceAction, actionItem)}>
+                        {t('Attach Interface')}
+                      </AddButton>
                     ) : null
                   }
                 />
@@ -1471,7 +1572,9 @@ export default function InstanceDetail() {
                   isAdminPage={isAdminPage}
                   associateButton={
                     can(AssociateFipAction) ? (
-                      <AddButton onClick={() => handleAction(AssociateFipAction, actionItem)}>{t('Associate Floating IP')}</AddButton>
+                      <AddButton onClick={() => handleAction(AssociateFipAction, actionItem)}>
+                        {t('Associate Floating IP')}
+                      </AddButton>
                     ) : null
                   }
                 />
@@ -1498,29 +1601,42 @@ export default function InstanceDetail() {
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: 14, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <div
+                        style={{
+                          fontWeight: 600,
+                          fontSize: 14,
+                          color: '#0f172a',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                        }}
+                      >
                         <SafetyOutlined style={{ color: '#0068ff' }} />
                         <span>{t('Security Groups')}</span>
-                        <Tag color="blue" style={{ margin: 0, fontWeight: 600 }}>{securityGroups.length}</Tag>
+                        <Tag color="blue" style={{ margin: 0, fontWeight: 600 }}>
+                          {securityGroups.length}
+                        </Tag>
                       </div>
                       <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                        {t('Manage security groups, add/edit/delete firewall rules and apply them directly to this instance.')}
+                        {t(
+                          'Manage security groups, add/edit/delete firewall rules and apply them directly to this instance.'
+                        )}
                       </div>
                     </div>
                     <Space wrap>
                       {!isAdminPage && allow('os_compute_api:os-security-groups:add') && (
-                      <Button
-                        type="primary"
-                        icon={<PlusOutlined />}
-                        disabled={instance.locked}
-                        onClick={() => {
-                          setSelectedSgToAttach(null);
-                          setAttachSgModalVisible(true);
-                        }}
-                        style={{ backgroundColor: '#0068ff', fontWeight: 600 }}
-                      >
-                        {t('Attach Security Group')}
-                      </Button>
+                        <Button
+                          type="primary"
+                          icon={<PlusOutlined />}
+                          disabled={instance.locked}
+                          onClick={() => {
+                            setSelectedSgToAttach(null);
+                            setAttachSgModalVisible(true);
+                          }}
+                          style={{ backgroundColor: '#0068ff', fontWeight: 600 }}
+                        >
+                          {t('Attach Security Group')}
+                        </Button>
                       )}
                       {!isAdminPage && can(ManageSecurityGroupAction) && (
                         <Button
@@ -1557,7 +1673,8 @@ export default function InstanceDetail() {
                         <Radio.Button value="all">{t('All Interfaces')}</Radio.Button>
                         {ports.map((p) => (
                           <Radio.Button key={p.id} value={p.id}>
-                            {t('Interface Name:')} {p.id.substring(0, 8)} · {t('Security Group Num:')} {(p.security_groups || []).length}
+                            {t('Interface Name:')} {p.id.substring(0, 8)} · {t('Security Group Num:')}{' '}
+                            {(p.security_groups || []).length}
                           </Radio.Button>
                         ))}
                       </Radio.Group>
@@ -1579,7 +1696,15 @@ export default function InstanceDetail() {
                         key={sg.id || idx}
                         size="small"
                         title={
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                              gap: 8,
+                            }}
+                          >
                             <Space size={8} wrap>
                               <SafetyOutlined style={{ color: '#0068ff', fontSize: 16 }} />
                               <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>{sg.name}</span>
@@ -1600,56 +1725,57 @@ export default function InstanceDetail() {
                             </Space>
                             <Space size={8} wrap>
                               {!isAdminPage && allow('create_security_group_rule') && (
-                              <Button
-                                type="primary"
-                                ghost
-                                size="small"
-                                icon={<PlusOutlined />}
-                                disabled={instance.locked}
-                                onClick={() => {
-                                  setSelectedSgForRule(sg);
-                                  addRuleForm.setFieldsValue({
-                                    direction: 'ingress',
-                                    ethertype: 'IPv4',
-                                    ruleType: 'custom_tcp',
-                                    port_min: 80,
-                                    port_max: 80,
-                                    remoteType: 'cidr',
-                                    remote_ip_prefix: '0.0.0.0/0',
-                                    description: '',
-                                  });
-                                  setAddRuleModalVisible(true);
-                                }}
-                                style={{ fontWeight: 600 }}
-                              >
-                                {t('Add Rule')}
-                              </Button>
-                              )}
-                              {selectedSgPort ? (
-                                // legacy Detail/SecurityGroup Detach: port level, only when more than one group
-                                !isAdminPage && securityGroups.length !== 1 && allow('update_port') && (
-                                  <Button
-                                    size="small"
-                                    danger
-                                    icon={<DisconnectOutlined />}
-                                    onClick={() => handleDetachPortSecurityGroup(selectedSgPort, sg)}
-                                  >
-                                    {t('Detach')}
-                                  </Button>
-                                )
-                              ) : (
-                                !isAdminPage && allow('os_compute_api:os-security-groups:remove') && (
                                 <Button
+                                  type="primary"
+                                  ghost
                                   size="small"
-                                  danger
-                                  icon={<DisconnectOutlined />}
+                                  icon={<PlusOutlined />}
                                   disabled={instance.locked}
-                                  onClick={() => handleDetachSecurityGroup(sg)}
+                                  onClick={() => {
+                                    setSelectedSgForRule(sg);
+                                    addRuleForm.setFieldsValue({
+                                      direction: 'ingress',
+                                      ethertype: 'IPv4',
+                                      ruleType: 'custom_tcp',
+                                      port_min: 80,
+                                      port_max: 80,
+                                      remoteType: 'cidr',
+                                      remote_ip_prefix: '0.0.0.0/0',
+                                      description: '',
+                                    });
+                                    setAddRuleModalVisible(true);
+                                  }}
+                                  style={{ fontWeight: 600 }}
                                 >
-                                  {t('Detach from Instance')}
+                                  {t('Add Rule')}
                                 </Button>
-                                )
                               )}
+                              {selectedSgPort
+                                ? // legacy Detail/SecurityGroup Detach: port level, only when more than one group
+                                  !isAdminPage &&
+                                  securityGroups.length !== 1 &&
+                                  allow('update_port') && (
+                                    <Button
+                                      size="small"
+                                      danger
+                                      icon={<DisconnectOutlined />}
+                                      onClick={() => handleDetachPortSecurityGroup(selectedSgPort, sg)}
+                                    >
+                                      {t('Detach')}
+                                    </Button>
+                                  )
+                                : !isAdminPage &&
+                                  allow('os_compute_api:os-security-groups:remove') && (
+                                    <Button
+                                      size="small"
+                                      danger
+                                      icon={<DisconnectOutlined />}
+                                      disabled={instance.locked}
+                                      onClick={() => handleDetachSecurityGroup(sg)}
+                                    >
+                                      {t('Detach from Instance')}
+                                    </Button>
+                                  )}
                             </Space>
                           </div>
                         }
@@ -1698,7 +1824,9 @@ export default function InstanceDetail() {
                                 width: 100,
                                 render: (p) => (
                                   <Tag
-                                    color={p === 'TCP' ? 'blue' : p === 'UDP' ? 'cyan' : p === 'ICMP' ? 'gold' : 'geekblue'}
+                                    color={
+                                      p === 'TCP' ? 'blue' : p === 'UDP' ? 'cyan' : p === 'ICMP' ? 'gold' : 'geekblue'
+                                    }
                                     style={{ fontWeight: 600 }}
                                   >
                                     {p}
@@ -1751,52 +1879,54 @@ export default function InstanceDetail() {
                                 render: (desc) => <span style={{ color: '#64748b', fontSize: 12 }}>{desc}</span>,
                               },
                               // legacy: rule actions only on project pages
-                              ...(isAdminPage ? [] : [{
-                                title: t('Action'),
-                                key: 'action',
-                                width: 160,
-                                align: 'center',
-                                render: (_, rule) => (
-                                  <Space size={4}>
-                                    <Button
-                                      type="link"
-                                      size="small"
-                                      icon={<EditOutlined />}
-                                      disabled={instance.locked || !allow('create_security_group_rule')}
-                                      onClick={() => handlePrefillRule(sg, rule)}
-                                      style={{ padding: '0 4px', fontSize: 12 }}
-                                    >
-                                      {t('Edit')}
-                                    </Button>
-                                    <Button
-                                      type="link"
-                                      danger
-                                      size="small"
-                                      icon={<DeleteOutlined />}
-                                      disabled={instance.locked || !allow('delete_security_group_rule')}
-                                      onClick={() => handleDeleteRule(rule)}
-                                      style={{ padding: '0 4px', fontSize: 12 }}
-                                    >
-                                      {t('Delete')}
-                                    </Button>
-                                  </Space>
-                                ),
-                              }]),
+                              ...(isAdminPage
+                                ? []
+                                : [
+                                    {
+                                      title: t('Action'),
+                                      key: 'action',
+                                      width: 160,
+                                      align: 'center',
+                                      render: (_, rule) => (
+                                        <Space size={4}>
+                                          <Button
+                                            type="link"
+                                            size="small"
+                                            icon={<EditOutlined />}
+                                            disabled={instance.locked || !allow('create_security_group_rule')}
+                                            onClick={() => handlePrefillRule(sg, rule)}
+                                            style={{ padding: '0 4px', fontSize: 12 }}
+                                          >
+                                            {t('Edit')}
+                                          </Button>
+                                          <Button
+                                            type="link"
+                                            danger
+                                            size="small"
+                                            icon={<DeleteOutlined />}
+                                            disabled={instance.locked || !allow('delete_security_group_rule')}
+                                            onClick={() => handleDeleteRule(rule)}
+                                            style={{ padding: '0 4px', fontSize: 12 }}
+                                          >
+                                            {t('Delete')}
+                                          </Button>
+                                        </Space>
+                                      ),
+                                    },
+                                  ]),
                             ]}
                           />
                         ) : (
-                          <Alert
-                            message={t('There are no rules in this security group')}
-                            type="info"
-                            showIcon
-                          />
+                          <Alert message={t('There are no rules in this security group')} type="info" showIcon />
                         )}
                       </Card>
                     ))
                   ) : (
                     <Alert
                       message={t('No security groups configured')}
-                      description={t('Click "Attach Security Group" above to protect the instance with a suitable security group.')}
+                      description={t(
+                        'Click "Attach Security Group" above to protect the instance with a suitable security group.'
+                      )}
                       type="info"
                       showIcon
                     />
@@ -1820,7 +1950,6 @@ export default function InstanceDetail() {
               children: activeTab === 'console' ? <ConsoleTab item={actionItem} /> : null,
             },
           ].filter(Boolean)}
-
         />
       </Card>
 
@@ -1862,8 +1991,12 @@ export default function InstanceDetail() {
                     value: sg.name,
                     label: (
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span><b>{sg.name}</b> {sg.description ? `— ${sg.description}` : ''}</span>
-                        <Tag color="blue" style={{ fontSize: 10 }}>{t('{count} rules', { count: sg.security_group_rules?.length || 0 })}</Tag>
+                        <span>
+                          <b>{sg.name}</b> {sg.description ? `— ${sg.description}` : ''}
+                        </span>
+                        <Tag color="blue" style={{ fontSize: 10 }}>
+                          {t('{count} rules', { count: sg.security_group_rules?.length || 0 })}
+                        </Tag>
                       </div>
                     ),
                   }))}
@@ -1871,7 +2004,8 @@ export default function InstanceDetail() {
             </Form.Item>
           </Form>
 
-          {allProjectSgs.filter((sg) => !securityGroups.some((att) => att.id === sg.id || att.name === sg.name)).length === 0 && (
+          {allProjectSgs.filter((sg) => !securityGroups.some((att) => att.id === sg.id || att.name === sg.name))
+            .length === 0 && (
             <Alert
               type="info"
               showIcon
@@ -1937,8 +2071,12 @@ export default function InstanceDetail() {
             <Col span={12}>
               <Form.Item name="ethertype" label={t('Ether Type')} rules={[{ required: true }]}>
                 <Radio.Group buttonStyle="solid" style={{ width: '100%', display: 'flex' }}>
-                  <Radio.Button value="IPv4" style={{ flex: 1, textAlign: 'center' }}>IPv4</Radio.Button>
-                  <Radio.Button value="IPv6" style={{ flex: 1, textAlign: 'center' }}>IPv6</Radio.Button>
+                  <Radio.Button value="IPv4" style={{ flex: 1, textAlign: 'center' }}>
+                    IPv4
+                  </Radio.Button>
+                  <Radio.Button value="IPv6" style={{ flex: 1, textAlign: 'center' }}>
+                    IPv6
+                  </Radio.Button>
                 </Radio.Group>
               </Form.Item>
             </Col>
@@ -1964,10 +2102,7 @@ export default function InstanceDetail() {
           </Form.Item>
 
           {/* Conditional Port inputs */}
-          <Form.Item
-            noStyle
-            shouldUpdate={(prev, curr) => prev.ruleType !== curr.ruleType}
-          >
+          <Form.Item noStyle shouldUpdate={(prev, curr) => prev.ruleType !== curr.ruleType}>
             {({ getFieldValue }) => {
               const ruleType = getFieldValue('ruleType');
               if (ruleType === 'custom_tcp' || ruleType === 'custom_udp') {
@@ -1983,11 +2118,13 @@ export default function InstanceDetail() {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        name="port_max"
-                        label={t('Port Max')}
-                      >
-                        <InputNumber min={1} max={65535} style={{ width: '100%' }} placeholder={t('80 (if single port)')} />
+                      <Form.Item name="port_max" label={t('Port Max')}>
+                        <InputNumber
+                          min={1}
+                          max={65535}
+                          style={{ width: '100%' }}
+                          placeholder={t('80 (if single port)')}
+                        />
                       </Form.Item>
                     </Col>
                   </Row>

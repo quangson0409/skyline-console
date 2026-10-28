@@ -83,7 +83,12 @@ export default function InstanceCreate() {
     });
   }, []);
 
-  const steps = [{ title: t('Base Config') }, { title: t('Network Config') }, { title: t('System Config') }, { title: t('Confirm Config') }];
+  const steps = [
+    { title: t('Base Config') },
+    { title: t('Network Config') },
+    { title: t('System Config') },
+    { title: t('Confirm Config') },
+  ];
 
   // ---------------------------------------------------------------- quota (legacy getQuota)
   useEffect(() => {
@@ -152,7 +157,10 @@ export default function InstanceCreate() {
       totalNewSize += size * count;
     }
     if (dataDisk || (isSnapshotType && instanceSnapshotDataVolumes?.length > 0)) {
-      const allDataDisks = getAllDataDisks({ dataDisk: dataDisk || [], instanceSnapshotDataVolumes: isSnapshotType ? instanceSnapshotDataVolumes : [] }, volumeTypes);
+      const allDataDisks = getAllDataDisks(
+        { dataDisk: dataDisk || [], instanceSnapshotDataVolumes: isSnapshotType ? instanceSnapshotDataVolumes : [] },
+        volumeTypes
+      );
       allDataDisks.forEach((item) => {
         const diskItem = item.value || {};
         if (diskItem.type) {
@@ -194,16 +202,26 @@ export default function InstanceCreate() {
     if (!msg && enableCinder) {
       const { totalNewCount, totalNewSize, newCountMap, newSizeMap } = getVolumeInputMap();
       const quotaAll = getVolumeQuota();
-      msg = getQuotaMessage(totalNewCount, quotaAll.volumes, t('volume')) || getQuotaMessage(totalNewSize, quotaAll.gigabytes, t('volume capacity'));
+      msg =
+        getQuotaMessage(totalNewCount, quotaAll.volumes, t('volume')) ||
+        getQuotaMessage(totalNewSize, quotaAll.gigabytes, t('volume capacity'));
       if (!msg) {
         Object.keys(newCountMap).forEach((key) => {
-          const m = getQuotaMessage(newCountMap[key], quotaAll[`volumes_${key}`], t('volume type {type}', { type: key }));
+          const m = getQuotaMessage(
+            newCountMap[key],
+            quotaAll[`volumes_${key}`],
+            t('volume type {type}', { type: key })
+          );
           if (m) msg = m;
         });
       }
       if (!msg) {
         Object.keys(newSizeMap).forEach((key) => {
-          const m = getQuotaMessage(newSizeMap[key], quotaAll[`gigabytes_${key}`], t('volume type {type} capacity', { type: key }));
+          const m = getQuotaMessage(
+            newSizeMap[key],
+            quotaAll[`gigabytes_${key}`],
+            t('volume type {type} capacity', { type: key })
+          );
           if (m) msg = m;
         });
       }
@@ -235,8 +253,20 @@ export default function InstanceCreate() {
       { ...ram, add: newRam, name: 'ram', title: t('Memory (GiB)'), type: 'line' },
     ];
     if (enableCinder) {
-      list.push({ ...(volumeQuota.volumes || {}), add: totalNewCount, name: 'volume', title: t('Volume'), type: 'line' });
-      list.push({ ...(volumeQuota.gigabytes || {}), add: totalNewSize, name: 'volumeSize', title: t('Volume Capacity (GiB)'), type: 'line' });
+      list.push({
+        ...(volumeQuota.volumes || {}),
+        add: totalNewCount,
+        name: 'volume',
+        title: t('Volume'),
+        type: 'line',
+      });
+      list.push({
+        ...(volumeQuota.gigabytes || {}),
+        add: totalNewSize,
+        name: 'volumeSize',
+        title: t('Volume Capacity (GiB)'),
+        type: 'line',
+      });
     }
     const sg = getServerGroupQuota();
     if (sg) list.push(sg);
@@ -276,12 +306,19 @@ export default function InstanceCreate() {
 
   const errorText = (status) => {
     if (status === 'error') return t('Unable to create instance: insufficient quota to create resources.');
-    if (status === 'ipBatch') return t('Unable to create instance: batch creation is not supported when specifying IP.');
+    if (status === 'ipBatch')
+      return t('Unable to create instance: batch creation is not supported when specifying IP.');
     return t('The creation instruction has been issued, please refresh to see the actual situation in the list.');
   };
 
   const onOk = async () => {
-    const values = { ...dataRef.current, ...collect(0), ...collect(1), ...collect(2), count: dataRef.current.count || 1 };
+    const values = {
+      ...dataRef.current,
+      ...collect(0),
+      ...collect(1),
+      ...collect(2),
+      count: dataRef.current.count || 1,
+    };
     if (errorMsg) {
       notifyError(null, errorText('error'));
       notification.error({ message: errorMsg });
@@ -312,7 +349,8 @@ export default function InstanceCreate() {
 
   // ---------------------------------------------------------------- footer (legacy renderFooterLeft)
   const count = data.count || 1;
-  const countMax = data.source?.value === 'bootableVolume' ? 1 : Number.isFinite(instanceQuota) ? Math.max(instanceQuota, 1) : 100;
+  const countMax =
+    data.source?.value === 'bootableVolume' ? 1 : Number.isFinite(instanceQuota) ? Math.max(instanceQuota, 1) : 100;
   const footerLeft = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -331,7 +369,10 @@ export default function InstanceCreate() {
     </div>
   );
 
-  const baseDefaults = useMemo(() => getBaseDefaults({ presets, enableCinder, projectName }), [presets, enableCinder, projectName]);
+  const baseDefaults = useMemo(
+    () => getBaseDefaults({ presets, enableCinder, projectName }),
+    [presets, enableCinder, projectName]
+  );
   const systemDefaults = useMemo(
     () => (current === 2 ? getSystemDefaults({ context: data, presets }) : {}),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -357,13 +398,25 @@ export default function InstanceCreate() {
         );
       case 1:
         return (
-          <Form key="network" form={networkForm} {...layout} initialValues={{ networks: [] }} onValuesChange={(changed) => updateContext(changed)}>
+          <Form
+            key="network"
+            form={networkForm}
+            {...layout}
+            initialValues={{ networks: [] }}
+            onValuesChange={(changed) => updateContext(changed)}
+          >
             <NetworkStep form={networkForm} {...stepProps} />
           </Form>
         );
       case 2:
         return (
-          <Form key="system" form={systemForm} {...layout} initialValues={systemDefaults} onValuesChange={(changed) => updateContext(changed)}>
+          <Form
+            key="system"
+            form={systemForm}
+            {...layout}
+            initialValues={systemDefaults}
+            onValuesChange={(changed) => updateContext(changed)}
+          >
             <SystemStep form={systemForm} {...stepProps} />
           </Form>
         );
@@ -379,7 +432,11 @@ export default function InstanceCreate() {
   return (
     <WizardShell
       title={t('Create Instance')}
-      breadcrumb={[{ title: t('Compute') }, listCrumb('/compute/instance', t('Instances')), { title: t('Create Instance') }]}
+      breadcrumb={[
+        { title: t('Compute') },
+        listCrumb('/compute/instance', t('Instances')),
+        { title: t('Create Instance') },
+      ]}
       steps={steps}
       current={current}
       footerLeft={footerLeft}

@@ -124,25 +124,29 @@ export const quotaError = (quotas = []) => {
  * chart lines on every form change.
  *   quota: withQuota(async (item) => fetchNeutronQuota(), (raw, values, item) => [quotaItem(raw.port, ...)])
  */
-export const withQuota = (load, compute) => async (item, values, cache = {}) => {
-  if (!cache.promise) cache.promise = Promise.resolve(load(item)).catch(() => null);
-  const raw = await cache.promise;
-  if (!raw) return [];
-  return compute(raw, values || {}, item) || [];
-};
+export const withQuota =
+  (load, compute) =>
+  async (item, values, cache = {}) => {
+    if (!cache.promise) cache.promise = Promise.resolve(load(item)).catch(() => null);
+    const raw = await cache.promise;
+    if (!raw) return [];
+    return compute(raw, values || {}, item) || [];
+  };
 
 /**
  * Like withQuota, but reloads the raw quota when the target project changes
  * (administrator forms with a "Project" field).
  *   quota: withProjectQuota((pid) => fetchNeutronQuota(pid), (values) => values.project_id, compute)
  */
-export const withProjectQuota = (load, getProjectId, compute) => async (item, values, cache = {}) => {
-  const pid = getProjectId(values || {}, item);
-  if (!cache.promise || cache.pid !== pid) {
-    cache.pid = pid;
-    cache.promise = Promise.resolve(load(pid, item)).catch(() => null);
-  }
-  const raw = await cache.promise;
-  if (!raw) return [];
-  return compute(raw, values || {}, item) || [];
-};
+export const withProjectQuota =
+  (load, getProjectId, compute) =>
+  async (item, values, cache = {}) => {
+    const pid = getProjectId(values || {}, item);
+    if (!cache.promise || cache.pid !== pid) {
+      cache.pid = pid;
+      cache.promise = Promise.resolve(load(pid, item)).catch(() => null);
+    }
+    const raw = await cache.promise;
+    if (!raw) return [];
+    return compute(raw, values || {}, item) || [];
+  };

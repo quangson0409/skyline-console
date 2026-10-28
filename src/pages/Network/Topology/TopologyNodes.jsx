@@ -1,16 +1,11 @@
 /** Canvas glyphs and node cards (router glyph, stencil icons, VM card + quick popover). */
 import React from 'react';
-import {
-  Popover,
-  Tooltip,
-  } from 'antd';
+import { Popover, Tooltip } from 'antd';
 import { Link } from 'react-router-dom';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
 
-import {
-  activeShadowColor,
-  } from './topologyLayout';
+import { activeShadowColor } from './topologyLayout';
 
 /* ---------------- Sangfor 3D Isometric Cylindrical Router Icon ---------------- */
 export const IsometricRouterGlyph = ({ active = true }) => (
@@ -21,10 +16,7 @@ export const IsometricRouterGlyph = ({ active = true }) => (
         <stop offset="100%" stopColor="#0052CC" />
       </linearGradient>
     </defs>
-    <path
-      d="M 4 16 V 32 C 4 37.5 13.8 42 26 42 C 38.2 42 48 37.5 48 32 V 16"
-      fill={active ? '#0052CC' : '#475569'}
-    />
+    <path d="M 4 16 V 32 C 4 37.5 13.8 42 26 42 C 38.2 42 48 37.5 48 32 V 16" fill={active ? '#0052CC' : '#475569'} />
     <ellipse
       cx="26"
       cy="16"
@@ -95,8 +87,26 @@ export const StencilVectorIcon = ({ kind, size = 32 }) => {
         <rect width="36" height="36" rx="7" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1" />
         <rect x="6" y="9" width="24" height="7.5" rx="1.5" fill="#059669" />
         <rect x="6" y="19" width="24" height="7.5" rx="1.5" fill="#059669" />
-        <line x1="8" y1="12.5" x2="18" y2="12.5" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
-        <line x1="8" y1="22.5" x2="18" y2="22.5" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
+        <line
+          x1="8"
+          y1="12.5"
+          x2="18"
+          y2="12.5"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+        <line
+          x1="8"
+          y1="22.5"
+          x2="18"
+          y2="22.5"
+          stroke="#FFFFFF"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
         <circle cx="26" cy="12.5" r="1.5" fill="#ECFDF5" />
         <circle cx="26" cy="22.5" r="1.5" fill="#ECFDF5" />
       </svg>
@@ -106,7 +116,9 @@ export const StencilVectorIcon = ({ kind, size = 32 }) => {
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
       <rect width="36" height="36" rx="7" fill="#FAF5FF" stroke="#C4B5FD" strokeWidth="1" />
       <circle cx="18" cy="18" r="5" fill="#7C3AED" />
-      <text x="18" y="20.5" fontSize="6.5" fill="#FFFFFF" textAnchor="middle" fontWeight="700">VIP</text>
+      <text x="18" y="20.5" fontSize="6.5" fill="#FFFFFF" textAnchor="middle" fontWeight="700">
+        VIP
+      </text>
       <line x1="18" y1="7" x2="18" y2="13" stroke="#7C3AED" strokeWidth="2" strokeLinecap="round" />
       <path d="M 14.5 20.5 Q 10 25, 10 29" stroke="#7C3AED" strokeWidth="1.8" fill="none" strokeLinecap="round" />
       <circle cx="10" cy="29" r="1.8" fill="#7C3AED" />
@@ -127,10 +139,7 @@ export const VmQuickPopover = React.memo(({ vm, subnetName }) => (
         marginBottom: 8,
       }}
     >
-      <Link
-        to={`/compute/instance/detail/${vm.id}`}
-        style={{ fontWeight: 700, fontSize: 14, color: '#0068FF' }}
-      >
+      <Link to={`/compute/instance/detail/${vm.id}`} style={{ fontWeight: 700, fontSize: 14, color: '#0068FF' }}>
         {vm.name}
       </Link>
       <Status status={String(vm.status)} />
@@ -268,8 +277,9 @@ export const VmCardNode = React.memo(
             height: vb.h,
             borderRadius: 10,
             background: cardBg,
-            border: `${isSdnDropTarget || isSel || stateCat === 'error' || noNic ? 2 : 1.5
-              }px ${noNic ? 'dashed' : 'solid'} ${borderStroke}`,
+            border: `${
+              isSdnDropTarget || isSel || stateCat === 'error' || noNic ? 2 : 1.5
+            }px ${noNic ? 'dashed' : 'solid'} ${borderStroke}`,
             boxShadow: isSdnDropTarget
               ? '0 0 0 4px rgba(16, 185, 129, 0.2)'
               : isDragging || isSel
@@ -349,14 +359,9 @@ export const VmCardNode = React.memo(
               height: 42,
               borderRadius: 8,
               background: iconBadgeBg,
-              border: `1px solid ${stateCat === 'error'
-                  ? '#FCA5A5'
-                  : stateCat === 'shutoff'
-                    ? '#CBD5E1'
-                    : noNic
-                      ? '#C7D2FE'
-                      : '#BFDBFE'
-                }`,
+              border: `1px solid ${
+                stateCat === 'error' ? '#FCA5A5' : stateCat === 'shutoff' ? '#CBD5E1' : noNic ? '#C7D2FE' : '#BFDBFE'
+              }`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -399,12 +404,7 @@ export const VmCardNode = React.memo(
                 style={{
                   fontSize: 14,
                   fontWeight: 700,
-                  color:
-                    stateCat === 'error'
-                      ? '#991B1B'
-                      : stateCat === 'shutoff'
-                        ? '#475569'
-                        : titleText,
+                  color: stateCat === 'error' ? '#991B1B' : stateCat === 'shutoff' ? '#475569' : titleText,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -472,9 +472,7 @@ export const VmCardNode = React.memo(
                 marginTop: 2,
               }}
             >
-              {noNic
-                ? t('No NIC Attached')
-                : `IP: ${vm.ipInSubnet || vm.fixedAddresses[0] || '-'}`}
+              {noNic ? t('No NIC Attached') : `IP: ${vm.ipInSubnet || vm.fixedAddresses[0] || '-'}`}
             </div>
 
             {noNic ? (

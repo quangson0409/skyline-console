@@ -32,7 +32,8 @@ function PortBaseDetail({ port, isAdmin }) {
     {
       label: t('Network Name'),
       value: port.network_name,
-      render: () => (port.network_id ? networkLink(port.network_id, port.network_name || port.network_id, isAdmin) : '-'),
+      render: () =>
+        port.network_id ? networkLink(port.network_id, port.network_name || port.network_id, isAdmin) : '-',
     },
     { label: t('Network ID'), value: port.network_id, copyable: true },
     { label: t('MAC Address'), value: port.mac_address },

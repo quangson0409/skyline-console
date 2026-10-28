@@ -14,7 +14,7 @@ export const normalizeSnapshot = (snap, volumeMap = {}) => {
     name: snap.name && snap.name.trim() ? snap.name : snap.id,
     rawName: snap.name || '',
     description: snap.description || '',
-    size: snap.size || (vol?.size || 0),
+    size: snap.size || vol?.size || 0,
     status: snap.status || 'available',
     volumeId: snap.volume_id,
     volumeName,

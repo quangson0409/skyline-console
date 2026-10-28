@@ -16,14 +16,6 @@ export const client = {
   skyline: skylineApi,
 };
 
-export {
-  apiClient,
-  novaApi,
-  glanceApi,
-  cinderApi,
-  neutronApi,
-  keystoneApi,
-  skylineApi,
-};
+export { apiClient, novaApi, glanceApi, cinderApi, neutronApi, keystoneApi, skylineApi };
 
 export default client;

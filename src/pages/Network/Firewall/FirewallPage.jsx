@@ -2,7 +2,14 @@ import React from 'react';
 import { Breadcrumb, Card, Result, Tabs } from 'antd';
 import { hasEndpoint } from '@/api/endpoints';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import ResourcePage, { nameColumn, statusColumn, textColumn, projectColumn, yesNo, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  textColumn,
+  projectColumn,
+  yesNo,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { useIsAdminPage } from '@/components/ResourcePage/helpers';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
@@ -213,7 +220,13 @@ export default function FirewallPage() {
   const tab = TAB_KEYS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'firewalls';
   // legacy checkEndpoint: the page requires the neutron_firewall endpoint
   if (!hasEndpoint('neutron_firewall')) {
-    return <Result status="warning" title={t('Firewalls')} subTitle={t('The service is not available (no endpoint found).')} />;
+    return (
+      <Result
+        status="warning"
+        title={t('Firewalls')}
+        subTitle={t('The service is not available (no endpoint found).')}
+      />
+    );
   }
 
   return (

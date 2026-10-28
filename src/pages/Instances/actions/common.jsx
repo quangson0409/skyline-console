@@ -34,7 +34,12 @@ export const define = (cfg) => {
 };
 
 export const instanceLabel = () => ({ name: 'instance', label: t('Instance'), type: 'label' });
-export const tipsAlert = (message, alertType = 'info') => ({ name: `tips-${alertType}`, type: 'alert', alertType, message });
+export const tipsAlert = (message, alertType = 'info') => ({
+  name: `tips-${alertType}`,
+  type: 'alert',
+  alertType,
+  message,
+});
 
 /* ------------------------------------------------------------------ */
 /* Remote console (legacy getConsole / getConsoleIronic)              */
@@ -115,9 +120,13 @@ export function DeleteConfirmContent({ items = [] }) {
       {checked ? (
         <div style={{ marginTop: 8, padding: '8px 12px', background: '#fef2f2', borderRadius: 6, fontSize: 12 }}>
           <b>{t('The instance deleted immediately cannot be restored')}</b>
-          <div>{t('The associated floating IP, port, volume and other resources will be automatically disassociated.')}</div>
           <div>
-            {t('If you still want to keep the disk data, it is recommended that you create a backup for the disk before deleting.')}
+            {t('The associated floating IP, port, volume and other resources will be automatically disassociated.')}
+          </div>
+          <div>
+            {t(
+              'If you still want to keep the disk data, it is recommended that you create a backup for the disk before deleting.'
+            )}
           </div>
         </div>
       ) : null}
@@ -179,7 +188,12 @@ export const loadServerVolumes = async (item) => {
       cinderApi
         .getVolume(a.volumeId)
         .then((r) => ({ ...(r?.volume || {}), __attachment: a }))
-        .catch(() => ({ id: a.volumeId, name: a.volumeId, __attachment: a, attachments: [{ device: a.device, server_id: item.id }] }))
+        .catch(() => ({
+          id: a.volumeId,
+          name: a.volumeId,
+          __attachment: a,
+          attachments: [{ device: a.device, server_id: item.id }],
+        }))
     )
   );
   return vols.filter((v) => v && v.id);

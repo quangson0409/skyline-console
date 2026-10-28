@@ -418,7 +418,13 @@ function AlgorithmSelect({ value, onChange, options }) {
   const tip = value ? algorithmTip()[value] : null;
   return (
     <div>
-      <Select value={value} onChange={onChange} options={options} placeholder={t('Please select')} style={{ width: '100%' }} />
+      <Select
+        value={value}
+        onChange={onChange}
+        options={options}
+        placeholder={t('Please select')}
+        style={{ width: '100%' }}
+      />
       {tip ? (
         <Text type="secondary" style={{ display: 'block', marginTop: 4, fontSize: 12 }}>
           {tip}
@@ -772,7 +778,9 @@ export const editMemberAction = ({ listener }) => ({
         rules: [
           {
             validator: (_, value) =>
-              members.find((m) => m.address === item.address && value === m.protocol_port && value !== item.protocol_port)
+              members.find(
+                (m) => m.address === item.address && value === m.protocol_port && value !== item.protocol_port
+              )
                 ? Promise.reject(new Error(t('Invalid IP Address and Port')))
                 : Promise.resolve(),
           },
@@ -783,7 +791,8 @@ export const editMemberAction = ({ listener }) => ({
   onSubmit: async (value, item) => {
     const members = await fetchMembers(listener.default_pool_id);
     const data = members.map((member) => {
-      const next = member.id === item.id ? { ...member, weight: value.weight, protocol_port: value.protocol_port } : member;
+      const next =
+        member.id === item.id ? { ...member, weight: value.weight, protocol_port: value.protocol_port } : member;
       return memberPayload(next);
     });
     return octaviaApi.batchUpdateMembers(listener.default_pool_id, data);
@@ -815,7 +824,8 @@ export const disableMemberAction = ({ listener }) => ({
   buttonText: t('Disable'),
   actionName: t('disable member'),
   allowed: (item) => isActive(item) && !!item.admin_state_up,
-  onSubmit: (target) => octaviaApi.updateMember(listener.default_pool_id, toList(target)[0].id, { admin_state_up: false }),
+  onSubmit: (target) =>
+    octaviaApi.updateMember(listener.default_pool_id, toList(target)[0].id, { admin_state_up: false }),
 });
 
 export const enableMemberAction = ({ listener }) => ({
@@ -826,7 +836,8 @@ export const enableMemberAction = ({ listener }) => ({
   buttonText: t('Enable'),
   actionName: t('enable member'),
   allowed: (item) => isActive(item) && item.admin_state_up === false,
-  onSubmit: (target) => octaviaApi.updateMember(listener.default_pool_id, toList(target)[0].id, { admin_state_up: true }),
+  onSubmit: (target) =>
+    octaviaApi.updateMember(listener.default_pool_id, toList(target)[0].id, { admin_state_up: true }),
 });
 
 export const memberRowActions = (ctx) =>

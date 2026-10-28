@@ -9,13 +9,20 @@ import DetailCard from '@/components/DetailCard';
 import { formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { checkPolicyRule } from '@/core/policy';
-import { containerStatus, containerTaskStatus, imageDrivers, exitPolicies, stringifyContent, listRender } from '../common';
+import {
+  containerStatus,
+  containerTaskStatus,
+  imageDrivers,
+  exitPolicies,
+  stringifyContent,
+  listRender,
+} from '../common';
 import { containerRowActions } from './actions';
 import { mapAddresses, mapContainer } from './ContainerList';
 import { ActionLogs, Logs, Console } from './ContainerTabs';
 
 const yn = (v) => (v ? t('Yes') : t('No'));
-const fixed = (v) => (typeof v === 'number' ? v.toFixed(4) : v ?? '-');
+const fixed = (v) => (typeof v === 'number' ? v.toFixed(4) : (v ?? '-'));
 
 /** Legacy ContainersStore.detailDidFetch */
 export const fetchContainerDetail = async (id) => {
@@ -55,7 +62,9 @@ function ContainerInfoTab({ d, isAdmin }) {
               label: t('Image'),
               render: () =>
                 d.imageInfo ? (
-                  <Link to={`/compute/${isAdmin ? 'image-admin' : 'image'}/detail/${d.imageInfo.id}`}>{d.imageInfo.name || d.imageInfo.id}</Link>
+                  <Link to={`/compute/${isAdmin ? 'image-admin' : 'image'}/detail/${d.imageInfo.id}`}>
+                    {d.imageInfo.name || d.imageInfo.id}
+                  </Link>
                 ) : (
                   d.image || '-'
                 ),
@@ -145,7 +154,15 @@ function ContainerInfoTab({ d, isAdmin }) {
                 ),
             },
             { label: t('Addresses'), render: () => stringifyContent(d.addresses) },
-            { label: t('IP Address'), render: () => listRender(d.addrs, (it) => it.addr, (it) => `${it.addr}-${it.port}`) },
+            {
+              label: t('IP Address'),
+              render: () =>
+                listRender(
+                  d.addrs,
+                  (it) => it.addr,
+                  (it) => `${it.addr}-${it.port}`
+                ),
+            },
             {
               label: t('Networks'),
               render: () =>
@@ -160,11 +177,23 @@ function ContainerInfoTab({ d, isAdmin }) {
               render: () =>
                 listRender(
                   d.subnets,
-                  (it) => <Link to={net(`/network/networks/detail/${it.network_id}/subnet/${it.id}`)}>{it.name || it.id}</Link>,
+                  (it) => (
+                    <Link to={net(`/network/networks/detail/${it.network_id}/subnet/${it.id}`)}>
+                      {it.name || it.id}
+                    </Link>
+                  ),
                   (it) => it.id
                 ),
             },
-            { label: t('Ports'), render: () => listRender(Array.isArray(d.ports) ? d.ports : [], (it) => String(it), (it) => String(it)) },
+            {
+              label: t('Ports'),
+              render: () =>
+                listRender(
+                  Array.isArray(d.ports) ? d.ports : [],
+                  (it) => String(it),
+                  (it) => String(it)
+                ),
+            },
             {
               label: t('Security Groups'),
               render: () =>
@@ -173,7 +202,11 @@ function ContainerInfoTab({ d, isAdmin }) {
                   (it) => {
                     const sg = typeof it === 'object' && it ? it.id || it.name : it;
                     const label = typeof it === 'object' && it ? it.name || it.id : it;
-                    return <Link to={`/network/${isAdmin ? 'security-group-admin' : 'security-group'}/detail/${sg}`}>{String(label)}</Link>;
+                    return (
+                      <Link to={`/network/${isAdmin ? 'security-group-admin' : 'security-group'}/detail/${sg}`}>
+                        {String(label)}
+                      </Link>
+                    );
                   },
                   (it) => (typeof it === 'object' && it ? it.id || it.name : it)
                 ),
@@ -204,7 +237,8 @@ export default function ContainerDetail() {
         [
           { key: 'general_info', label: t('Detail'), render: () => <ContainerInfoTab d={d} isAdmin={isAdmin} /> },
           { key: 'action_logs', label: t('Action Logs'), render: () => <ActionLogs detail={d} isAdmin={isAdmin} /> },
-          checkPolicyRule('container:logs') && SHOW_LOG_STATUS.includes(d.status) && { key: 'logs', label: t('Logs'), render: () => <Logs detail={d} /> },
+          checkPolicyRule('container:logs') &&
+            SHOW_LOG_STATUS.includes(d.status) && { key: 'logs', label: t('Logs'), render: () => <Logs detail={d} /> },
           d.interactive === true && { key: 'console', label: t('Console'), render: () => <Console detail={d} /> },
         ].filter(Boolean)
       }

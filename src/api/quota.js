@@ -53,8 +53,7 @@ export const quotaApi = {
 
   // Trove: {project}/mgmt/quotas/{id}
   getTroveQuota: (projectId) => apiClient.get(`${scoped('trove')}/mgmt/quotas/${projectId}`),
-  updateTroveQuota: (projectId, body) =>
-    apiClient.put(`${scoped('trove')}/mgmt/quotas/${projectId}`, body),
+  updateTroveQuota: (projectId, body) => apiClient.put(`${scoped('trove')}/mgmt/quotas/${projectId}`, body),
 };
 
 export default quotaApi;

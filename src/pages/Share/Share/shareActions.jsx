@@ -53,7 +53,15 @@ export const fetchShares = async ({ isAdmin, params = {} } = {}) => {
  * + name / status filters (legacy pages manila by offset). with_count=true is added so manila
  * (2.42+) returns `count` for the total; without it the list falls back to "has next" paging.
  */
-export const fetchSharesPage = async ({ ctx = {}, limit, offset, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
+export const fetchSharesPage = async ({
+  ctx = {},
+  limit,
+  offset,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
   const params = {
     ...filters,
     ...extraParams,
@@ -128,7 +136,11 @@ export const shareColumns = ({ isAdmin, projectMap, hide = [] } = {}) =>
       key: 'share_network_id',
       sortKey: 'share_network_id',
       render: (v) => (
-        <IdNameCell id={v} href={v ? `/share/${isAdmin ? 'share-network-admin' : 'share-network'}/detail/${v}` : undefined} bold={false} />
+        <IdNameCell
+          id={v}
+          href={v ? `/share/${isAdmin ? 'share-network-admin' : 'share-network'}/detail/${v}` : undefined}
+          bold={false}
+        />
       ),
     },
     !hide.includes('share_group_id') && {
@@ -137,7 +149,11 @@ export const shareColumns = ({ isAdmin, projectMap, hide = [] } = {}) =>
       key: 'share_group_id',
       sortKey: 'share_group_id',
       render: (v) => (
-        <IdNameCell id={v} href={v ? `/share/${isAdmin ? 'share-group-admin' : 'share-group'}/detail/${v}` : undefined} bold={false} />
+        <IdNameCell
+          id={v}
+          href={v ? `/share/${isAdmin ? 'share-group-admin' : 'share-group'}/detail/${v}` : undefined}
+          bold={false}
+        />
       ),
     },
     { ...timeColumn(), sortKey: 'created_at' },
@@ -295,7 +311,16 @@ export const createShareAction = () => {
       };
     },
     onSubmit: async (values) => {
-      const { shareType = [], shareNetwork = [], shareGroup = [], project, metadata, is_public, __quota, ...rest } = values;
+      const {
+        shareType = [],
+        shareNetwork = [],
+        shareGroup = [],
+        project,
+        metadata,
+        is_public,
+        __quota,
+        ...rest
+      } = values;
       const type = ctx.types.find((it) => it.id === shareType[0]);
       const showNetworks = Boolean(type) && checkShareTypeSupportServer(type);
       const body = { ...rest, share_type: shareType[0], metadata: kvToObj(metadata) };
@@ -375,7 +400,14 @@ export const extendShareAction = () => {
       const { isQuotaLimited, leftSize, maxSize } = info(item);
       const minSize = (item.size || 0) + 1;
       if (isQuotaLimited && leftSize < 1) {
-        return [{ name: 'quota-alert', type: 'alert', alertType: 'warning', message: t('Quota is not enough for extend share.') }];
+        return [
+          {
+            name: 'quota-alert',
+            type: 'alert',
+            alertType: 'warning',
+            message: t('Quota is not enough for extend share.'),
+          },
+        ];
       }
       return [
         { name: 'share', label: t('Share'), type: 'label' },

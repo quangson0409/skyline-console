@@ -20,8 +20,7 @@ export const masakariApi = {
   listHosts: (segmentId, params) => apiClient.get(`${base()}/segments/${segmentId}/hosts`, { params }),
   getHost: (segmentId, hostId) => apiClient.get(`${base()}/segments/${segmentId}/hosts/${hostId}`),
   createHost: (segmentId, body) => apiClient.post(`${base()}/segments/${segmentId}/hosts`, body),
-  updateHost: (segmentId, hostId, body) =>
-    apiClient.put(`${base()}/segments/${segmentId}/hosts/${hostId}`, body),
+  updateHost: (segmentId, hostId, body) => apiClient.put(`${base()}/segments/${segmentId}/hosts/${hostId}`, body),
   deleteHost: (segmentId, hostId) => apiClient.delete(`${base()}/segments/${segmentId}/hosts/${hostId}`),
 
   // Notifications

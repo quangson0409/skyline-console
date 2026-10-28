@@ -123,7 +123,11 @@ export default function SettingList() {
       ]}
       filterParams={[
         { name: 'key', label: t('Parameter') },
-        { name: 'restart_service', label: t('Effective Mode'), options: modeOptions().map(({ key, label }) => ({ key, label })) },
+        {
+          name: 'restart_service',
+          label: t('Effective Mode'),
+          options: modeOptions().map(({ key, label }) => ({ key, label })),
+        },
         { name: 'description', label: t('Description') },
       ]}
       batchActions={[resetSettingAction()]}

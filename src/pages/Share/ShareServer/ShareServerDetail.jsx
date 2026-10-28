@@ -41,9 +41,7 @@ export default function ShareServerDetail() {
                       label: t('Share Network'),
                       value: d.share_network_name,
                       render: () =>
-                        d.share_network_name
-                          ? shareNetworkLink(d.share_network_id, d.share_network_name, true)
-                          : '-',
+                        d.share_network_name ? shareNetworkLink(d.share_network_id, d.share_network_name, true) : '-',
                     },
                     { label: t('Share Network Subnet'), value: d.share_network_subnet_id },
                   ]}

@@ -124,9 +124,7 @@ export const createRouterAction = () => ({
       throw new Error(t('Quota exceeded'));
     }
     const { openExternalNetwork, externalNetwork, hints, ...others } = values;
-    const extGateway = openExternalNetwork
-      ? { external_gateway_info: { network_id: externalNetwork } }
-      : null;
+    const extGateway = openExternalNetwork ? { external_gateway_info: { network_id: externalNetwork } } : null;
     const availability_zone_hints = hints || [];
     return neutronApi.createRouter({
       ...others,
@@ -496,8 +494,22 @@ export const disconnectSubnetAction = (bound) => ({
       }
     });
     const [subnets, networks] = await Promise.all([
-      Promise.all([...subnetIds].map((id) => neutronApi.getSubnet(id).then((r) => r?.subnet).catch(() => null))),
-      Promise.all([...networkIds].map((id) => neutronApi.getNetwork(id).then((r) => r?.network).catch(() => null))),
+      Promise.all(
+        [...subnetIds].map((id) =>
+          neutronApi
+            .getSubnet(id)
+            .then((r) => r?.subnet)
+            .catch(() => null)
+        )
+      ),
+      Promise.all(
+        [...networkIds].map((id) =>
+          neutronApi
+            .getNetwork(id)
+            .then((r) => r?.network)
+            .catch(() => null)
+        )
+      ),
     ]);
     const options = subnets.filter(Boolean).map((s) => {
       const network = networks.find((n) => n && n.id === s.network_id);
@@ -520,7 +532,9 @@ export const disconnectSubnetAction = (bound) => ({
         name: 'subnet',
         label: t('Subnet'),
         required: true,
-        render: () => <Select showSearch optionFilterProp="search" placeholder={t('Please select')} options={options} />,
+        render: () => (
+          <Select showSearch optionFilterProp="search" placeholder={t('Please select')} options={options} />
+        ),
       },
     ];
   },

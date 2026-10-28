@@ -96,7 +96,14 @@ const subnetFields = (cond = () => true) => {
   const more = (v) => cond(v) && Boolean(v.more);
   const isV6 = (v) => cond(v) && v.ip_version === 'ipv6';
   return {
-    ipVersion: { name: 'ip_version', label: t('IP Version'), type: 'select', required: true, options: ipVersionStrOptions(), visible: cond },
+    ipVersion: {
+      name: 'ip_version',
+      label: t('IP Version'),
+      type: 'select',
+      required: true,
+      options: ipVersionStrOptions(),
+      visible: cond,
+    },
     raMode: {
       name: 'ipv6_ra_mode',
       label: t('Router Advertisements Mode'),
@@ -206,7 +213,13 @@ export const createNetworkAction = ({ isAdmin, projectId, hasAdminRole }) => ({
     return [
       { name: 'name', label: t('Network Name'), type: 'input', required: true, rules: [nameRule()] },
       { name: 'description', label: t('Description'), type: 'textarea', rows: 2 },
-      { name: 'availableZone', label: t('Availability Zone'), type: 'select', placeholder: t('Please select'), options: zones },
+      {
+        name: 'availableZone',
+        label: t('Availability Zone'),
+        type: 'select',
+        placeholder: t('Please select'),
+        options: zones,
+      },
       {
         name: 'mtu',
         label: t('MTU'),
@@ -259,7 +272,14 @@ export const createNetworkAction = ({ isAdmin, projectId, hasAdminRole }) => ({
         ],
         visible: (v) => segmentationNetworkArray.includes(v.provider_network_type),
       },
-      { name: 'subnet_name', label: t('Subnet Name'), type: 'input', required: true, rules: [nameRule()], visible: withSubnet },
+      {
+        name: 'subnet_name',
+        label: t('Subnet Name'),
+        type: 'input',
+        required: true,
+        rules: [nameRule()],
+        visible: withSubnet,
+      },
       sf.ipVersion,
       sf.raMode,
       sf.addressMode,
@@ -396,7 +416,12 @@ export const quickCreateNetworkAction = ({ projectId }) => ({
     return [
       { name: 'networkName', label: t('Network Name'), type: 'input', required: true, rules: [nameRule()] },
       { name: 'subnetName', label: t('Subnet Name'), type: 'input', required: true },
-      { name: 'ipVersion', label: t('IP Version'), required: true, render: ({ form }) => <QuickIpVersionSelect form={form} /> },
+      {
+        name: 'ipVersion',
+        label: t('IP Version'),
+        required: true,
+        render: ({ form }) => <QuickIpVersionSelect form={form} />,
+      },
       {
         name: 'subnetCidr',
         label: t('Subnet CIDR'),
@@ -428,9 +453,22 @@ export const quickCreateNetworkAction = ({ projectId }) => ({
           }),
         ],
       },
-      { name: 'dns', label: t('DNS'), type: 'textarea', rows: 2, tip: t('One entry per line (e.g. {ip})', { ip: '1.1.1.1' }) },
+      {
+        name: 'dns',
+        label: t('DNS'),
+        type: 'textarea',
+        rows: 2,
+        tip: t('One entry per line (e.g. {ip})', { ip: '1.1.1.1' }),
+      },
       { name: 'createRouter', label: t('Create and Attach Router'), type: 'switch' },
-      { name: 'routerName', label: t('Router Name'), type: 'input', required: true, rules: [nameRule()], visible: (v) => v.createRouter },
+      {
+        name: 'routerName',
+        label: t('Router Name'),
+        type: 'input',
+        required: true,
+        rules: [nameRule()],
+        visible: (v) => v.createRouter,
+      },
       {
         name: 'openExternalNetwork',
         label: t('External Gateway'),
@@ -582,7 +620,9 @@ export const createSubnetAction = (ctx, network) => ({
         name: 'subnetpool_id',
         label: t('Subnet Pool'),
         tip: t('Select a subnet pool to allocate CIDR from the pool instead of specifying it manually'),
-        render: ({ form }) => <SubnetPoolSelect form={form} pools={pools} poolOption={poolOption} poolsFor={poolsFor} />,
+        render: ({ form }) => (
+          <SubnetPoolSelect form={form} pools={pools} poolOption={poolOption} poolsFor={poolsFor} />
+        ),
       },
       {
         name: 'prefixlen',
@@ -695,9 +735,7 @@ export const editSubnetAction = (ctx) => ({
         type: 'input',
         disabled: true,
         required: true,
-        tip: t(
-          'It is recommended that you use the private network address 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16'
-        ),
+        tip: t('It is recommended that you use the private network address 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16'),
       },
       { name: 'more', label: t('Advanced Options'), type: 'switch' },
       { name: 'disable_gateway', label: t('Disable Gateway'), type: 'switch', visible: more },
@@ -741,9 +779,7 @@ export const editSubnetAction = (ctx) => ({
         label: t('Host Routes'),
         type: 'textarea',
         rows: 3,
-        tip: t(
-          'Additional routes announced to the instance, one entry per line (e.g. 192.168.200.0/24,10.56.1.254)'
-        ),
+        tip: t('Additional routes announced to the instance, one entry per line (e.g. 192.168.200.0/24,10.56.1.254)'),
         rules: [{ validator: checkHostRoutes(v4) }],
         visible: more,
       },

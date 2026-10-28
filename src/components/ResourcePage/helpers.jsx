@@ -5,7 +5,6 @@ import { Link, useLocation } from 'react-router-dom';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
 
-
 /** Pages whose path contains "-admin" are the administrator views (legacy convention) */
 export const isAdminPathname = (pathname = '') => /-admin(\/|$)/.test(pathname);
 
@@ -104,7 +103,13 @@ export const ShortId = ({ id, href, full = false }) => {
         const target = e.target;
         if (target?.closest?.('.ant-typography-copy')) e.stopPropagation();
       }}
-      style={{ margin: 0, display: 'inline-block', whiteSpace: full ? 'normal' : 'nowrap', wordBreak: 'break-all', fontSize: 12 }}
+      style={{
+        margin: 0,
+        display: 'inline-block',
+        whiteSpace: full ? 'normal' : 'nowrap',
+        wordBreak: 'break-all',
+        fontSize: 12,
+      }}
     >
       {href ? <Link to={href}>{text}</Link> : text}
     </Typography.Paragraph>
@@ -124,7 +129,14 @@ export const NAME_MAX_WIDTH = 220;
 export const EllipsisName = ({ children, maxWidth = NAME_MAX_WIDTH, bold = false, style }) => (
   <Typography.Text
     ellipsis={{ tooltip: children }}
-    style={{ display: 'block', maxWidth, fontWeight: bold ? 600 : 400, fontSize: 'inherit', color: 'inherit', ...style }}
+    style={{
+      display: 'block',
+      maxWidth,
+      fontWeight: bold ? 600 : 400,
+      fontSize: 'inherit',
+      color: 'inherit',
+      ...style,
+    }}
   >
     {children}
   </Typography.Text>
@@ -140,7 +152,11 @@ export const IdNameCell = ({ id, name, href, bold = true, full = false, extra, m
   return (
     <div style={{ minWidth: 0, maxWidth }}>
       <ShortId id={id} href={href} full={full} />
-      {showName ? <EllipsisName maxWidth={maxWidth} bold={bold}>{name}</EllipsisName> : null}
+      {showName ? (
+        <EllipsisName maxWidth={maxWidth} bold={bold}>
+          {name}
+        </EllipsisName>
+      ) : null}
       {extra ? <div>{extra}</div> : null}
     </div>
   );

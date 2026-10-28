@@ -161,8 +161,7 @@ function ContainerPopContent({ name }) {
   );
 }
 
-export const fetchContainers = async () =>
-  (await swiftApi.listContainers()).map((it) => ({ ...it, id: it.name }));
+export const fetchContainers = async () => (await swiftApi.listContainers()).map((it) => ({ ...it, id: it.name }));
 
 export default function ContainerList() {
   const enabled = hasEndpoint('swift');
@@ -187,7 +186,13 @@ export default function ContainerList() {
           ),
         },
         { title: t('Object Count'), dataIndex: 'count', key: 'count', render: (v) => v ?? '-' },
-        { title: t('Size'), dataIndex: 'bytes', key: 'bytes', sorter: (a, b) => (a.bytes || 0) - (b.bytes || 0), render: (v) => formatSize(v) },
+        {
+          title: t('Size'),
+          dataIndex: 'bytes',
+          key: 'bytes',
+          sorter: (a, b) => (a.bytes || 0) - (b.bytes || 0),
+          render: (v) => formatSize(v),
+        },
         { title: t('Last Updated'), dataIndex: 'last_modified', key: 'last_modified', render: (v) => formatTime(v) },
         {
           title: t('Detail Info'),

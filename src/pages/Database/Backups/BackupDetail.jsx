@@ -38,7 +38,12 @@ export default function BackupDetail() {
                 {
                   label: t('Database Instance'),
                   value: d.instance_id,
-                  render: () => (d.instance_id ? <Link to={`/database/instances/detail/${d.instance_id}`}>{d.instance_id}</Link> : '-'),
+                  render: () =>
+                    d.instance_id ? (
+                      <Link to={`/database/instances/detail/${d.instance_id}`}>{d.instance_id}</Link>
+                    ) : (
+                      '-'
+                    ),
                 },
                 { label: t('Parent Backup'), value: d.parent_id },
               ]}

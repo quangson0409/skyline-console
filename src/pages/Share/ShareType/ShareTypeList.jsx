@@ -14,8 +14,12 @@ export default function ShareTypeList() {
       fetch={() => fetchShareTypes({ all: true })}
       columns={shareTypeColumns}
       filterParams={[{ name: 'name', label: t('Name') }]}
-      primaryActions={({ data }) => shareTypeActionConfigs({ existingNames: () => data.map((it) => it.name) }).primaryActions}
-      batchActions={({ data }) => shareTypeActionConfigs({ existingNames: () => data.map((it) => it.name) }).batchActions}
+      primaryActions={({ data }) =>
+        shareTypeActionConfigs({ existingNames: () => data.map((it) => it.name) }).primaryActions
+      }
+      batchActions={({ data }) =>
+        shareTypeActionConfigs({ existingNames: () => data.map((it) => it.name) }).batchActions
+      }
       rowActions={({ data }) => shareTypeActionConfigs({ existingNames: () => data.map((it) => it.name) }).rowActions}
     />
   );

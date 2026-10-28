@@ -30,7 +30,11 @@ function Mysql() {
           <ChartCard title={t('Threads Activity Trends')} metricKey="mysqlService.threadsActivityTrends_connected" />
         </Col>
         <Col xs={24} xl={12}>
-          <ChartCard title={t('MySQL Actions')} metricKey="mysqlService.mysqlActions" modifyKeys={[t('delete'), t('insert'), t('update')]} />
+          <ChartCard
+            title={t('MySQL Actions')}
+            metricKey="mysqlService.mysqlActions"
+            modifyKeys={[t('delete'), t('insert'), t('update')]}
+          />
         </Col>
         <Col xs={24} xl={12}>
           <ChartCard title={t('Slow Query')} metricKey="mysqlService.slowQueryChart" />

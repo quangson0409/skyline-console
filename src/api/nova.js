@@ -22,8 +22,7 @@ export const novaApi = {
   // Power & State Actions
   startServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { 'os-start': null }),
   stopServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { 'os-stop': null }),
-  rebootServer: (id, type = 'SOFT') =>
-    apiClient.post(`${novaV()}/servers/${id}/action`, { reboot: { type } }),
+  rebootServer: (id, type = 'SOFT') => apiClient.post(`${novaV()}/servers/${id}/action`, { reboot: { type } }),
   pauseServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { pause: null }),
   unpauseServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { unpause: null }),
   lockServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { lock: null }),
@@ -39,12 +38,9 @@ export const novaApi = {
   updateServer: (id, data) => apiClient.put(`${novaV()}/servers/${id}`, { server: data }),
 
   // Resizing & Configuration
-  resizeServer: (id, flavorRef) =>
-    apiClient.post(`${novaV()}/servers/${id}/action`, { resize: { flavorRef } }),
-  confirmResizeServer: (id) =>
-    apiClient.post(`${novaV()}/servers/${id}/action`, { confirmResize: null }),
-  revertResizeServer: (id) =>
-    apiClient.post(`${novaV()}/servers/${id}/action`, { revertResize: null }),
+  resizeServer: (id, flavorRef) => apiClient.post(`${novaV()}/servers/${id}/action`, { resize: { flavorRef } }),
+  confirmResizeServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { confirmResize: null }),
+  revertResizeServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { revertResize: null }),
   changePasswordServer: (id, adminPass) =>
     apiClient.post(`${novaV()}/servers/${id}/action`, { changePassword: { adminPass } }),
   createSnapshot: (id, name, metadata = {}) =>
@@ -55,26 +51,19 @@ export const novaApi = {
     apiClient.post(`${novaV()}/servers/${id}/os-volume_attachments`, {
       volumeAttachment: { volumeId },
     }),
-  detachVolume: (id, volumeId) =>
-    apiClient.delete(`${novaV()}/servers/${id}/os-volume_attachments/${volumeId}`),
-  listAttachedVolumes: (id) =>
-    apiClient.get(`${novaV()}/servers/${id}/os-volume_attachments`),
-  attachInterface: (id, data) =>
-    apiClient.post(`${novaV()}/servers/${id}/os-interface`, { interfaceAttachment: data }),
-  detachInterface: (id, portId) =>
-    apiClient.delete(`${novaV()}/servers/${id}/os-interface/${portId}`),
-  listInterfaces: (id) =>
-    apiClient.get(`${novaV()}/servers/${id}/os-interface`),
+  detachVolume: (id, volumeId) => apiClient.delete(`${novaV()}/servers/${id}/os-volume_attachments/${volumeId}`),
+  listAttachedVolumes: (id) => apiClient.get(`${novaV()}/servers/${id}/os-volume_attachments`),
+  attachInterface: (id, data) => apiClient.post(`${novaV()}/servers/${id}/os-interface`, { interfaceAttachment: data }),
+  detachInterface: (id, portId) => apiClient.delete(`${novaV()}/servers/${id}/os-interface/${portId}`),
+  listInterfaces: (id) => apiClient.get(`${novaV()}/servers/${id}/os-interface`),
 
   // Security Groups Attachment
-  addSecurityGroup: (id, name) =>
-    apiClient.post(`${novaV()}/servers/${id}/action`, { addSecurityGroup: { name } }),
+  addSecurityGroup: (id, name) => apiClient.post(`${novaV()}/servers/${id}/action`, { addSecurityGroup: { name } }),
   removeSecurityGroup: (id, name) =>
     apiClient.post(`${novaV()}/servers/${id}/action`, { removeSecurityGroup: { name } }),
 
   // Metadata & Tags
-  setServerTags: (id, tags = []) =>
-    apiClient.put(`${novaV()}/servers/${id}/tags`, { tags }),
+  setServerTags: (id, tags = []) => apiClient.put(`${novaV()}/servers/${id}/tags`, { tags }),
 
   // Admin Actions (Require Administrator Role)
   migrateServer: (id) => apiClient.post(`${novaV()}/servers/${id}/action`, { migrate: null }),
@@ -95,8 +84,7 @@ export const novaApi = {
   // Hypervisor diagnostics (admin-only by default policy). Microversion >= 2.48 standardizes
   // nic_details: rx_octets, tx_octets, rx_packets, tx_packets, rx_drop, tx_drop
   getServerDiagnostics: (id) => apiClient.get(`${novaV()}/servers/${id}/diagnostics`, novaConf()),
-  getServerActionRecords: (id) =>
-    apiClient.get(`${novaV()}/servers/${id}/os-instance-actions`),
+  getServerActionRecords: (id) => apiClient.get(`${novaV()}/servers/${id}/os-instance-actions`),
 
   // Flavors
   listFlavors: (params) => apiClient.get(`${novaV()}/flavors/detail`, { params }),
@@ -104,8 +92,7 @@ export const novaApi = {
   createFlavor: (data) => apiClient.post(`${novaV()}/flavors`, { flavor: data }),
   deleteFlavor: (id) => apiClient.delete(`${novaV()}/flavors/${id}`),
   getFlavorExtraSpecs: (id) => apiClient.get(`${novaV()}/flavors/${id}/os-extra_specs`),
-  setFlavorExtraSpecs: (id, extra_specs) =>
-    apiClient.post(`${novaV()}/flavors/${id}/os-extra_specs`, { extra_specs }),
+  setFlavorExtraSpecs: (id, extra_specs) => apiClient.post(`${novaV()}/flavors/${id}/os-extra_specs`, { extra_specs }),
   getFlavorAccess: (id) => apiClient.get(`${novaV()}/flavors/${id}/os-flavor-access`),
   addFlavorAccess: (id, tenant_id) =>
     apiClient.post(`${novaV()}/flavors/${id}/action`, { addTenantAccess: { tenant: tenant_id } }),
@@ -127,8 +114,7 @@ export const novaApi = {
   listAggregates: () => apiClient.get(`${novaV()}/os-aggregates`),
   createAggregate: (data) => apiClient.post(`${novaV()}/os-aggregates`, { aggregate: data }),
   deleteAggregate: (id) => apiClient.delete(`${novaV()}/os-aggregates/${id}`),
-  addHostToAggregate: (id, host) =>
-    apiClient.post(`${novaV()}/os-aggregates/${id}/action`, { add_host: { host } }),
+  addHostToAggregate: (id, host) => apiClient.post(`${novaV()}/os-aggregates/${id}/action`, { add_host: { host } }),
   removeHostFromAggregate: (id, host) =>
     apiClient.post(`${novaV()}/os-aggregates/${id}/action`, { remove_host: { host } }),
 
@@ -136,10 +122,8 @@ export const novaApi = {
   listHypervisors: () => apiClient.get(`${novaV()}/os-hypervisors/detail`),
   listAvailabilityZones: () => apiClient.get(`${novaV()}/os-availability-zone`),
   listServices: (params) => apiClient.get(`${novaV()}/os-services`, { params }),
-  enableService: (host, binary = 'nova-compute') =>
-    apiClient.put(`${novaV()}/os-services/enable`, { host, binary }),
-  disableService: (host, binary = 'nova-compute') =>
-    apiClient.put(`${novaV()}/os-services/disable`, { host, binary }),
+  enableService: (host, binary = 'nova-compute') => apiClient.put(`${novaV()}/os-services/enable`, { host, binary }),
+  disableService: (host, binary = 'nova-compute') => apiClient.put(`${novaV()}/os-services/disable`, { host, binary }),
   getQuotaSet: (projectId) => apiClient.get(`${novaV()}/os-quota-sets/${projectId}/detail`),
   // ---------------------------------------------------------------------
   // Microversioned calls used by the Compute pages (port of legacy client/nova).
@@ -177,8 +161,7 @@ export const novaApi = {
   // Server groups
   listServerGroupsV: (params) => apiClient.get(`${novaV()}/os-server-groups`, novaConf({ params })),
   getServerGroupV: (id) => apiClient.get(`${novaV()}/os-server-groups/${id}`, novaConf()),
-  createServerGroupV: (server_group) =>
-    apiClient.post(`${novaV()}/os-server-groups`, { server_group }, novaConf()),
+  createServerGroupV: (server_group) => apiClient.post(`${novaV()}/os-server-groups`, { server_group }, novaConf()),
   deleteServerGroupV: (id) => apiClient.delete(`${novaV()}/os-server-groups/${id}`, novaConf()),
 
   // Host aggregates
@@ -204,8 +187,7 @@ export const novaApi = {
   updateServiceV: (id, body) => apiClient.put(`${novaV()}/os-services/${id}`, body, novaConf()),
   deleteServiceV: (id) => apiClient.delete(`${novaV()}/os-services/${id}`, novaConf()),
   /** Skyline apiserver extension used by legacy ComputeHost list */
-  listComputeServicesExt: (params) =>
-    apiClient.get('/openstack/skyline/api/v1/extension/compute-services', { params }),
+  listComputeServicesExt: (params) => apiClient.get('/openstack/skyline/api/v1/extension/compute-services', { params }),
 
   /**
    * Create server with the full legacy request body (legacy client.nova.servers.create(body)):

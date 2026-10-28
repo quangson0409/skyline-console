@@ -32,7 +32,12 @@ export default function FirewallPolicyDetail() {
       tabs={(d) =>
         policyTabs([
           // legacy Firewall/Rule container (get_firewall_rule)
-          { key: 'rules', label: t('Policy Rules'), policy: 'get_firewall_rule', render: () => <RuleList policy={d} /> },
+          {
+            key: 'rules',
+            label: t('Policy Rules'),
+            policy: 'get_firewall_rule',
+            render: () => <RuleList policy={d} />,
+          },
         ])
       }
       actions={(ctx) => policyActions({ ...ctx, navigate }).rowActions}

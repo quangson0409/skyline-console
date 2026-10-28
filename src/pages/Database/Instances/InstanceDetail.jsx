@@ -4,7 +4,15 @@ import { Typography } from 'antd';
 import { troveApi } from '@/api/trove';
 import { novaApi } from '@/api/nova';
 import ResourceDetail from '@/components/ResourceDetail';
-import ResourcePage, { formatTime, textColumn, timeColumn, statusColumn, yesNo, deleteAction, nameColumn } from '@/components/ResourcePage';
+import ResourcePage, {
+  formatTime,
+  textColumn,
+  timeColumn,
+  statusColumn,
+  yesNo,
+  deleteAction,
+  nameColumn,
+} from '@/components/ResourcePage';
 import DetailCard from '@/components/DetailCard';
 import { passwordRule, confirmPasswordRule } from '@/components/form/rules';
 import { t } from '@/core/i18n';
@@ -58,7 +66,9 @@ function GeneralInfo({ detail: d, isAdmin }) {
             value: d.configuration?.id,
             render: () =>
               d.configuration?.id ? (
-                <Link to={`/database/configurations/detail/${d.configuration.id}`}>{d.configuration.name || d.configuration.id}</Link>
+                <Link to={`/database/configurations/detail/${d.configuration.id}`}>
+                  {d.configuration.name || d.configuration.id}
+                </Link>
               ) : (
                 '-'
               ),
@@ -73,7 +83,9 @@ function GeneralInfo({ detail: d, isAdmin }) {
             value: flavor.id,
             render: () =>
               flavor.id ? (
-                <Link to={`/compute/${isAdmin ? 'flavor-admin' : 'flavor'}/detail/${flavor.id}`}>{flavor.name || flavor.id}</Link>
+                <Link to={`/compute/${isAdmin ? 'flavor-admin' : 'flavor'}/detail/${flavor.id}`}>
+                  {flavor.name || flavor.id}
+                </Link>
               ) : (
                 '-'
               ),
@@ -92,7 +104,14 @@ function GeneralInfo({ detail: d, isAdmin }) {
           {
             label: t('Connection Examples'),
             value: example,
-            render: () => (example ? <Typography.Text code copyable>{example}</Typography.Text> : '-'),
+            render: () =>
+              example ? (
+                <Typography.Text code copyable>
+                  {example}
+                </Typography.Text>
+              ) : (
+                '-'
+              ),
           },
         ]}
       />
@@ -122,9 +141,22 @@ const createUserAction = (instanceId) => ({
   title: t('Create User'),
   getFormItems: async () => [
     { name: 'userName', label: t('Name'), type: 'input', required: true, rules: [databaseUserNameRule()] },
-    { name: 'database', label: t('Database'), type: 'select', mode: 'multiple', required: true, options: await fetchDatabaseOptions(instanceId) },
+    {
+      name: 'database',
+      label: t('Database'),
+      type: 'select',
+      mode: 'multiple',
+      required: true,
+      options: await fetchDatabaseOptions(instanceId),
+    },
     { name: 'password', label: t('Password'), type: 'password', required: true, rules: [passwordRule()] },
-    { name: 'confirmPassword', label: t('Confirm Password'), type: 'password', required: true, rules: [confirmPasswordRule()] },
+    {
+      name: 'confirmPassword',
+      label: t('Confirm Password'),
+      type: 'password',
+      required: true,
+      rules: [confirmPasswordRule()],
+    },
   ],
   onSubmit: (values) =>
     troveApi.createUsers(instanceId, {
@@ -139,7 +171,11 @@ const createUserAction = (instanceId) => ({
 });
 
 const deleteUserAction = (instanceId) => ({
-  ...deleteAction({ name: t('User'), title: t('Delete User'), onDelete: (it) => troveApi.deleteUser(instanceId, it.name) }),
+  ...deleteAction({
+    name: t('User'),
+    title: t('Delete User'),
+    onDelete: (it) => troveApi.deleteUser(instanceId, it.name),
+  }),
   policy: 'instance:extension:user:delete',
 });
 
@@ -151,7 +187,14 @@ const grantDatabaseAction = (instanceId) => ({
   getDefaultValues: (item) => ({ name: item.name, database: item.databases }),
   getFormItems: async () => [
     { name: 'name', label: t('Name'), type: 'input', required: true, disabled: true },
-    { name: 'database', label: t('Database'), type: 'select', mode: 'multiple', required: true, options: await fetchDatabaseOptions(instanceId) },
+    {
+      name: 'database',
+      label: t('Database'),
+      type: 'select',
+      mode: 'multiple',
+      required: true,
+      options: await fetchDatabaseOptions(instanceId),
+    },
   ],
   onSubmit: (values, item) =>
     troveApi.grantDatabases(instanceId, values.name || item.name, {
@@ -190,7 +233,9 @@ function UsersTab({ instanceId }) {
       primaryActions={({ isAdmin }) => (isAdmin ? [] : [createUserAction(instanceId)])}
       batchActions={[del]}
       rowActions={({ isAdmin }) =>
-        isAdmin ? { firstAction: del, moreActions: [] } : { firstAction: del, moreActions: [{ action: grantDatabaseAction(instanceId) }] }
+        isAdmin
+          ? { firstAction: del, moreActions: [] }
+          : { firstAction: del, moreActions: [{ action: grantDatabaseAction(instanceId) }] }
       }
     />
   );

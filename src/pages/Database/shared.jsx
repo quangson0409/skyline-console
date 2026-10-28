@@ -25,7 +25,18 @@ export const instanceStatus = () => ({
   HEALTHY: t('Healthy'),
 });
 
-const TROVE_TRANSITION = ['BUILD', 'DELETE', 'MIGRATE', 'RESIZE', 'REBOOT', 'PROMOTE', 'EJECT', 'BACKUP', 'UPGRADE', 'DETACH'];
+const TROVE_TRANSITION = [
+  'BUILD',
+  'DELETE',
+  'MIGRATE',
+  'RESIZE',
+  'REBOOT',
+  'PROMOTE',
+  'EJECT',
+  'BACKUP',
+  'UPGRADE',
+  'DETACH',
+];
 export const isInstanceTransition = (item = {}) => TROVE_TRANSITION.includes(String(item.status || '').toUpperCase());
 
 /** Legacy resources/nova/server-group policyType (Location Policy) */
@@ -50,9 +61,16 @@ export const backupStatus = () => ({
 });
 
 export const databasePort = (type) =>
-  ({ mysql: '3306', mariadb: '3306', percona: '3306', mongodb: '27017', postgresql: '5432', redis: '6379', cassandra: '9042', couchdb: '5984' })[
-    String(type || '').toLowerCase()
-  ];
+  ({
+    mysql: '3306',
+    mariadb: '3306',
+    percona: '3306',
+    mongodb: '27017',
+    postgresql: '5432',
+    redis: '6379',
+    cassandra: '9042',
+    couchdb: '5984',
+  })[String(type || '').toLowerCase()];
 
 /* ---------------------------------------------------------------- validators (legacy utils/validate) */
 const databaseNameRegex = /^(?=.*[0-9a-zA-Z])[-_0-9a-zA-Z]{2,64}$/;

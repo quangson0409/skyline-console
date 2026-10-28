@@ -43,7 +43,9 @@ const buildCards = (d) => {
       ],
     });
   } else {
-    const items = [{ label: t('Internal Network Bandwidth (Gbps)'), value: bandwidthRender(d['quota:vif_outbound_average']) }];
+    const items = [
+      { label: t('Internal Network Bandwidth (Gbps)'), value: bandwidthRender(d['quota:vif_outbound_average']) },
+    ];
     if (categoryHasEphemeral(category)) {
       items.push({ label: t('Ephemeral Disk (GiB)'), value: d['OS-FLV-EXT-DATA:ephemeral'] });
     }
@@ -149,7 +151,10 @@ export default function FlavorDetail() {
         { label: t('Category'), value: mapValue(flavorCategoryList(), d.category) },
         { label: t('vCPU'), value: d.vcpus },
         { label: t('Memory'), value: formatRam(d.ram) },
-        { label: t('Public'), render: () => (d.is_public ? <Tag color="green">{t('Yes')}</Tag> : <Tag>{t('No')}</Tag>) },
+        {
+          label: t('Public'),
+          render: () => (d.is_public ? <Tag color="green">{t('Yes')}</Tag> : <Tag>{t('No')}</Tag>),
+        },
         { label: t('Description'), value: d.description },
       ]}
       tabs={(d, { isAdmin }) =>
@@ -168,4 +173,3 @@ export default function FlavorDetail() {
     />
   );
 }
-

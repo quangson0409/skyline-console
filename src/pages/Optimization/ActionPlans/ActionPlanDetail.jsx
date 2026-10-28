@@ -26,10 +26,7 @@ export default function ActionPlanDetail() {
 
   return (
     <ResourceDetail
-      breadcrumb={[
-        t('Optimization'),
-        { title: t('Action Plans'), path: '/optimization/action-plans-admin' },
-      ]}
+      breadcrumb={[t('Optimization'), { title: t('Action Plans'), path: '/optimization/action-plans-admin' }]}
       backPath="/optimization/action-plans-admin"
       fetch={() => fetchActionPlanDetail(id)}
       info={(d) => [

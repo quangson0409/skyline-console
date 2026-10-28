@@ -32,9 +32,7 @@ function InstancesTab({ detail }) {
         embedded
         fetch={async () => (await troveApi.listConfigurationInstances(detail.id))?.instances || []}
         deps={[detail.id]}
-        columns={[
-          nameColumn({ linkTo: (r) => `/database/instances/detail/${r.id}` }),
-        ]}
+        columns={[nameColumn({ linkTo: (r) => `/database/instances/detail/${r.id}` })]}
         filterParams={[{ name: 'name', label: t('Name') }]}
       />
     </div>

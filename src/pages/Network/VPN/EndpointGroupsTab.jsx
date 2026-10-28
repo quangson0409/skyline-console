@@ -8,7 +8,8 @@ import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { listAll } from '../common';
 import {
-  vpnLists, vpnServerSide,
+  vpnLists,
+  vpnServerSide,
   listParams,
   nameField,
   descriptionField,
@@ -34,7 +35,11 @@ export const endpointGroupTypeText = (type) => {
 /** legacy getPortsWithFixedIPs + getSubnetToRouter(ports, [router], false) */
 const subnetIdsOfRouter = async (routerId) => {
   const ports = await listAll.ports({
-    device_owner: ['network:router_interface_distributed', 'network:router_interface', 'network:ha_router_replicated_interface'],
+    device_owner: [
+      'network:router_interface_distributed',
+      'network:router_interface',
+      'network:ha_router_replicated_interface',
+    ],
     fields: ['fixed_ips', 'device_id', 'device_owner'],
   });
   const ids = new Set();
@@ -58,7 +63,14 @@ function LocalSubnetPicker({ value, onChange, form, allSubnets }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routerId]);
 
-  return <SubnetSelectTable value={value} onChange={onChange} subnets={routerId ? state.subnets : []} loading={state.loading} />;
+  return (
+    <SubnetSelectTable
+      value={value}
+      onChange={onChange}
+      subnets={routerId ? state.subnets : []}
+      loading={state.loading}
+    />
+  );
 }
 
 export const createEndpointGroupAction = (ctx) => ({
@@ -207,9 +219,10 @@ export default function EndpointGroupsTab() {
           },
         ].filter(Boolean)
       }
-      filterParams={[{ name: 'name', label: t('Name') }, isAdminPage && { name: 'project_id', label: t('Project ID') }].filter(
-        Boolean
-      )}
+      filterParams={[
+        { name: 'name', label: t('Name') },
+        isAdminPage && { name: 'project_id', label: t('Project ID') },
+      ].filter(Boolean)}
       primaryActions={(ctx) => (ctx.isAdmin ? [] : [createEndpointGroupAction(ctx)])}
       batchActions={(ctx) => [deleteEndpointGroupAction(ctx)]}
       rowActions={(ctx) =>

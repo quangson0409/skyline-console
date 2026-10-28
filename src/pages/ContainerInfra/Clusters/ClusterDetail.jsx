@@ -88,7 +88,11 @@ function ClusterInfoTab({ d, isAdmin }) {
     list && list.length
       ? list.map((name) => (
           <div key={name}>
-            {nodeServers[name] ? <Link to={adm(isAdmin, `/compute/instance/detail/${nodeServers[name]}`)}>{name}</Link> : name}
+            {nodeServers[name] ? (
+              <Link to={adm(isAdmin, `/compute/instance/detail/${nodeServers[name]}`)}>{name}</Link>
+            ) : (
+              name
+            )}
           </div>
         ))
       : '-';
@@ -108,7 +112,9 @@ function ClusterInfoTab({ d, isAdmin }) {
               label: t('Name'),
               render: () =>
                 d.template?.name ? (
-                  <Link to={`/container-infra/${isAdmin ? 'cluster-template-admin' : 'cluster-template'}/detail/${d.template.uuid}`}>
+                  <Link
+                    to={`/container-infra/${isAdmin ? 'cluster-template-admin' : 'cluster-template'}/detail/${d.template.uuid}`}
+                  >
                     {d.template.name}
                   </Link>
                 ) : (
@@ -143,8 +149,14 @@ function ClusterInfoTab({ d, isAdmin }) {
                   to: adm(isAdmin, `/network/networks/detail/${netId}/subnet/${subId}`),
                 }),
             },
-            { label: t('Floating IP Enabled'), value: d.floating_ip_enabled === undefined ? undefined : d.floating_ip_enabled ? t('Yes') : t('No') },
-            { label: t('Master Node LB Enabled'), value: d.master_lb_enabled === undefined ? undefined : d.master_lb_enabled ? t('Yes') : t('No') },
+            {
+              label: t('Floating IP Enabled'),
+              value: d.floating_ip_enabled === undefined ? undefined : d.floating_ip_enabled ? t('Yes') : t('No'),
+            },
+            {
+              label: t('Master Node LB Enabled'),
+              value: d.master_lb_enabled === undefined ? undefined : d.master_lb_enabled ? t('Yes') : t('No'),
+            },
           ]}
         />
         <DetailCard
@@ -205,7 +217,11 @@ function ClusterInfoTab({ d, isAdmin }) {
             { label: t('Node Addresses'), render: () => renderNodes(d.node_addresses) },
           ]}
         />
-        <DetailCard title={t('Additional Labels')} column={one} items={[{ label: t('Labels'), render: () => renderKeyValueList(d.labels) }]} />
+        <DetailCard
+          title={t('Additional Labels')}
+          column={one}
+          items={[{ label: t('Labels'), render: () => renderKeyValueList(d.labels) }]}
+        />
         <DetailCard
           title={t('Stack')}
           column={one}
@@ -214,7 +230,9 @@ function ClusterInfoTab({ d, isAdmin }) {
               label: t('Stack ID'),
               render: () =>
                 d.stack?.id ? (
-                  <Link to={`/heat/stack/detail/${d.stack.id}/${encodeURIComponent(d.stack.stack_name || '')}`}>{d.stack.id}</Link>
+                  <Link to={`/heat/stack/detail/${d.stack.id}/${encodeURIComponent(d.stack.stack_name || '')}`}>
+                    {d.stack.id}
+                  </Link>
                 ) : (
                   d.stack_id || '-'
                 ),
@@ -244,7 +262,11 @@ export default function ClusterDetail() {
         { label: t('Name'), value: d.name },
         { label: t('Status'), value: d.status, render: () => clusterStatus()[d.status] || d.status || '-' },
         { label: t('Status Reason'), value: d.status_reason },
-        { label: t('Health Status'), value: d.health_status, render: () => healthStatus()[d.health_status] || d.health_status || '-' },
+        {
+          label: t('Health Status'),
+          value: d.health_status,
+          render: () => healthStatus()[d.health_status] || d.health_status || '-',
+        },
         { label: t('Project ID'), value: d.project_id },
         { label: t('Created At'), value: formatTime(d.created_at) },
         { label: t('Updated At'), value: formatTime(d.updated_at) },

@@ -6,21 +6,17 @@ import { t } from '@/core/i18n';
 /**
  * Standard confirmation modal matching Skyline Console
  */
-export const confirm = ({
-  title,
-  content,
-  onOk,
-  onCancel,
-  okText,
-  cancelText,
-  isDelete = false,
-  okType,
-  icon,
-}) => {
+export const confirm = ({ title, content, onOk, onCancel, okText, cancelText, isDelete = false, okType, icon }) => {
   return Modal.confirm({
     title: title || t('Confirm'),
     content,
-    icon: icon || (isDelete ? <ExclamationCircleFilled style={{ color: '#ef4444' }} /> : <QuestionCircleFilled style={{ color: '#0068ff' }} />),
+    icon:
+      icon ||
+      (isDelete ? (
+        <ExclamationCircleFilled style={{ color: '#ef4444' }} />
+      ) : (
+        <QuestionCircleFilled style={{ color: '#0068ff' }} />
+      )),
     okText: okText || (isDelete ? t('Delete') : t('OK')),
     okType: okType || (isDelete ? 'danger' : 'primary'),
     cancelText: cancelText || t('Cancel'),

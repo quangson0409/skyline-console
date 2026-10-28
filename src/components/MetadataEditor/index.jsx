@@ -68,7 +68,12 @@ const EnumOperatorSelect = ({ value, onChange, items = {}, operators = [] }) => 
   const str = String(value || '');
   const found = ops.find((op) => str.startsWith(`${op} `));
   const operator = found || ops[0];
-  const selected = found ? str.slice(found.length + 1).split(',').filter(Boolean) : [];
+  const selected = found
+    ? str
+        .slice(found.length + 1)
+        .split(',')
+        .filter(Boolean)
+    : [];
   const emit = (op, vals) => onChange(`${op} ${vals.join(',')}`);
   return (
     <Space.Compact style={{ width: '100%' }}>
@@ -200,7 +205,11 @@ export default function MetadataEditor({ value, onChange, metadefs = [], customT
             options={pickerOptions}
             placeholder={t('Please select')}
             notFoundContent={<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />}
-            filterOption={(input, opt) => String(opt?.label || '').toLowerCase().includes(input.toLowerCase())}
+            filterOption={(input, opt) =>
+              String(opt?.label || '')
+                .toLowerCase()
+                .includes(input.toLowerCase())
+            }
           />
           <Button
             icon={<PlusOutlined />}

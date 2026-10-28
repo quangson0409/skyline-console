@@ -10,9 +10,21 @@ import { fetchHypervisors, cpuRender, memoryRender } from '@/pages/Compute/Hyper
 import { policyType } from '@/pages/Compute/ServerGroups/ServerGroupList';
 import TextareaFromFile from '@/components/form/TextareaFromFile';
 import SelectTable, { col, mapCol } from '@/components/SelectTable';
-import { WrappedRadio, FormDivider, selectTableRule, narrowWrapper, tableWrapper, textWrapper } from '@/components/form/fields';
-import { asciiValidator, instanceNameValidator, instancePasswordRule, isWindowsImage, physicalNodeTypes } from '../utils';
-
+import {
+  WrappedRadio,
+  FormDivider,
+  selectTableRule,
+  narrowWrapper,
+  tableWrapper,
+  textWrapper,
+} from '@/components/form/fields';
+import {
+  asciiValidator,
+  instanceNameValidator,
+  instancePasswordRule,
+  isWindowsImage,
+  physicalNodeTypes,
+} from '../utils';
 
 /** Legacy SystemStep.sourceInfo: image / volume image metadata / snapshot of the start source */
 export const getSourceInfo = (context = {}) => {
@@ -109,7 +121,9 @@ export default function SystemStep({ form, context, updateContext, presets = {},
     setServerGroupsLoading(true);
     try {
       const res = await novaApi.listServerGroupsV().catch(() => ({}));
-      const list = (res?.server_groups || []).filter((it) => (presets.servergroup ? it.id === presets.servergroup : true));
+      const list = (res?.server_groups || []).filter((it) =>
+        presets.servergroup ? it.id === presets.servergroup : true
+      );
       setServerGroups(list);
       if (presets.servergroup) {
         const rows = list.filter((it) => it.id === presets.servergroup);
@@ -143,7 +157,8 @@ export default function SystemStep({ form, context, updateContext, presets = {},
 
   // login name follows the image property (legacy defaultValue / disabled when known)
   useEffect(() => {
-    if (loginUserName && form.getFieldValue('username') !== loginUserName) form.setFieldValue('username', loginUserName);
+    if (loginUserName && form.getFieldValue('username') !== loginUserName)
+      form.setFieldValue('username', loginUserName);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loginUserName]);
 
@@ -188,7 +203,10 @@ export default function SystemStep({ form, context, updateContext, presets = {},
         label={t('Name')}
         required
         wrapperCol={narrowWrapper}
-        rules={[{ required: true, message: t('Please input {label}!', { label: t('Name') }) }, { validator: instanceNameValidator }]}
+        rules={[
+          { required: true, message: t('Please input {label}!', { label: t('Name') }) },
+          { validator: instanceNameValidator },
+        ]}
         extra={
           <span style={{ fontSize: 12 }}>
             {t(
@@ -255,7 +273,10 @@ export default function SystemStep({ form, context, updateContext, presets = {},
             required
             wrapperCol={narrowWrapper}
             dependencies={['confirmPassword']}
-            rules={[{ required: true, message: t('Please input {label}!', { label: t('Password') }) }, instancePasswordRule('password')]}
+            rules={[
+              { required: true, message: t('Please input {label}!', { label: t('Password') }) },
+              instancePasswordRule('password'),
+            ]}
           >
             <Input.Password autoComplete="new-password" id="instance-create-password" />
           </Form.Item>
@@ -335,7 +356,11 @@ export default function SystemStep({ form, context, updateContext, presets = {},
                 ]}
                 filterParams={[
                   { label: t('Name'), name: 'name' },
-                  { label: t('Policy'), name: 'policy', options: Object.entries(policyMap).map(([key, label]) => ({ key, label })) },
+                  {
+                    label: t('Policy'),
+                    name: 'policy',
+                    options: Object.entries(policyMap).map(([key, label]) => ({ key, label })),
+                  },
                 ]}
                 onChange={(v) => updateContext({ serverGroupRow: v?.selectedRows?.[0] || null })}
                 onRefresh={loadServerGroups}
@@ -347,7 +372,9 @@ export default function SystemStep({ form, context, updateContext, presets = {},
               name="userData"
               label={t('User Data')}
               rules={[{ validator: asciiValidator }]}
-              extra={t('The user needs to ensure that the input is a shell script that can run completely and normally.')}
+              extra={t(
+                'The user needs to ensure that the input is a shell script that can run completely and normally.'
+              )}
               wrapperCol={textWrapper}
             >
               <TextareaFromFile rows={8} />

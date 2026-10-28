@@ -54,13 +54,7 @@ export default function ActionPlanList() {
           dataIndex: 'audit_uuid',
           key: 'audit_uuid',
           render: (auditId) =>
-            auditId ? (
-              <Link to={`/optimization/audits-admin/detail/${auditId}`}>
-                {auditId.slice(0, 8)}…
-              </Link>
-            ) : (
-              '-'
-            ),
+            auditId ? <Link to={`/optimization/audits-admin/detail/${auditId}`}>{auditId.slice(0, 8)}…</Link> : '-',
         },
         {
           title: t('Global Efficacy'),

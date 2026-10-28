@@ -159,7 +159,13 @@ export default function Overview() {
 
   // Legacy Overview action buttons (Volumes hidden without cinder), with the in-use count from quota usage
   const actions = [
-    { key: 'instance', label: t('Instances'), icon: <CloudServerOutlined />, to: '/compute/instance', quotaKey: 'instances' },
+    {
+      key: 'instance',
+      label: t('Instances'),
+      icon: <CloudServerOutlined />,
+      to: '/compute/instance',
+      quotaKey: 'instances',
+    },
     services.cinder
       ? { key: 'volume', label: t('Volumes'), icon: <HddOutlined />, to: '/storage/volume', quotaKey: 'volumes' }
       : null,

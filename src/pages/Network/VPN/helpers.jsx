@@ -79,15 +79,17 @@ export const pskRule = () => ({
           )
         ),
 });
-export const confirmPskRule = () => ({ getFieldValue }) => ({
-  validator: (_, value) => {
-    const password = getFieldValue('password');
-    if (password && value !== password) {
-      return Promise.reject(new Error(t('Pre-Shared Key must be the same with Confirm Shared Key.')));
-    }
-    return Promise.resolve();
-  },
-});
+export const confirmPskRule =
+  () =>
+  ({ getFieldValue }) => ({
+    validator: (_, value) => {
+      const password = getFieldValue('password');
+      if (password && value !== password) {
+        return Promise.reject(new Error(t('Pre-Shared Key must be the same with Confirm Shared Key.')));
+      }
+      return Promise.resolve();
+    },
+  });
 
 /* ---------------- data helpers ---------------- */
 const safeList = async (promise, key) => {
@@ -110,7 +112,12 @@ export const listParams = ({ isAdmin, projectId }) => (!isAdmin && projectId ? {
 const vpnPage = (path, key) => ({
   clientSort: true,
   fetchPage: ({ ctx = {}, limit, marker, filters = {} }) =>
-    neutronApi.listPage(path, key, { ...(limit ? { limit } : {}), ...(marker ? { marker } : {}), ...listParams(ctx), ...filters }),
+    neutronApi.listPage(path, key, {
+      ...(limit ? { limit } : {}),
+      ...(marker ? { marker } : {}),
+      ...listParams(ctx),
+      ...filters,
+    }),
 });
 
 export const vpnServerSide = {
@@ -215,7 +222,14 @@ export function RouterSelectTable({ value, onChange, projectId, isAdmin, disable
   const data = useMemo(() => {
     const q = keyword.trim().toLowerCase();
     return (routers || [])
-      .filter((r) => !q || String(r.name || '').toLowerCase().includes(q) || String(r.id).includes(q))
+      .filter(
+        (r) =>
+          !q ||
+          String(r.name || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(r.id).includes(q)
+      )
       .sort((a, b) => String(b.status || '').localeCompare(String(a.status || '')));
   }, [routers, keyword]);
 
@@ -245,18 +259,16 @@ export function RouterSelectTable({ value, onChange, projectId, isAdmin, disable
       dataIndex: 'external_gateway_info',
       key: 'ext_net',
       render: (v) =>
-        v?.network_id ? (
-          <IdNameCell id={v.network_id} name={networks[v.network_id]} bold={false} />
-        ) : (
-          '-'
-        ),
+        v?.network_id ? <IdNameCell id={v.network_id} name={networks[v.network_id]} bold={false} /> : '-',
     },
     {
       title: t('External IP'),
       dataIndex: 'external_gateway_info',
       key: 'ext_ip',
       render: (v) =>
-        v?.external_fixed_ips?.length ? v.external_fixed_ips.map((it) => <div key={it.ip_address}>{it.ip_address}</div>) : '-',
+        v?.external_fixed_ips?.length
+          ? v.external_fixed_ips.map((it) => <div key={it.ip_address}>{it.ip_address}</div>)
+          : '-',
     },
     { title: t('Created At'), dataIndex: 'created_at', render: (v) => formatTime(v) },
   ].filter(Boolean);

@@ -35,7 +35,9 @@ export default function SelectLang({ compact = false }) {
         >
           <Space size={8}>
             <span style={{ fontSize: 15, lineHeight: 1 }}>{item.flag}</span>
-            <span style={{ fontWeight: isSelected ? 600 : 400, fontSize: 13, color: isSelected ? '#0068ff' : 'inherit' }}>
+            <span
+              style={{ fontWeight: isSelected ? 600 : 400, fontSize: 13, color: isSelected ? '#0068ff' : 'inherit' }}
+            >
               {item.label}
             </span>
           </Space>

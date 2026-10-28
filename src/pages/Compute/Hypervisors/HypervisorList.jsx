@@ -41,8 +41,7 @@ export const applyInventories = (item, inventoriesRes) => {
     if (memoryRatio) next.memory_mb = (next.memory_mb || 0) * memoryRatio;
   }
   next.vcpus_used_percent = (next.vcpus && Number(((next.vcpus_used / next.vcpus) * 100).toFixed(2))) || 0;
-  next.memory_mb_percent =
-    (next.memory_mb && Number(((next.memory_mb_used / next.memory_mb) * 100).toFixed(2))) || 0;
+  next.memory_mb_percent = (next.memory_mb && Number(((next.memory_mb_used / next.memory_mb) * 100).toFixed(2))) || 0;
   next.storage_percent = (next.local_gb && Number(((next.local_gb_used / next.local_gb) * 100).toFixed(2))) || 0;
   next.memory_mb_used_gb = getGiBValue(next.memory_mb_used);
   next.memory_mb_gb = getGiBValue(next.memory_mb);
@@ -324,7 +323,12 @@ export function ComputeHostTab() {
       policy="os_compute_api:os-services:list"
       fetch={fetchComputeHosts}
       columns={() => [
-        { title: t('Host'), dataIndex: 'host', key: 'host', sorter: (a, b) => String(a.host).localeCompare(String(b.host)) },
+        {
+          title: t('Host'),
+          dataIndex: 'host',
+          key: 'host',
+          sorter: (a, b) => String(a.host).localeCompare(String(b.host)),
+        },
         { title: t('Availability Zone'), dataIndex: 'zone', key: 'zone', render: (v) => v || '-' },
         {
           ...statusColumn({ title: t('Service Status'), textMap: serviceStatus() }),
@@ -384,8 +388,16 @@ export default function HypervisorList() {
   const [searchParams, setSearchParams] = useSearchParams();
   usePolicyStore((st) => st.rules);
   const tabItems = [
-    canSeeTab('os_compute_api:os-hypervisors:list') && { key: 'Hypervisor', label: t('Hypervisors'), children: <HypervisorTab /> },
-    canSeeTab('os_compute_api:os-services:list') && { key: 'ComputeHost', label: t('Compute Hosts'), children: <ComputeHostTab /> },
+    canSeeTab('os_compute_api:os-hypervisors:list') && {
+      key: 'Hypervisor',
+      label: t('Hypervisors'),
+      children: <HypervisorTab />,
+    },
+    canSeeTab('os_compute_api:os-services:list') && {
+      key: 'ComputeHost',
+      label: t('Compute Hosts'),
+      children: <ComputeHostTab />,
+    },
   ].filter(Boolean);
   const requested = searchParams.get('tab');
   const tab = tabItems.some((it) => it.key === requested) ? requested : tabItems[0]?.key;
@@ -396,7 +408,10 @@ export default function HypervisorList() {
   };
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: t('Compute') }, { title: t('Hypervisors') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: t('Compute') }, { title: t('Hypervisors') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Hypervisors')}
@@ -409,7 +424,9 @@ export default function HypervisorList() {
         activeKey={tab}
         onChange={setTab}
         destroyOnHidden
-        items={tabItems.length ? tabItems : [{ key: 'Hypervisor', label: t('Hypervisors'), children: <HypervisorTab /> }]}
+        items={
+          tabItems.length ? tabItems : [{ key: 'Hypervisor', label: t('Hypervisors'), children: <HypervisorTab /> }]
+        }
       />
     </div>
   );

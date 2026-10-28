@@ -83,61 +83,62 @@ export const createCertificateAction = (mode = 'SERVER') => ({
   title: t('Create Certificate'),
   width: 800,
   getDefaultValues: () => ({ mode }),
-  getFormItems: () => [
-    // legacy 'input-name' withoutChinese
-    {
-      name: 'name',
-      label: t('Certificate Name'),
-      type: 'input',
-      required: true,
-      rules: [noChineseRule(), nameRule({ withoutChinese: true })],
-    },
-    {
-      name: 'mode',
-      label: t('Certificate Type'),
-      type: 'radio',
-      options: Object.entries(certificateMode())
-        .filter(([value]) => value === mode)
-        .map(([value, label]) => ({ value, label })),
-    },
-    {
-      name: 'certificate',
-      label: t('Certificate Content'),
-      required: true,
-      tip: certificateContentTip(),
-      render: () => <TextareaFromFile accept=".crt,.pem" placeholder={t('PEM encoding')} rows={6} />,
-    },
-    mode === 'SERVER' && {
-      name: 'private_key',
-      label: t('Private Key'),
-      required: true,
-      tip: certificateKeyPairTip(),
-      render: () => <TextareaFromFile accept=".key,.pem" placeholder={t('PEM encoding')} rows={6} />,
-    },
-    mode !== 'CA' && {
-      name: 'domain',
-      label: t('Domain Name'),
-      type: 'textarea',
-      rows: 3,
-      placeholder: t('Please input'),
-      rules: [{ max: 1024 }, { validator: validateDomain }],
-      tip: (
-        <div>
+  getFormItems: () =>
+    [
+      // legacy 'input-name' withoutChinese
+      {
+        name: 'name',
+        label: t('Certificate Name'),
+        type: 'input',
+        required: true,
+        rules: [noChineseRule(), nameRule({ withoutChinese: true })],
+      },
+      {
+        name: 'mode',
+        label: t('Certificate Type'),
+        type: 'radio',
+        options: Object.entries(certificateMode())
+          .filter(([value]) => value === mode)
+          .map(([value, label]) => ({ value, label })),
+      },
+      {
+        name: 'certificate',
+        label: t('Certificate Content'),
+        required: true,
+        tip: certificateContentTip(),
+        render: () => <TextareaFromFile accept=".crt,.pem" placeholder={t('PEM encoding')} rows={6} />,
+      },
+      mode === 'SERVER' && {
+        name: 'private_key',
+        label: t('Private Key'),
+        required: true,
+        tip: certificateKeyPairTip(),
+        render: () => <TextareaFromFile accept=".key,.pem" placeholder={t('PEM encoding')} rows={6} />,
+      },
+      mode !== 'CA' && {
+        name: 'domain',
+        label: t('Domain Name'),
+        type: 'textarea',
+        rows: 3,
+        placeholder: t('Please input'),
+        rules: [{ max: 1024 }, { validator: validateDomain }],
+        tip: (
           <div>
-            {t(
-              'The domain name can only be composed of letters, numbers, dashes, in A dash cannot be at the beginning or end, and a single string cannot exceed more than 63 characters, separated by dots; At most can support 30 domain names, separated by commas;The length of a single domain name does not exceed 100 characters, and the total length degree does not exceed 1024 characters.'
-            )}
+            <div>
+              {t(
+                'The domain name can only be composed of letters, numbers, dashes, in A dash cannot be at the beginning or end, and a single string cannot exceed more than 63 characters, separated by dots; At most can support 30 domain names, separated by commas;The length of a single domain name does not exceed 100 characters, and the total length degree does not exceed 1024 characters.'
+              )}
+            </div>
+            <div>{t('If it is an SNI type certificate, a domain name needs to be specified')}</div>
           </div>
-          <div>{t('If it is an SNI type certificate, a domain name needs to be specified')}</div>
-        </div>
-      ),
-    },
-    {
-      name: 'expiration',
-      label: t('Expires At'),
-      render: () => <DatePicker showNow={false} disabledDate={disabledPastDate} style={{ width: '100%' }} />,
-    },
-  ].filter(Boolean),
+        ),
+      },
+      {
+        name: 'expiration',
+        label: t('Expires At'),
+        render: () => <DatePicker showNow={false} disabledDate={disabledPastDate} style={{ width: '100%' }} />,
+      },
+    ].filter(Boolean),
   onSubmit: (values) => createCertificate({ ...values, mode: values.mode || mode }),
 });
 

@@ -25,12 +25,20 @@ export default function ServiceList() {
       description={t('State of the Zun compute services.')}
       fetch={async () => {
         const res = await zunApi.listServices();
-        return (res?.services || []).map((it, idx) => ({ ...it, id: it.uuid || it.id || `${it.host}-${it.binary}-${idx}` }));
+        return (res?.services || []).map((it, idx) => ({
+          ...it,
+          id: it.uuid || it.id || `${it.host}-${it.binary}-${idx}`,
+        }));
       }}
       columns={[
         { title: t('Name'), dataIndex: 'binary', key: 'binary', render: (v) => v || '-' },
         { title: t('Hosts'), dataIndex: 'host', key: 'host', render: (v) => v || '-' },
-        { title: t('Availability Zone'), dataIndex: 'availability_zone', key: 'availability_zone', render: (v) => v || '-' },
+        {
+          title: t('Availability Zone'),
+          dataIndex: 'availability_zone',
+          key: 'availability_zone',
+          render: (v) => v || '-',
+        },
         { title: t('Report Count'), dataIndex: 'report_count', key: 'report_count', render: (v) => v ?? '-' },
         boolColumn(t('Forced Down'), 'forced_down'),
         boolColumn(t('Disabled'), 'disabled'),
@@ -45,7 +53,11 @@ export default function ServiceList() {
       ]}
       filterParams={[
         { name: 'binary', label: t('Name') },
-        { name: 'state', label: t('Service State'), options: Object.entries(serviceState()).map(([key, label]) => ({ key, label })) },
+        {
+          name: 'state',
+          label: t('Service State'),
+          options: Object.entries(serviceState()).map(([key, label]) => ({ key, label })),
+        },
       ]}
     />
   );

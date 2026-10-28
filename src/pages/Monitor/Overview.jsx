@@ -2,7 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { Card, Col, Progress, Row, Segmented, Spin } from 'antd';
 import { hasEndpoint } from '@/api/endpoints';
 import { t } from '@/core/i18n';
-import { MonitorPage, MonitorPanel, StatCard, ChartCard, BigNumber, DonutChart, BarChart, LineChart, useMetric, useMonitor } from './charts';
+import {
+  MonitorPage,
+  MonitorPanel,
+  StatCard,
+  ChartCard,
+  BigNumber,
+  DonutChart,
+  BarChart,
+  LineChart,
+  useMetric,
+  useMonitor,
+} from './charts';
 import {
   cephStatusColorMap,
   cephStatusMap,
@@ -27,7 +38,8 @@ const startOfDay = (ts) => {
 const pad = (n) => String(n).padStart(2, '0');
 
 /** Counts how many times the series restarted (gap > STEP) = number of alerts in the day */
-const countAlerts = (points) => points.reduce((pre, cur, idx) => (idx > 0 && cur.x - points[idx - 1].x > STEP ? pre + 1 : pre), 0);
+const countAlerts = (points) =>
+  points.reduce((pre, cur, idx) => (idx > 0 && cur.x - points[idx - 1].x > STEP ? pre + 1 : pre), 0);
 
 function AlertInfo() {
   const ctx = useMonitor();
@@ -112,7 +124,9 @@ function AlertInfo() {
 }
 
 const UsageNumber = ({ used, total, usedText, totalText }) => (
-  <div style={{ height: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+  <div
+    style={{ height: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+  >
     <div>
       <span style={{ fontSize: 28, fontWeight: 600 }}>{computePercentage(used, total)}</span>%
     </div>
@@ -137,7 +151,12 @@ const ProgressList = ({ data }) => (
     {data.map((d) => (
       <div key={d.type} style={{ marginBottom: 6 }}>
         <div style={{ fontSize: 12 }}>{d.type}</div>
-        <Progress percent={d.y || 0} size="small" status={(d.y || 0) > 80 ? 'exception' : 'normal'} showInfo={d.y !== 100} />
+        <Progress
+          percent={d.y || 0}
+          size="small"
+          status={(d.y || 0) > 80 ? 'exception' : 'normal'}
+          showInfo={d.y !== 100}
+        />
       </div>
     ))}
   </div>
@@ -146,7 +165,9 @@ const ProgressList = ({ data }) => (
 const topColumnFormat = (keys) => (responses) => {
   const data = [];
   responses.forEach((ret, idx) => {
-    resultOf(ret).forEach((d) => data.push({ x: d?.metric?.instance, y: parseFloat(d?.value?.[1] || 0), type: keys[idx] }));
+    resultOf(ret).forEach((d) =>
+      data.push({ x: d?.metric?.instance, y: parseFloat(d?.value?.[1] || 0), type: keys[idx] })
+    );
   });
   return data;
 };
@@ -252,7 +273,11 @@ function OverviewContent() {
         />
       </Col>
       <Col xs={24} xl={12}>
-        <TopColumnCard title={t('Host Disk Average IOPS')} metricKey="monitorOverview.topHostDiskIOPS" modifyKeys={[t('read'), t('write')]} />
+        <TopColumnCard
+          title={t('Host Disk Average IOPS')}
+          metricKey="monitorOverview.topHostDiskIOPS"
+          modifyKeys={[t('read'), t('write')]}
+        />
       </Col>
       <Col xs={24} xl={12}>
         <StatCard
@@ -295,7 +320,12 @@ function OverviewContent() {
               render={(data) => {
                 const [used, total] = pair(data);
                 return (
-                  <UsageNumber used={used} total={total} usedText={getSuitableValue(used, 'disk')} totalText={getSuitableValue(total, 'disk')} />
+                  <UsageNumber
+                    used={used}
+                    total={total}
+                    usedText={getSuitableValue(used, 'disk')}
+                    totalText={getSuitableValue(total, 'disk')}
+                  />
                 );
               }}
             />
@@ -316,7 +346,12 @@ function OverviewContent() {
         </Row>
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('Storage Cluster IOPS')} metricKey="monitorOverview.cephStorageClusterIOPS" modifyKeys={[t('read'), t('write')]} height={300} />
+        <ChartCard
+          title={t('Storage Cluster IOPS')}
+          metricKey="monitorOverview.cephStorageClusterIOPS"
+          modifyKeys={[t('read'), t('write')]}
+          height={300}
+        />
       </Col>
     </Row>
   );

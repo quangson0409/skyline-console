@@ -47,12 +47,19 @@ export const scheduleColumns = ({ isAdmin, projectMap, onToggle }) =>
       title: t('Targets'),
       dataIndex: 'volume_name',
       key: 'volume_name',
-      exportRender: (_v, r) => (r.vms?.length ? r.vms.map((x) => x.name || x.id).join('; ') : r.volume_name || r.volume_id || ''),
+      exportRender: (_v, r) =>
+        r.vms?.length ? r.vms.map((x) => x.name || x.id).join('; ') : r.volume_name || r.volume_id || '',
       render: (value, r) =>
         r.vms?.length ? (
           <Tooltip title={r.vms.map((x) => x.name || x.id.slice(0, 8)).join(', ')}>
             <span>{t('{n} instances', { n: r.vms.length })}</span>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{r.vms.slice(0, 2).map((x) => x.name || x.id.slice(0, 8)).join(', ')}{r.vms.length > 2 ? '…' : ''}</div>
+            <div style={{ fontSize: 12, color: '#64748b' }}>
+              {r.vms
+                .slice(0, 2)
+                .map((x) => x.name || x.id.slice(0, 8))
+                .join(', ')}
+              {r.vms.length > 2 ? '…' : ''}
+            </div>
           </Tooltip>
         ) : (
           <VolumeCell id={r.volume_id} name={value} isAdmin={isAdmin} />
@@ -83,7 +90,12 @@ export const scheduleColumns = ({ isAdmin, projectMap, onToggle }) =>
       title: t('Enabled'),
       dataIndex: 'enabled',
       key: 'enabled',
-      render: (v, r) => (isAdmin ? <Tag color={v ? 'green' : 'default'}>{v ? t('Enabled') : t('Disabled')}</Tag> : <Switch size="small" checked={Boolean(v)} onChange={(c) => onToggle(r, c)} />),
+      render: (v, r) =>
+        isAdmin ? (
+          <Tag color={v ? 'green' : 'default'}>{v ? t('Enabled') : t('Disabled')}</Tag>
+        ) : (
+          <Switch size="small" checked={Boolean(v)} onChange={(c) => onToggle(r, c)} />
+        ),
     },
     {
       title: t('Last Run'),
@@ -95,9 +107,22 @@ export const scheduleColumns = ({ isAdmin, projectMap, onToggle }) =>
             <div>
               {runStatusTag(v.status)}
               <div style={{ fontSize: 12, color: '#64748b' }}>{formatTime(v.started_at)}</div>
-              {describeCounts(v.counts) ? <div style={{ fontSize: 12, color: '#64748b' }}>{describeCounts(v.counts)}</div> : null}
+              {describeCounts(v.counts) ? (
+                <div style={{ fontSize: 12, color: '#64748b' }}>{describeCounts(v.counts)}</div>
+              ) : null}
               {v.error ? (
-                <div style={{ fontSize: 12, color: '#cf1322', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.error}</div>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: '#cf1322',
+                    maxWidth: 260,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {v.error}
+                </div>
               ) : null}
             </div>
           </Tooltip>

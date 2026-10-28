@@ -54,11 +54,20 @@ function ExposedPortsList({ value, onChange }) {
             onChange={(v) => update(idx, { protocol: v })}
             style={{ width: 140 }}
           />
-          <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+          />
         </div>
       ))}
       <div>
-        <Button type="dashed" icon={<PlusOutlined />} onClick={() => onChange?.([...list, { port: undefined, protocol: 'tcp' }])}>
+        <Button
+          type="dashed"
+          icon={<PlusOutlined />}
+          onClick={() => onChange?.([...list, { port: undefined, protocol: 'tcp' }])}
+        >
           {t('Add Exposed Ports')}
         </Button>
       </div>
@@ -84,14 +93,22 @@ function ZunVolumeList({ value, onChange, volumes }) {
                 { label: t('Existing Volume'), value: 'bind' },
                 { label: t('New Volume'), value: 'volume' },
               ]}
-              onChange={(v) => update(idx, { type: v, isNewVolume: v === 'volume', source: undefined, size: undefined })}
+              onChange={(v) =>
+                update(idx, { type: v, isNewVolume: v === 'volume', source: undefined, size: undefined })
+              }
               style={{ width: 160 }}
             />
           </div>
           {it.type === 'volume' ? (
             <div>
               <div style={{ fontSize: 12, marginBottom: 2 }}>{t('Size (GiB)')}</div>
-              <InputNumber min={1} precision={0} value={it.size} onChange={(v) => update(idx, { size: v })} style={{ width: 140 }} />
+              <InputNumber
+                min={1}
+                precision={0}
+                value={it.size}
+                onChange={(v) => update(idx, { size: v })}
+                style={{ width: 140 }}
+              />
             </div>
           ) : (
             <div>
@@ -109,9 +126,18 @@ function ZunVolumeList({ value, onChange, volumes }) {
           )}
           <div style={{ flex: '1 1 200px' }}>
             <div style={{ fontSize: 12, marginBottom: 2 }}>{t('Destination')}</div>
-            <Input value={it.destination} placeholder={t('Specify mount point.')} onChange={(e) => update(idx, { destination: e.target.value })} />
+            <Input
+              value={it.destination}
+              placeholder={t('Specify mount point.')}
+              onChange={(e) => update(idx, { destination: e.target.value })}
+            />
           </div>
-          <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+          />
         </div>
       ))}
       <div>
@@ -130,7 +156,12 @@ const portColumns = () => [
     key: 'name',
     render: (v, r) => <IdNameCell id={r.id} name={v} />,
   },
-  { title: t('Network'), dataIndex: 'network_id', key: 'network_id', render: (v) => <IdNameCell id={v} bold={false} /> },
+  {
+    title: t('Network'),
+    dataIndex: 'network_id',
+    key: 'network_id',
+    render: (v) => <IdNameCell id={v} bold={false} />,
+  },
   {
     title: t('IP Address'),
     dataIndex: 'fixed_ips',
@@ -176,11 +207,21 @@ export const buildContainerBody = (values) => {
     entrypoint,
   } = values;
   const body = { image_driver };
-  ['name', 'cpu', 'memory', 'disk', 'availability_zone', 'auto_heal', 'auto_remove', 'interactive', 'hostname', 'runtime', 'workdir'].forEach(
-    (key) => {
-      if (values[key] !== undefined && values[key] !== null && values[key] !== '') body[key] = values[key];
-    }
-  );
+  [
+    'name',
+    'cpu',
+    'memory',
+    'disk',
+    'availability_zone',
+    'auto_heal',
+    'auto_remove',
+    'interactive',
+    'hostname',
+    'runtime',
+    'workdir',
+  ].forEach((key) => {
+    if (values[key] !== undefined && values[key] !== null && values[key] !== '') body[key] = values[key];
+  });
   const requestExposedPorts = {};
   const nets = [];
   if (exposedPorts && exposedPorts.length) {
@@ -320,7 +361,13 @@ function ContainerCreatePage() {
   const steps = [
     {
       title: t('Info'),
-      fields: (v) => ['name', 'image_driver', v.image_driver === 'docker' && 'imageDocker', v.image_driver === 'glance' && 'imageGlance'].filter(Boolean),
+      fields: (v) =>
+        [
+          'name',
+          'image_driver',
+          v.image_driver === 'docker' && 'imageDocker',
+          v.image_driver === 'glance' && 'imageGlance',
+        ].filter(Boolean),
       content: (
         <>
           <Form.Item
@@ -346,17 +393,34 @@ function ContainerCreatePage() {
           >
             <Input placeholder={t('Please input container name')} style={{ maxWidth: 520 }} />
           </Form.Item>
-          <Form.Item name="image_driver" label={t('Image Driver')} rules={[{ required: true, message: t('Please select image driver') }]}>
-            <Select placeholder={t('Please select image driver')} options={imageDriverOptions} style={{ maxWidth: 520 }} />
+          <Form.Item
+            name="image_driver"
+            label={t('Image Driver')}
+            rules={[{ required: true, message: t('Please select image driver') }]}
+          >
+            <Select
+              placeholder={t('Please select image driver')}
+              options={imageDriverOptions}
+              style={{ maxWidth: 520 }}
+            />
           </Form.Item>
           {values.image_driver === 'docker' ? (
-            <Form.Item name="imageDocker" label={t('Image')} rules={[{ required: true, message: t('Please input image') }]}>
+            <Form.Item
+              name="imageDocker"
+              label={t('Image')}
+              rules={[{ required: true, message: t('Please input image') }]}
+            >
               <Input placeholder={t('Please input image')} style={{ maxWidth: 520 }} />
             </Form.Item>
           ) : null}
           {values.image_driver === 'glance' ? (
             <Form.Item name="imageGlance" label={t('Image')} required rules={[selectRequired(t('Image'))]}>
-              <SelectTable data={images} isLoading={loading} columns={imageColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+              <SelectTable
+                data={images}
+                isLoading={loading}
+                columns={imageColumns()}
+                filterParams={[{ label: t('Name'), name: 'name' }]}
+              />
             </Form.Item>
           ) : null}
         </>
@@ -364,8 +428,16 @@ function ContainerCreatePage() {
     },
     {
       title: t('Spec'),
-      fields: (v) =>
-        ['cpu', 'memory', 'disk', 'maxRetry', 'exposedPorts', ...(v.healthcheck ? ['healthcheck_cmd', 'healthcheck_interval', 'healthcheck_retries', 'healthcheck_timeout'] : [])],
+      fields: (v) => [
+        'cpu',
+        'memory',
+        'disk',
+        'maxRetry',
+        'exposedPorts',
+        ...(v.healthcheck
+          ? ['healthcheck_cmd', 'healthcheck_interval', 'healthcheck_retries', 'healthcheck_timeout']
+          : []),
+      ],
       content: (
         <>
           <Form.Item name="cpu" label={t('CPU (Core)')} extra={t('The number of virtual cpu for this container')}>
@@ -400,7 +472,12 @@ function ContainerCreatePage() {
           </Form.Item>
           {values.healthcheck ? (
             <>
-              <Form.Item name="healthcheck_cmd" label={t('Health Check CMD')} extra={t('Command to run to check health')} rules={[{ required: true }]}>
+              <Form.Item
+                name="healthcheck_cmd"
+                label={t('Health Check CMD')}
+                extra={t('Command to run to check health')}
+                rules={[{ required: true }]}
+              >
                 <Input style={{ maxWidth: 520 }} />
               </Form.Item>
               <Form.Item
@@ -494,7 +571,11 @@ function ContainerCreatePage() {
             />
           </Form.Item>
           {!hasExposedPorts && hasNetworks ? (
-            <Form.Item name="securityGroup" label={t('Security Group')} extra={t('If exposed port is specified, this parameter will be ignored.')}>
+            <Form.Item
+              name="securityGroup"
+              label={t('Security Group')}
+              extra={t('If exposed port is specified, this parameter will be ignored.')}
+            >
               <SelectTable
                 data={securityGroups}
                 isMulti
@@ -503,7 +584,9 @@ function ContainerCreatePage() {
                 filterParams={[{ label: t('Name'), name: 'name' }]}
                 header={
                   <span>
-                    {t('The security group is similar to the firewall function and is used to set up network access control.')}{' '}
+                    {t(
+                      'The security group is similar to the firewall function and is used to set up network access control.'
+                    )}{' '}
                     {t('You can go to the console to')}{' '}
                     <Link to="/network/security-group" target="_blank">
                       {t('create a new security group')} &gt;
@@ -530,7 +613,11 @@ function ContainerCreatePage() {
           <Form.Item name="command" label={t('CMD')}>
             <Input placeholder={t('A command that will be sent to the container')} style={{ maxWidth: 520 }} />
           </Form.Item>
-          <Form.Item name="entrypoint" label={t('ENTRYPOINT')} extra={t('The entrypoint which overwrites the default ENTRYPOINT of the image')}>
+          <Form.Item
+            name="entrypoint"
+            label={t('ENTRYPOINT')}
+            extra={t('The entrypoint which overwrites the default ENTRYPOINT of the image')}
+          >
             <Input style={{ maxWidth: 520 }} />
           </Form.Item>
           <Form.Item name="workdir" label={t('Working Directory')}>
@@ -572,7 +659,12 @@ export default function ContainerCreate(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = { policy: 'container:create' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Container') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Container') })}
+      />
+    );
   }
   return <ContainerCreatePage {...props} />;
 }

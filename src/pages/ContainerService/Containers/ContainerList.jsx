@@ -76,13 +76,23 @@ export default function ContainerList() {
             title: t('IP Address'),
             dataIndex: 'addrs',
             key: 'addrs',
-            render: (v = []) => listRender(v, (it) => it.addr, (it) => `${it.addr}-${it.port}`),
+            render: (v = []) =>
+              listRender(
+                v,
+                (it) => it.addr,
+                (it) => `${it.addr}-${it.port}`
+              ),
           },
           {
             title: t('Ports'),
             dataIndex: 'ports',
             key: 'ports',
-            render: (v = []) => listRender(Array.isArray(v) ? v : [], (it) => String(it), (it) => String(it)),
+            render: (v = []) =>
+              listRender(
+                Array.isArray(v) ? v : [],
+                (it) => String(it),
+                (it) => String(it)
+              ),
           },
           {
             title: t('Networks'),

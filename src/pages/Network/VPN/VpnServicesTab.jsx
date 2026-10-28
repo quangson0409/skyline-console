@@ -1,14 +1,22 @@
 /** VPN Gateways tab (legacy containers/VPN/VPNGateway) */
 import React from 'react';
 import { neutronApi } from '@/api/neutron';
-import ResourcePage, { nameColumn, statusColumn, textColumn, projectColumn, useIsAdminPage, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  textColumn,
+  projectColumn,
+  useIsAdminPage,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { detailPath } from '../common';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import {
   vpnStatus,
   vpnStatusOptions,
-  vpnLists, vpnServerSide,
+  vpnLists,
+  vpnServerSide,
   listParams,
   nameField,
   descriptionField,
@@ -31,7 +39,11 @@ export const createVpnServiceAction = (ctx) => ({
       label: t('Router'),
       required: true,
       render: () => (
-        <RouterSelectTable projectId={ctx.projectId} isAdmin={false} disabledFunc={(item) => !item.external_gateway_info} />
+        <RouterSelectTable
+          projectId={ctx.projectId}
+          isAdmin={false}
+          disabledFunc={(item) => !item.external_gateway_info}
+        />
       ),
     },
   ],

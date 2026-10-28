@@ -240,7 +240,10 @@ export default function VpcNetworks() {
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: t('Network') }, { title: t('Networks') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: t('Network') }, { title: t('Networks') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 12 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Networks')}

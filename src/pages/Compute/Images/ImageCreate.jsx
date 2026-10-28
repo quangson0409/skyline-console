@@ -45,9 +45,7 @@ const FileInput = ({ value, onChange, accept }) => (
     <Upload
       accept={accept}
       maxCount={1}
-      fileList={
-        value ? [{ uid: '-1', name: `${value.name} (${formatSize(value.size)})`, status: 'done' }] : []
-      }
+      fileList={value ? [{ uid: '-1', name: `${value.name} (${formatSize(value.size)})`, status: 'done' }] : []}
       beforeUpload={(file) => {
         onChange?.(file);
         return false;
@@ -234,7 +232,11 @@ export default function ImageCreate() {
           onFinish={onFinish}
           disabled={submitting}
         >
-          <Form.Item name="name" label={t('Image Name')} rules={[{ required: true, message: t('Please input name') }, imageNameRule()]}>
+          <Form.Item
+            name="name"
+            label={t('Image Name')}
+            rules={[{ required: true, message: t('Please input name') }, imageNameRule()]}
+          >
             <Input />
           </Form.Item>
           {isAdmin ? (

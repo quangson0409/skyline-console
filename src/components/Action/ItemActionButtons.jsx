@@ -67,28 +67,26 @@ export default function ItemActionButtons({
   (menuVariant === 'grouped' ? [] : moreActions).forEach((group, gIdx) => {
     // If it's a categorized group with actions array
     if (group.actions && Array.isArray(group.actions)) {
-      const groupChildren = group.actions
-        .filter(checkAllowed)
-        .map((act) => {
-          const actTitle = resolveText(act.titleKey, act.title || act.name);
-          const actDesc = resolveText(act.descKey, act.menuDescription);
-          return {
-            key: act.id || act.key || actTitle,
-            label: (
-              <div style={{ display: 'flex', flexDirection: 'column', padding: '2px 0' }}>
-                <span style={{ fontWeight: 500 }}>{actTitle}</span>
-                {actDesc && (
-                  <span style={{ fontSize: 11, color: '#94a3b8', maxWidth: 260, whiteSpace: 'normal', lineHeight: 1.25 }}>
-                    {actDesc}
-                  </span>
-                )}
-              </div>
-            ),
-            title: actDesc || actTitle,
-            danger: Boolean(act.isDanger || act.danger),
-            onClick: () => onActionClick && onActionClick(act, item),
-          };
-        });
+      const groupChildren = group.actions.filter(checkAllowed).map((act) => {
+        const actTitle = resolveText(act.titleKey, act.title || act.name);
+        const actDesc = resolveText(act.descKey, act.menuDescription);
+        return {
+          key: act.id || act.key || actTitle,
+          label: (
+            <div style={{ display: 'flex', flexDirection: 'column', padding: '2px 0' }}>
+              <span style={{ fontWeight: 500 }}>{actTitle}</span>
+              {actDesc && (
+                <span style={{ fontSize: 11, color: '#94a3b8', maxWidth: 260, whiteSpace: 'normal', lineHeight: 1.25 }}>
+                  {actDesc}
+                </span>
+              )}
+            </div>
+          ),
+          title: actDesc || actTitle,
+          danger: Boolean(act.isDanger || act.danger),
+          onClick: () => onActionClick && onActionClick(act, item),
+        };
+      });
 
       if (groupChildren.length > 0) {
         menuItems.push({
@@ -165,11 +163,7 @@ export default function ItemActionButtons({
 
       {hasMore && (
         <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight">
-          <Button
-            type="link"
-            size="small"
-            style={{ padding: 0, color: '#64748b', fontSize: 13 }}
-          >
+          <Button type="link" size="small" style={{ padding: 0, color: '#64748b', fontSize: 13 }}>
             {t('More')} <DownOutlined style={{ fontSize: 10, marginLeft: 2 }} />
           </Button>
         </Dropdown>

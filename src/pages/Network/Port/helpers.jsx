@@ -235,7 +235,9 @@ export const fetchPortDetail = async (id, { isAdmin } = {}) => {
   let associatedDetail = [];
   if (fixedIps.length) {
     const lists = await Promise.all(
-      fixedIps.map((f) => safeList(neutronApi.listFloatingIps({ fixed_ip_address: f.ip_address, port_id: id }), 'floatingips'))
+      fixedIps.map((f) =>
+        safeList(neutronApi.listFloatingIps({ fixed_ip_address: f.ip_address, port_id: id }), 'floatingips')
+      )
     );
     associatedDetail = lists.flat();
   }
@@ -270,7 +272,9 @@ export const fetchFixedIps = async (port) => {
     subnetMap[subnetIds[idx]] = s;
   });
   const fips = await Promise.all(
-    fixedIps.map((f) => safeList(neutronApi.listFloatingIps({ fixed_ip_address: f.ip_address, port_id: port.id }), 'floatingips'))
+    fixedIps.map((f) =>
+      safeList(neutronApi.listFloatingIps({ fixed_ip_address: f.ip_address, port_id: port.id }), 'floatingips')
+    )
   );
   return fixedIps.map((it, idx) => ({
     ...it,
@@ -306,7 +310,11 @@ export function MacAddressInput({ value, onChange, options }) {
       </Col>
       <Col span={12}>
         {v.type === 'manual' ? (
-          <Input value={v.mac} placeholder="fa:16:3e:00:00:00" onChange={(e) => onChange?.({ ...v, mac: e.target.value })} />
+          <Input
+            value={v.mac}
+            placeholder="fa:16:3e:00:00:00"
+            onChange={(e) => onChange?.({ ...v, mac: e.target.value })}
+          />
         ) : null}
       </Col>
     </Row>
@@ -388,9 +396,22 @@ export { loadAssociateFipData } from '@/components/network/associateFip';
  * Floating IPs of the page are joined with one neutron ?port_id=... call (legacy associatedDetail).
  *  extraParams: parent filters of an embedded list (network_id, device_id)
  */
-export const fetchPortsPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
+export const fetchPortsPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
   const { device_owner_group: ownerGroup, ...rest } = filters;
-  const params = { ...pageParams({ limit, marker }), ...rest, ...extraParams, ...sortParams('skyline', sortKey, sortDir) };
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...rest,
+    ...extraParams,
+    ...sortParams('skyline', sortKey, sortDir),
+  };
   const owner = ownerGroup || params.device_owner;
   if (typeof owner === 'string' && owner) params.device_owner = owner === 'none' ? [''] : owner.split(',');
   if (ctx.isAdmin) params.all_projects = true;

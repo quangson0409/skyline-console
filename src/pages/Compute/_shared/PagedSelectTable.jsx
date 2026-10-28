@@ -47,7 +47,9 @@ export default function PagedSelectTable({
         if (id !== reqRef.current) return;
         const list = Array.isArray(res) ? res : res?.items || [];
         const next =
-          !Array.isArray(res) && typeof res?.hasNext === 'boolean' ? res.hasNext && list.length > 0 : list.length >= pageSize;
+          !Array.isArray(res) && typeof res?.hasNext === 'boolean'
+            ? res.hasNext && list.length > 0
+            : list.length >= pageSize;
         const last = list[list.length - 1];
         markers.current[targetPage] = !Array.isArray(res) && res?.marker ? res.marker : last?.[rowKey];
         list.forEach((it) => {
@@ -132,7 +134,16 @@ export default function PagedSelectTable({
           style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadius }}
         />
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, flexWrap: 'wrap', gap: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginTop: 8,
+          flexWrap: 'wrap',
+          gap: 8,
+        }}
+      >
         <span style={{ color: token.colorTextSecondary, fontSize: 12 }}>
           {t('Selected')}: {selectedNames.length ? selectedNames.join(', ') : '-'}
         </span>
@@ -158,7 +169,9 @@ export const pagedSelectTableField = ({ name, label, required, tip, rules = [], 
       ? [
           {
             validator: (_, v) =>
-              Array.isArray(v) && v.length ? Promise.resolve() : Promise.reject(new Error(`${t('Please select')} ${label}`)),
+              Array.isArray(v) && v.length
+                ? Promise.resolve()
+                : Promise.reject(new Error(`${t('Please select')} ${label}`)),
           },
         ]
       : []),

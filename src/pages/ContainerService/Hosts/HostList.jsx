@@ -44,7 +44,12 @@ export default function HostList() {
       columns={[
         nameColumn({ idIndex: 'uuid', linkTo: (r) => `/container-service/hosts-admin/detail/${r.uuid}` }),
         { title: t('Architecture'), dataIndex: 'architecture', key: 'architecture', render: (v) => v || '-' },
-        { title: t('Total Containers'), dataIndex: 'total_containers', key: 'total_containers', render: (v) => v ?? '-' },
+        {
+          title: t('Total Containers'),
+          dataIndex: 'total_containers',
+          key: 'total_containers',
+          render: (v) => v ?? '-',
+        },
         {
           title: t('CPU (Core)'),
           dataIndex: 'cpu_percent',

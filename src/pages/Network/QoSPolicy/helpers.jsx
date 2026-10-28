@@ -216,7 +216,13 @@ export const createQosPolicyAction = ({ isAdmin, projectId } = {}) => ({
       }
     }
     return [
-      { name: 'name', label: t('Policy Name'), type: 'input', required: true, rules: [nameRule({ withoutChinese: true })] },
+      {
+        name: 'name',
+        label: t('Policy Name'),
+        type: 'input',
+        required: true,
+        rules: [nameRule({ withoutChinese: true })],
+      },
       {
         name: 'project_id',
         label: t('Project'),
@@ -256,7 +262,13 @@ export const editQosPolicyAction = ({ isAdmin } = {}) => ({
     is_default: item.is_default,
   }),
   getFormItems: () => [
-    { name: 'name', label: t('Policy Name'), type: 'input', required: true, rules: [nameRule({ withoutChinese: true })] },
+    {
+      name: 'name',
+      label: t('Policy Name'),
+      type: 'input',
+      required: true,
+      rules: [nameRule({ withoutChinese: true })],
+    },
     { name: 'description', label: t('Description'), type: 'textarea', rows: 3 },
     { name: 'shared', label: t('Shared Policy'), type: 'switch', hidden: !isAdmin },
     { name: 'is_default', label: t('Default Policy'), type: 'switch', hidden: !isAdmin },

@@ -38,7 +38,9 @@ export default function ModalQuota({ quotas = [], loading = false, showError = t
           ))}
         </div>
       )}
-      {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 12 }} className="quota-exceeded" /> : null}
+      {error ? (
+        <Alert type="error" showIcon message={error} style={{ marginBottom: 12 }} className="quota-exceeded" />
+      ) : null}
     </div>
   );
 }

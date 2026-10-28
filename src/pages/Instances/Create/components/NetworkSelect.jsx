@@ -40,14 +40,22 @@ export const buildNetworkValue = (state, { networks = [], subnets = [] }) => {
  * Port of legacy components/FormItem/NetworkSelect: network / ip type / subnet / fixed ip of one
  * virtual interface.
  */
-export default function NetworkSelect({ value = {}, onChange, networks = [], subnets = [], optionsByIndex = false, index = 0 }) {
+export default function NetworkSelect({
+  value = {},
+  onChange,
+  networks = [],
+  subnets = [],
+  optionsByIndex = false,
+  index = 0,
+}) {
   const { token } = theme.useToken();
   const network = value.network || null;
   const subnet = value.subnet || null;
   const ipType = value.ipType || 0;
   const ip = value.ip;
 
-  const emit = (patch) => onChange?.(buildNetworkValue({ network, subnet, ip, ipType, ...patch }, { networks, subnets }));
+  const emit = (patch) =>
+    onChange?.(buildNetworkValue({ network, subnet, ip, ipType, ...patch }, { networks, subnets }));
 
   // legacy componentDidMount -> checkNetwork
   useEffect(() => {
@@ -137,7 +145,12 @@ export default function NetworkSelect({ value = {}, onChange, networks = [], sub
         </Col>
         {network ? (
           <Col xs={24} md={6}>
-            <Select value={ipType} options={ipTypeOptions()} onChange={(v) => emit({ ipType: v })} style={{ width: '100%' }} />
+            <Select
+              value={ipType}
+              options={ipTypeOptions()}
+              onChange={(v) => emit({ ipType: v })}
+              style={{ width: '100%' }}
+            />
           </Col>
         ) : null}
         {network && ipType ? (

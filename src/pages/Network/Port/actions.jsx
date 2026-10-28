@@ -14,7 +14,16 @@ import { deleteAction, formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { quotaItem, withQuota } from '@/components/Quota/utils';
 import { fetchNeutronQuota } from '@/components/Quota/services';
-import { PORT_TYPES, MacAddressInput, macAddressRule, checkIpOrCidr, loadQosPolicyOptions, qosEnabled, isPortError, currentProjectId } from './helpers';
+import {
+  PORT_TYPES,
+  MacAddressInput,
+  macAddressRule,
+  checkIpOrCidr,
+  loadQosPolicyOptions,
+  qosEnabled,
+  isPortError,
+  currentProjectId,
+} from './helpers';
 import { NetworkIpDistributor, ipDistributorRule } from '@/components/network/IpDistributor';
 import { loadAssociateFipData } from '@/components/network/associateFip';
 
@@ -75,7 +84,13 @@ export const createPortAction = ({ networkId } = {}) => ({
       networkOptions.unshift({ value: networkId, label: networkId });
     }
     return [
-      { name: 'name', label: t('Port Name'), type: 'input', required: true, rules: [nameRule({ withoutChinese: true })] },
+      {
+        name: 'name',
+        label: t('Port Name'),
+        type: 'input',
+        required: true,
+        rules: [nameRule({ withoutChinese: true })],
+      },
       { name: 'description', label: t('Description'), type: 'textarea', rows: 2 },
       // legacy 'network-select-table' (project / shared / all tabs); a preset network stays a fixed select
       networkId
@@ -392,7 +407,9 @@ export const disassociateFipAction = ({ isAdmin } = {}) => ({
       rules: [
         {
           validator: (_, v) =>
-            (Array.isArray(v) ? v.length : v) ? Promise.resolve() : Promise.reject(new Error(`${t('Please select')} ${t('Floating IP')}`)),
+            (Array.isArray(v) ? v.length : v)
+              ? Promise.resolve()
+              : Promise.reject(new Error(`${t('Please select')} ${t('Floating IP')}`)),
         },
       ],
       render: () => (
@@ -523,11 +540,10 @@ export const manageSecurityGroupAction = () => ({
 });
 
 /* ---------------- Delete ---------------- */
-export const deletePortAction = () =>
-  ({
-    ...deleteAction({ name: t('Port'), title: t('Delete Port'), onDelete: (it) => neutronApi.deletePort(it.id) }),
-    policy: 'delete_port',
-  });
+export const deletePortAction = () => ({
+  ...deleteAction({ name: t('Port'), title: t('Delete Port'), onDelete: (it) => neutronApi.deletePort(it.id) }),
+  policy: 'delete_port',
+});
 
 /* ---------------- Allocate IP (Fixed IPs tab) ---------------- */
 export const allocateIpAction = ({ getPort } = {}) => ({
@@ -657,9 +673,7 @@ export const deleteAllowedAddressPairAction = ({ getPort } = {}) => ({
   onSubmit: async (target) => {
     const list = Array.isArray(target) ? target : [target];
     const port = getPort() || {};
-    const newData = (port.allowed_address_pairs || []).filter(
-      (i) => !list.some((r) => r.ip_address === i.ip_address)
-    );
+    const newData = (port.allowed_address_pairs || []).filter((i) => !list.some((r) => r.ip_address === i.ip_address));
     return neutronApi.updatePort(port.id, { allowed_address_pairs: newData });
   },
 });
@@ -678,4 +692,3 @@ export const detachSecurityGroupAction = ({ getPort } = {}) => ({
     return neutronApi.updatePort(id, { security_groups: security_groups.filter((it) => it !== item.id) });
   },
 });
-

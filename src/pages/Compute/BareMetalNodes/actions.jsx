@@ -181,8 +181,7 @@ export const setBootDeviceAction = () => ({
       },
     ];
   },
-  onSubmit: ({ boot_device, persistent }, item) =>
-    ironicApi.setBootDevice(item.uuid, { boot_device, persistent }),
+  onSubmit: ({ boot_device, persistent }, item) => ironicApi.setBootDevice(item.uuid, { boot_device, persistent }),
 });
 
 /** legacy actions/Delete */

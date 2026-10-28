@@ -138,7 +138,9 @@ export const resizeVolumeAction = () => ({
     const limited = volumes.limit !== undefined && volumes.limit !== -1;
     const maxSize = (volumes.left || 0) + current;
     if (limited && !(maxSize > current)) {
-      return [{ type: 'alert', name: 'quota', alertType: 'warning', message: t('Quota is not enough for extend volume.') }];
+      return [
+        { type: 'alert', name: 'quota', alertType: 'warning', message: t('Quota is not enough for extend volume.') },
+      ];
     }
     return [
       { name: 'instance', label: t('Database Instance'), type: 'label' },
@@ -177,7 +179,11 @@ export const attachConfigurationAction = () => ({
     const type = item?.datastore?.type;
     const version = item?.datastore?.version;
     const options = (res?.configurations || [])
-      .filter((c) => (!type || !c.datastore_name || c.datastore_name === type) && (!version || !c.datastore_version_name || c.datastore_version_name === version))
+      .filter(
+        (c) =>
+          (!type || !c.datastore_name || c.datastore_name === type) &&
+          (!version || !c.datastore_version_name || c.datastore_version_name === version)
+      )
       .map((c) => ({ value: c.id, label: c.name || c.id }));
     return [
       { name: 'instance', label: t('Database Instance'), type: 'label' },

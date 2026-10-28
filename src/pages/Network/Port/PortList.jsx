@@ -1,6 +1,12 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Checkbox } from 'antd';
-import ResourcePage, { nameColumn, statusColumn, projectColumn, IdNameCell, useIsAdminPage } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  projectColumn,
+  IdNameCell,
+  useIsAdminPage,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { adminSuffix, detailPath } from '../common';
@@ -18,7 +24,16 @@ import {
 } from './actions';
 
 export * from './actions';
-export { portStatus, fetchPorts, fetchPortDetail, fetchFixedIps, normalizePort, deviceOwnerOptions, fetchPortsPage, portServerSide } from './helpers';
+export {
+  portStatus,
+  fetchPorts,
+  fetchPortDetail,
+  fetchFixedIps,
+  normalizePort,
+  deviceOwnerOptions,
+  fetchPortsPage,
+  portServerSide,
+} from './helpers';
 
 /** Detail route of a port depending on where the list is rendered (legacy getPortDetailRoute) */
 export const portDetailPath = (record, { isAdmin, networkId, subnetId, instanceId } = {}) => {
@@ -53,14 +68,16 @@ export const renderBindResource = (record, isAdmin) => {
   );
 };
 
-const ipList = (value) =>
-  Array.isArray(value) && value.length ? value.map((it) => <div key={it}>{it}</div>) : '-';
+const ipList = (value) => (Array.isArray(value) && value.length ? value.map((it) => <div key={it}>{it}</div>) : '-');
 
 export const portColumns = ({ isAdmin, projectMap, networkId, subnetId, instanceId } = {}) => {
   const networkMode = Boolean(networkId) && !subnetId;
   return [
     // sortKey: legacy backend sort keys (skyline /extension/ports sort_keys)
-    { ...nameColumn({ linkTo: (r) => portDetailPath(r, { isAdmin, networkId, subnetId, instanceId }) }), sortKey: 'name' },
+    {
+      ...nameColumn({ linkTo: (r) => portDetailPath(r, { isAdmin, networkId, subnetId, instanceId }) }),
+      sortKey: 'name',
+    },
     isAdmin && { ...projectColumn(projectMap), title: t('Project ID/Name'), sortKey: 'project_id' },
     !instanceId && {
       title: t('Bind Resource'),
@@ -157,10 +174,12 @@ function useInstancePortsQuickFilter() {
 }
 
 /** wraps a fetchPage / fetch so the quick filter sees the active filters */
-const observed = (fn, observe) => (args = {}) => {
-  observe(args.filters || {});
-  return fn(args);
-};
+const observed =
+  (fn, observe) =>
+  (args = {}) => {
+    observe(args.filters || {});
+    return fn(args);
+  };
 
 /** Action sets (legacy actionConfigs / actionConfigsInDetail / adminActions) */
 export const portActionSets = ({ isAdmin, networkId, instanceId, readOnly } = {}) => {

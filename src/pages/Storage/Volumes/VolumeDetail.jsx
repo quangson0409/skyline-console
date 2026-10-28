@@ -38,7 +38,13 @@ function BaseInfoTab({ d, isAdmin }) {
     <div>
       <DetailCard
         title={t('Attachments Info')}
-        items={[{ label: t('Attached To'), value: d.attachmentsContrib, render: () => renderAttachments(d.attachmentsContrib, isAdmin) }]}
+        items={[
+          {
+            label: t('Attached To'),
+            value: d.attachmentsContrib,
+            render: () => renderAttachments(d.attachmentsContrib, isAdmin),
+          },
+        ]}
       />
       {d.snapshot_id ? (
         <DetailCard
@@ -127,7 +133,9 @@ export default function VolumeDetail() {
               <ResourcePage
                 embedded
                 deps={[d.id]}
-                fetch={async (ctx) => (await fetchBackups({ ...ctx, params: { volume_id: d.id } })).filter((b) => b.volume_id === d.id)}
+                fetch={async (ctx) =>
+                  (await fetchBackups({ ...ctx, params: { volume_id: d.id } })).filter((b) => b.volume_id === d.id)
+                }
                 serverSide={{
                   defaultSortKey: 'created_at',
                   fetchPage: (args) => fetchBackupsPage({ ...args, extraParams: { volume_id: d.id } }),
@@ -150,7 +158,9 @@ export default function VolumeDetail() {
               <ResourcePage
                 embedded
                 deps={[d.id]}
-                fetch={async (ctx) => (await fetchSnapshots({ ...ctx, params: { volume_id: d.id } })).filter((s) => s.volume_id === d.id)}
+                fetch={async (ctx) =>
+                  (await fetchSnapshots({ ...ctx, params: { volume_id: d.id } })).filter((s) => s.volume_id === d.id)
+                }
                 serverSide={{
                   defaultSortKey: 'created_at',
                   fetchPage: (args) => fetchSnapshotsPage({ ...args, extraParams: { volume_id: d.id } }),

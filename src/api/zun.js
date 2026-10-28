@@ -17,8 +17,7 @@ const c = (id) => `${base()}/containers/${id}`;
  * Legacy client sends the action options as JSON body; the zun API reads them from the
  * query string, so they are sent in both places (harmless for either implementation).
  */
-const postAction = (id, op, data) =>
-  apiClient.post(`${c(id)}/${op}`, data || null, conf(data ? { params: data } : {}));
+const postAction = (id, op, data) => apiClient.post(`${c(id)}/${op}`, data || null, conf(data ? { params: data } : {}));
 
 export const zunApi = {
   // -------------------------------------------------------------- Containers

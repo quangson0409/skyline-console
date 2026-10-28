@@ -4,7 +4,14 @@ import { glanceApi } from '@/api/glance';
 import { cinderApi } from '@/api/cinder';
 import apiClient from '@/api/client';
 import { serviceBase, currentProjectId, versionHeaders } from '@/api/endpoints';
-import ResourcePage, { nameColumn, statusColumn, timeColumn, formatSize, deleteAction, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  timeColumn,
+  formatSize,
+  deleteAction,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';
@@ -78,7 +85,14 @@ export const editSnapshotAction = () => ({
   buttonText: t('Edit'),
   getDefaultValues: (item) => ({ name: item.name, description: item.description }),
   formItems: [
-    { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+    {
+      name: 'name',
+      label: t('Name'),
+      type: 'input',
+      required: true,
+      placeholder: t('Please input name'),
+      rules: [nameRule()],
+    },
     { name: 'description', label: t('Description'), type: 'textarea', rows: 3 },
   ],
   onSubmit: (values, item) => {
@@ -147,7 +161,14 @@ export const createVolumeFromSnapshotAction = () => {
       minSizeCache = minSize;
       return [
         { name: 'snapshot', label: t('Volume Snapshot'), type: 'label' },
-        { name: 'name', label: t('Volume Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+        {
+          name: 'name',
+          label: t('Volume Name'),
+          type: 'input',
+          required: true,
+          placeholder: t('Please input name'),
+          rules: [nameRule()],
+        },
         {
           name: 'size',
           label: t('Capacity (GiB)'),

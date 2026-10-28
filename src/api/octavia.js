@@ -29,7 +29,8 @@ export const octaviaApi = {
   createLoadBalancer: (data) => create('loadbalancers', 'loadbalancer', data),
   updateLoadBalancer: (id, data) => update('loadbalancers', 'loadbalancer', id, data),
   /** legacy LbaasStore.delete always cascades (child listeners/pools/members/monitors) */
-  deleteLoadBalancer: (id, { cascade = true } = {}) => remove('loadbalancers', id, cascade ? { cascade: true } : undefined),
+  deleteLoadBalancer: (id, { cascade = true } = {}) =>
+    remove('loadbalancers', id, cascade ? { cascade: true } : undefined),
   getLoadBalancerStats: (id) => apiClient.get(`${base()}/lbaas/loadbalancers/${id}/stats`, conf()),
   getLoadBalancerStatus: (id) => apiClient.get(`${base()}/lbaas/loadbalancers/${id}/status`, conf()),
 

@@ -7,7 +7,14 @@ import { t } from '@/core/i18n';
 import { MetricCards } from '@/components/MetricCards';
 import { manilaIsTransition } from '../shareShared';
 import { useRemoteCounts } from '@/hooks/useServerPaging';
-import { fetchShares, shareColumns, shareFilters, shareActionConfigs, createShareAction, shareServerSide } from './shareActions';
+import {
+  fetchShares,
+  shareColumns,
+  shareFilters,
+  shareActionConfigs,
+  createShareAction,
+  shareServerSide,
+} from './shareActions';
 
 /** KPI cards: manila counts (with_count) when available, the current page otherwise */
 function ShareMetrics({ data, countBy, isAdmin, projectId, total }) {

@@ -51,7 +51,11 @@ export default function CertificateList() {
       fetch={() => (mode === 'CA' ? fetchCaCertificates() : fetchServerCertificates())}
       columns={[
         // legacy Certificate showDetail: checkPolicyRule('barbican:secret:decrypt')
-        nameColumn({ linkTo: checkPolicyRule('barbican:secret:decrypt', true) ? (r) => certificateDetailPath(mode, r.id) : undefined }),
+        nameColumn({
+          linkTo: checkPolicyRule('barbican:secret:decrypt', true)
+            ? (r) => certificateDetailPath(mode, r.id)
+            : undefined,
+        }),
         {
           title: t('Certificate Type'),
           dataIndex: 'mode',

@@ -98,7 +98,11 @@ function FirewallCreatePage() {
       onCancel={() => navigate(listUrl)}
     >
       <Form form={form} layout="vertical" initialValues={{ options: { admin_state_up: true } }}>
-        <Form.Item name="name" label={t('Name')} rules={[{ required: true, message: t('Please input name') }, nameRule()]}>
+        <Form.Item
+          name="name"
+          label={t('Name')}
+          rules={[{ required: true, message: t('Please input name') }, nameRule()]}
+        >
           <Input />
         </Form.Item>
         <Form.Item name="ingressPolicy" label={t('Ingress Policy')}>

@@ -31,10 +31,7 @@ export default function AuditDetail() {
 
   return (
     <ResourceDetail
-      breadcrumb={[
-        t('Optimization'),
-        { title: t('Audits'), path: '/optimization/audits-admin' },
-      ]}
+      breadcrumb={[t('Optimization'), { title: t('Audits'), path: '/optimization/audits-admin' }]}
       backPath="/optimization/audits-admin"
       fetch={() => fetchAuditDetail(id)}
       info={(d) => [

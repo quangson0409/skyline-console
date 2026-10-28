@@ -149,7 +149,9 @@ export default function AuthLayout() {
               margin: '0 0 36px',
             }}
           >
-            {t('A next-generation control panel for OpenStack IaaS infrastructure. Optimized performance, multi-layer security, and centralized management of compute, storage and virtual network resources.')}
+            {t(
+              'A next-generation control panel for OpenStack IaaS infrastructure. Optimized performance, multi-layer security, and centralized management of compute, storage and virtual network resources.'
+            )}
           </p>
 
           {/* Infrastructure Feature Badges */}

@@ -28,9 +28,8 @@ const getAuthContext = async () => {
   const catalog = await keystoneApi.getCatalog();
   const keystone = (catalog?.catalog || []).find((service) => service.name === 'keystone') || {};
   const publicEndpoint =
-    (keystone.endpoints || []).find(
-      (ep) => ep.interface === 'public' && (!ep.region || ep.region === currentRegion)
-    ) || (keystone.endpoints || []).find((ep) => ep.interface === 'public');
+    (keystone.endpoints || []).find((ep) => ep.interface === 'public' && (!ep.region || ep.region === currentRegion)) ||
+    (keystone.endpoints || []).find((ep) => ep.interface === 'public');
   return {
     authUrl: (publicEndpoint?.url || '').replace(/\/v3\/?$/, ''),
     projectId: currentProject?.id || '',

@@ -16,7 +16,8 @@ import { isIPv4, isIPv6 } from '@/components/network/ip';
 import {
   vpnStatus,
   vpnStatusOptions,
-  vpnLists, vpnServerSide,
+  vpnLists,
+  vpnServerSide,
   listParams,
   nameField,
   descriptionField,
@@ -60,9 +61,21 @@ export const createIpsecSiteConnectionAction = (ctx) => ({
     return [
       nameField(),
       descriptionField(),
-      { name: 'vpnservice_id', label: t('VPN Service'), type: 'select', options: selectOptions(services), required: true },
+      {
+        name: 'vpnservice_id',
+        label: t('VPN Service'),
+        type: 'select',
+        options: selectOptions(services),
+        required: true,
+      },
       { name: 'ikepolicy_id', label: t('IKE Policy'), type: 'select', options: selectOptions(ikes), required: true },
-      { name: 'ipsecpolicy_id', label: t('IPsec Policy'), type: 'select', options: selectOptions(ipsecs), required: true },
+      {
+        name: 'ipsecpolicy_id',
+        label: t('IPsec Policy'),
+        type: 'select',
+        options: selectOptions(ipsecs),
+        required: true,
+      },
       {
         name: 'local_ep_group_id',
         label: t('Local Endpoint Group'),
@@ -135,7 +148,9 @@ export const createIpsecSiteConnectionAction = (ctx) => ({
         options: ['bi-directional', 'response-only'].map((i) => ({ label: i, value: i })),
         required: true,
         visible: more,
-        tip: t('Indicates whether this VPN can only respond to connections or both respond to and initiate connections.'),
+        tip: t(
+          'Indicates whether this VPN can only respond to connections or both respond to and initiate connections.'
+        ),
       },
       {
         name: 'action',

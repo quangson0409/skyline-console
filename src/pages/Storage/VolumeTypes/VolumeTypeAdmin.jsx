@@ -77,7 +77,10 @@ export default function VolumeTypeAdmin() {
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: t('Storage') }, { title: t('Volume Types') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: t('Storage') }, { title: t('Volume Types') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Volume Types')}
@@ -91,7 +94,9 @@ export default function VolumeTypeAdmin() {
           activeKey={tab}
           onChange={(key) => setSearchParams(key === 'qos' ? { tab: 'qos' } : {})}
           destroyOnHidden
-          items={tabItems.length ? tabItems : [{ key: 'volume-type', label: t('Volume Types'), children: <VolumeTypeTab /> }]}
+          items={
+            tabItems.length ? tabItems : [{ key: 'volume-type', label: t('Volume Types'), children: <VolumeTypeTab /> }]
+          }
         />
       </Card>
     </div>

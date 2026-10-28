@@ -62,7 +62,12 @@ export const normalizePageResult = (res, { limit, offset = 0, markerKey = 'id' }
   else hasNext = items.length >= limit;
   if (!items.length) hasNext = false;
   const last = items[items.length - 1];
-  const nextMarker = !isArr && res?.marker !== undefined && res?.marker !== null ? res.marker : last ? getPath(last, markerKey) : undefined;
+  const nextMarker =
+    !isArr && res?.marker !== undefined && res?.marker !== null
+      ? res.marker
+      : last
+        ? getPath(last, markerKey)
+        : undefined;
   return { items, total, hasNext, nextMarker };
 };
 

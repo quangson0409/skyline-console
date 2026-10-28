@@ -32,7 +32,9 @@ body.dark-mode {
   color: #f8fafc;
 }
 
-code, pre, .font-mono {
+code,
+pre,
+.font-mono {
   font-family: var(--font-mono);
   font-feature-settings: 'tnum';
 }
@@ -50,7 +52,9 @@ code, pre, .font-mono {
 
 /* Stable Micro-interactions without layout shift */
 .interactive-card {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
   cursor: pointer;
 }
 
@@ -136,7 +140,8 @@ body:not(.dark-mode) .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-sele
 }
 
 /* Buttons cursor pointer */
-button, [role="button"] {
+button,
+[role='button'] {
   cursor: pointer !important;
 }
 

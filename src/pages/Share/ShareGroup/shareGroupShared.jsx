@@ -88,7 +88,9 @@ export const shareGroupColumns = ({ isAdmin, projectMap, selectMode = false } = 
       render: (v) => (
         <IdNameCell
           id={v}
-          href={!selectMode && v ? `/share/${isAdmin ? 'share-network-admin' : 'share-network'}/detail/${v}` : undefined}
+          href={
+            !selectMode && v ? `/share/${isAdmin ? 'share-network-admin' : 'share-network'}/detail/${v}` : undefined
+          }
           bold={false}
         />
       ),

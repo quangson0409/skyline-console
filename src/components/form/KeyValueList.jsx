@@ -28,7 +28,12 @@ export default function KeyValueList({ value, onChange, addText, keyPlaceholder,
             onChange={(e) => update(idx, { value: e.target.value })}
             style={{ flex: '1 1 160px', maxWidth: 280 }}
           />
-          <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+          />
         </div>
       ))}
       <Button type="dashed" icon={<PlusOutlined />} onClick={() => onChange?.([...list, { key: '', value: '' }])}>

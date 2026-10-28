@@ -5,7 +5,14 @@ import { serviceBase } from '@/api/endpoints';
 import { neutronApi } from '@/api/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
-import ResourcePage, { formatTime, nameColumn, statusColumn, projectColumn, yesNo, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  formatTime,
+  nameColumn,
+  statusColumn,
+  projectColumn,
+  yesNo,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { getErrorMessage } from '@/hooks/useResource';
@@ -19,7 +26,8 @@ import { agentRowActions, agentStateText, agentStatusText } from './SystemInfo';
 const agentBase = (agentId) => `${serviceBase('neutron')}/agents/${agentId}`;
 export const agentApi = {
   listDhcpNetworks: (agentId) => apiClient.get(`${agentBase(agentId)}/dhcp-networks`),
-  addDhcpNetwork: (agentId, networkId) => apiClient.post(`${agentBase(agentId)}/dhcp-networks`, { network_id: networkId }),
+  addDhcpNetwork: (agentId, networkId) =>
+    apiClient.post(`${agentBase(agentId)}/dhcp-networks`, { network_id: networkId }),
   removeDhcpNetwork: (agentId, networkId) => apiClient.delete(`${agentBase(agentId)}/dhcp-networks/${networkId}`),
   listL3Routers: (agentId) => apiClient.get(`${agentBase(agentId)}/l3-routers`),
   addL3Router: (agentId, routerId) => apiClient.post(`${agentBase(agentId)}/l3-routers`, { router_id: routerId }),
@@ -48,7 +56,10 @@ const mapRouter = (r = {}) => {
 /** legacy router store: external network names are resolved from the network list */
 const withExternalNames = (routers, networks = []) => {
   const names = new Map(networks.map((n) => [n.id, n.name]));
-  return routers.map((r) => ({ ...r, externalNetworkName: r.externalNetworkName || names.get(r.externalNetworkId) || '' }));
+  return routers.map((r) => ({
+    ...r,
+    externalNetworkName: r.externalNetworkName || names.get(r.externalNetworkId) || '',
+  }));
 };
 
 const fetchExternalNetworks = async () => {
@@ -186,7 +197,11 @@ const networkFilterParams = () => [
 /** legacy routerFilters + Project ID */
 const routerFilterParams = () => [
   { name: 'name', label: t('Name') },
-  { name: 'status', label: t('Status'), options: Object.entries(routerStatus()).map(([key, label]) => ({ key, label })) },
+  {
+    name: 'status',
+    label: t('Status'),
+    options: Object.entries(routerStatus()).map(([key, label]) => ({ key, label })),
+  },
   { name: 'project_id', label: t('Project ID') },
 ];
 
@@ -251,7 +266,9 @@ function AgentNetworks({ agent }) {
       embedded
       policy="get_dhcp-networks"
       deps={[agent.id]}
-      fetch={async () => ((await agentApi.listDhcpNetworks(agent.id))?.networks || []).map((n) => ({ ...n, agentId: agent.id }))}
+      fetch={async () =>
+        ((await agentApi.listDhcpNetworks(agent.id))?.networks || []).map((n) => ({ ...n, agentId: agent.id }))
+      }
       columns={() => networkColumns(projectMap)}
       filterParams={networkFilterParams()}
       primaryActions={[addNetworkAction(agent, projectMap)]}
@@ -375,7 +392,10 @@ export default function NeutronAgentDetail() {
                     items={[
                       { label: t('Name'), value: d.binary },
                       { label: t('Topic'), value: d.topic },
-                      { label: t('Resources Synced'), value: d.resources_synced === undefined ? '' : String(d.resources_synced) },
+                      {
+                        label: t('Resources Synced'),
+                        value: d.resources_synced === undefined ? '' : String(d.resources_synced),
+                      },
                       { label: t('Heartbeat Timestamp'), value: formatTime(d.heartbeat_timestamp) },
                       { label: t('Started At'), value: d.started_at },
                     ]}
@@ -391,8 +411,16 @@ export default function NeutronAgentDetail() {
               </Row>
             ),
           },
-          d.agent_type === 'L3 agent' && { key: 'router', label: t('Routers'), render: () => <AgentRouters agent={d} /> },
-          d.agent_type === 'DHCP agent' && { key: 'network', label: t('Networks'), render: () => <AgentNetworks agent={d} /> },
+          d.agent_type === 'L3 agent' && {
+            key: 'router',
+            label: t('Routers'),
+            render: () => <AgentRouters agent={d} />,
+          },
+          d.agent_type === 'DHCP agent' && {
+            key: 'network',
+            label: t('Networks'),
+            render: () => <AgentNetworks agent={d} />,
+          },
         ].filter(Boolean)
       }
       actions={agentRowActions}

@@ -39,15 +39,38 @@ export default function WizardShell({
         </h1>
       </div>
       <Spin spinning={loading || submitting}>
-        <Card variant="borderless" styles={{ body: { padding: 0 } }} style={{ borderRadius: token.borderRadiusLG, overflow: 'visible' }}>
+        <Card
+          variant="borderless"
+          styles={{ body: { padding: 0 } }}
+          style={{ borderRadius: token.borderRadiusLG, overflow: 'visible' }}
+        >
           <div style={{ padding: '24px 56px 16px', borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
             <Steps current={current} items={steps.map((it) => ({ title: it.title }))} responsive />
           </div>
-          {quota && !wide ? <div style={{ padding: '16px 24px 0', display: 'flex', justifyContent: 'flex-end' }}>{quota}</div> : null}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, padding: '24px 24px 32px', minHeight: 'calc(100vh - 360px)' }}>
+          {quota && !wide ? (
+            <div style={{ padding: '16px 24px 0', display: 'flex', justifyContent: 'flex-end' }}>{quota}</div>
+          ) : null}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 16,
+              padding: '24px 24px 32px',
+              minHeight: 'calc(100vh - 360px)',
+            }}
+          >
             <div style={{ flex: '1 1 0', minWidth: 0 }}>{children}</div>
             {quota && wide ? (
-              <aside style={{ position: 'sticky', top: 80, flex: 'none', zIndex: 4, display: 'flex', justifyContent: 'flex-end' }}>
+              <aside
+                style={{
+                  position: 'sticky',
+                  top: 80,
+                  flex: 'none',
+                  zIndex: 4,
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                }}
+              >
                 {quota}
               </aside>
             ) : null}
@@ -71,10 +94,21 @@ export default function WizardShell({
               borderRadius: `0 0 ${token.borderRadiusLG}px ${token.borderRadiusLG}px`,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', minHeight: 36, color: token.colorText, flex: '1 1 320px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: 36,
+                color: token.colorText,
+                flex: '1 1 320px',
+              }}
+            >
               {footerLeft}
             </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }} className="step-form-footer-btns">
+            <div
+              style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}
+              className="step-form-footer-btns"
+            >
               <Button onClick={onCancel}>{t('Cancel')}</Button>
               {current > 0 ? <Button onClick={onPrev}>{`${t('Previous')}: ${steps[current - 1].title}`}</Button> : null}
               {!isLast ? (

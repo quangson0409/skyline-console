@@ -32,9 +32,17 @@ export const filterRows = (rows, filters, filterParams = []) => {
 
 /** Plain keyword search over some fields (used when no MagicInput filterParams are given) */
 const searchRows = (rows, keyword, fields = []) => {
-  const q = String(keyword || '').trim().toLowerCase();
+  const q = String(keyword || '')
+    .trim()
+    .toLowerCase();
   if (!q || !fields.length) return rows;
-  return rows.filter((it) => fields.some((f) => String(getValue(it, f) ?? '').toLowerCase().includes(q)));
+  return rows.filter((it) =>
+    fields.some((f) =>
+      String(getValue(it, f) ?? '')
+        .toLowerCase()
+        .includes(q)
+    )
+  );
 };
 
 /**
@@ -77,7 +85,9 @@ export default function SelectTable({
   const selectedRows = useMemo(() => {
     const rows = value?.selectedRows || [];
     if (rows.length === selectedRowKeys.length) return rows;
-    return selectedRowKeys.map((key) => rows.find((r) => r[rowKey] === key) || data.find((r) => r[rowKey] === key)).filter(Boolean);
+    return selectedRowKeys
+      .map((key) => rows.find((r) => r[rowKey] === key) || data.find((r) => r[rowKey] === key))
+      .filter(Boolean);
   }, [value, selectedRowKeys, data, rowKey]);
 
   const list = useMemo(
@@ -118,7 +128,10 @@ export default function SelectTable({
     onChange: (keys, rows) => {
       // keep rows selected on other pages / tabs
       const merged = keys.map(
-        (k) => rows.find((r) => r && r[rowKey] === k) || selectedRows.find((r) => r[rowKey] === k) || data.find((r) => r[rowKey] === k)
+        (k) =>
+          rows.find((r) => r && r[rowKey] === k) ||
+          selectedRows.find((r) => r[rowKey] === k) ||
+          data.find((r) => r[rowKey] === k)
       );
       emit(keys, merged.filter(Boolean));
     },
@@ -200,45 +213,47 @@ export default function SelectTable({
         />
       </div>
       {showSelected && selectedRender ? (
-        <div style={{ marginTop: 8, color: token.colorTextSecondary, fontSize: 12 }}>{selectedRender(selectedRows)}</div>
+        <div style={{ marginTop: 8, color: token.colorTextSecondary, fontSize: 12 }}>
+          {selectedRender(selectedRows)}
+        </div>
       ) : null}
       {showSelected && !selectedRender ? (
-      <div style={{ marginTop: 8, color: token.colorText }}>
-        <Space size={4} wrap>
-          <span>
-            {t('Selected')} {selectedLabel}:
-          </span>
-          {selectedRows.length ? (
-            <Button
-              size="small"
-              type="link"
-              style={{ padding: 0 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                emit([], []);
-              }}
-            >
-              {t('Clear selected')}
-            </Button>
-          ) : null}
-          {selectedRows.map((row) => (
-            <Tag
-              key={row[rowKey]}
-              closable
-              onClose={(e) => {
-                e.preventDefault();
-                emit(
-                  selectedRowKeys.filter((k) => k !== row[rowKey]),
-                  selectedRows.filter((r) => r[rowKey] !== row[rowKey])
-                );
-              }}
-              color="processing"
-            >
-              {row[tagKey] || row[secondTagKey]}
-            </Tag>
-          ))}
-        </Space>
-      </div>
+        <div style={{ marginTop: 8, color: token.colorText }}>
+          <Space size={4} wrap>
+            <span>
+              {t('Selected')} {selectedLabel}:
+            </span>
+            {selectedRows.length ? (
+              <Button
+                size="small"
+                type="link"
+                style={{ padding: 0 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  emit([], []);
+                }}
+              >
+                {t('Clear selected')}
+              </Button>
+            ) : null}
+            {selectedRows.map((row) => (
+              <Tag
+                key={row[rowKey]}
+                closable
+                onClose={(e) => {
+                  e.preventDefault();
+                  emit(
+                    selectedRowKeys.filter((k) => k !== row[rowKey]),
+                    selectedRows.filter((r) => r[rowKey] !== row[rowKey])
+                  );
+                }}
+                color="processing"
+              >
+                {row[tagKey] || row[secondTagKey]}
+              </Tag>
+            ))}
+          </Space>
+        </div>
       ) : null}
     </div>
   );
@@ -284,7 +299,13 @@ export const firstKey = (value) => value?.selectedRowKeys?.[0];
  * Select table with a keyword search box (former Configuration/shared SelectTable):
  * multi-select by default, 8 rows per page, `loading` / `searchFields` props.
  */
-export function SearchSelectTable({ isMulti = true, loading = false, searchFields = ['name', 'id'], pageSize = 8, ...rest }) {
+export function SearchSelectTable({
+  isMulti = true,
+  loading = false,
+  searchFields = ['name', 'id'],
+  pageSize = 8,
+  ...rest
+}) {
   return (
     <SelectTable
       isMulti={isMulti}
@@ -304,7 +325,16 @@ export function SearchSelectTable({ isMulti = true, loading = false, searchField
  * Select table whose value is the plain array of selected row keys
  * (former Storage/shared SelectTable, legacy select-table with the key list as value).
  */
-export function KeysSelectTable({ value, onChange, data = [], rowKey = 'id', multiple = false, searchKeys = ['name', 'id'], pageSize = 5, ...rest }) {
+export function KeysSelectTable({
+  value,
+  onChange,
+  data = [],
+  rowKey = 'id',
+  multiple = false,
+  searchKeys = ['name', 'id'],
+  pageSize = 5,
+  ...rest
+}) {
   const keys = Array.isArray(value) ? value : value ? [value] : [];
   return (
     <SelectTable
@@ -317,7 +347,9 @@ export function KeysSelectTable({ value, onChange, data = [], rowKey = 'id', mul
       pageSize={pageSize}
       hideOnSinglePage
       showTotal={false}
-      selectedRender={(rows) => `${t('Selected')}: ${rows.length ? rows.map((it) => it.name || it[rowKey]).join(', ') : '-'}`}
+      selectedRender={(rows) =>
+        `${t('Selected')}: ${rows.length ? rows.map((it) => it.name || it[rowKey]).join(', ') : '-'}`
+      }
       {...rest}
     />
   );
@@ -334,7 +366,9 @@ export const selectTableField = ({ name, label, required, tip, rules = [], ...ta
       ? [
           {
             validator: (_, v) =>
-              Array.isArray(v) && v.length ? Promise.resolve() : Promise.reject(new Error(`${t('Please select')} ${label}`)),
+              Array.isArray(v) && v.length
+                ? Promise.resolve()
+                : Promise.reject(new Error(`${t('Please select')} ${label}`)),
           },
         ]
       : []),

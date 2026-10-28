@@ -118,8 +118,14 @@ const BaseDetailTab = ({ detail, isAdmin }) => {
   }
   items.push(
     { label: t('Host'), value: detail['binding:host_id'] },
-    { label: t('Binding Profile'), value: detail['binding:profile'] ? JSON.stringify(detail['binding:profile']) : undefined },
-    { label: t('Admin State'), value: detail.admin_state_up === undefined ? undefined : detail.admin_state_up ? t('Up') : t('Down') },
+    {
+      label: t('Binding Profile'),
+      value: detail['binding:profile'] ? JSON.stringify(detail['binding:profile']) : undefined,
+    },
+    {
+      label: t('Admin State'),
+      value: detail.admin_state_up === undefined ? undefined : detail.admin_state_up ? t('Up') : t('Down'),
+    },
     { label: t('Updated At'), value: formatTime(detail.updated_at) }
   );
   return <DetailCard title={t('Base Info')} items={items} />;
@@ -236,7 +242,11 @@ const ruleColumns = (isAdmin) => [
 ];
 
 const SecurityGroupsTab = ({ detail, isAdmin, refetch }) => {
-  const { data, loading, refetch: reload } = useResource(
+  const {
+    data,
+    loading,
+    refetch: reload,
+  } = useResource(
     async () => {
       const port = (await neutronApi.getPort(detail.id))?.port || detail;
       const ids = Array.isArray(port.security_groups) ? port.security_groups : [];
@@ -292,7 +302,12 @@ const SecurityGroupsTab = ({ detail, isAdmin, refetch }) => {
                         {t('Edit Rule')}
                       </Link>
                       {groups.length !== 1 ? (
-                        <Button size="small" danger type="link" onClick={() => handleAction(detachSecurityGroupAction({ getPort }), sg)}>
+                        <Button
+                          size="small"
+                          danger
+                          type="link"
+                          onClick={() => handleAction(detachSecurityGroupAction({ getPort }), sg)}
+                        >
                           {t('Detach')}
                         </Button>
                       ) : null}
@@ -347,23 +362,29 @@ export default function PortDetail() {
       breadcrumb={breadcrumb}
       backPath={back}
       fetch={(id, ctx) => fetchPortDetail(id, ctx)}
-      info={(d, { isAdmin }) => [
-        { label: t('ID'), value: d.id, copyable: true },
-        { label: t('Port Name'), value: d.name },
-        { label: t('Created At'), value: formatTime(d.created_at) },
-        { label: t('Status'), value: d.status, render: () => networkStatus()[d.status] || d.status || '-' },
-        {
-          label: t('Network'),
-          value: d.network_name,
-          render: () =>
-            d.network_id ? <Link to={detailPath('networks', d.network_id, isAdmin)}>{d.network_name || d.network_id}</Link> : '-',
-        },
-        { label: t('Network ID'), value: d.network_id, copyable: true },
-        { label: t('Port Security'), value: d.port_security_enabled, render: () => yesNo(d.port_security_enabled) },
-        { label: t('MAC Address'), value: d.mac_address },
-        { label: t('Description'), value: d.description },
-        isAdmin && { label: t('Project ID'), value: d.project_id || d.tenant_id },
-      ].filter(Boolean)}
+      info={(d, { isAdmin }) =>
+        [
+          { label: t('ID'), value: d.id, copyable: true },
+          { label: t('Port Name'), value: d.name },
+          { label: t('Created At'), value: formatTime(d.created_at) },
+          { label: t('Status'), value: d.status, render: () => networkStatus()[d.status] || d.status || '-' },
+          {
+            label: t('Network'),
+            value: d.network_name,
+            render: () =>
+              d.network_id ? (
+                <Link to={detailPath('networks', d.network_id, isAdmin)}>{d.network_name || d.network_id}</Link>
+              ) : (
+                '-'
+              ),
+          },
+          { label: t('Network ID'), value: d.network_id, copyable: true },
+          { label: t('Port Security'), value: d.port_security_enabled, render: () => yesNo(d.port_security_enabled) },
+          { label: t('MAC Address'), value: d.mac_address },
+          { label: t('Description'), value: d.description },
+          isAdmin && { label: t('Project ID'), value: d.project_id || d.tenant_id },
+        ].filter(Boolean)
+      }
       tabs={(d, { isAdmin, refetch }) => {
         const tabs = [
           { key: 'detail', label: t('Detail'), render: () => <BaseDetailTab detail={d} isAdmin={isAdmin} /> },

@@ -34,10 +34,20 @@ export default function RecycleBinDetail() {
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
       <Breadcrumb
         style={{ marginBottom: 12, fontSize: 13 }}
-        items={[{ title: t('Maintenance') }, { title: <Link to={listUrl}>{t('Recycle Bin')}</Link> }, { title: t('Instance Detail') }]}
+        items={[
+          { title: t('Maintenance') },
+          { title: <Link to={listUrl}>{t('Recycle Bin')}</Link> },
+          { title: t('Instance Detail') },
+        ]}
       />
-      <Card variant="borderless" style={{ borderRadius: 8, marginBottom: 16 }} styles={{ body: { padding: '12px 20px' } }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      <Card
+        variant="borderless"
+        style={{ borderRadius: 8, marginBottom: 16 }}
+        styles={{ body: { padding: '12px 20px' } }}
+      >
+        <div
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}
+        >
           <Space>
             <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(listUrl)} />
             <h1 className="page-title" style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>

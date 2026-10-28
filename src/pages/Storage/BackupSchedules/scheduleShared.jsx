@@ -1,6 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { Alert, Button, Checkbox, DatePicker, Input, InputNumber, Result, Select, Space, Tag, TimePicker, Typography, message } from 'antd';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  DatePicker,
+  Input,
+  InputNumber,
+  Result,
+  Select,
+  Space,
+  Tag,
+  TimePicker,
+  Typography,
+  message,
+} from 'antd';
 import { Link } from 'react-router-dom';
 import { keystoneApi } from '@/api/keystone';
 import { schedulerApi, isSchedulerUnavailable } from '@/api/scheduler';
@@ -35,7 +49,9 @@ export const HOUR_STEPS = [1, 2, 3, 4, 6, 8, 12];
  * anything else stays "custom" (raw expression).
  */
 export const parseSchedule = (cron) => {
-  const p = String(cron || '').trim().split(/\s+/);
+  const p = String(cron || '')
+    .trim()
+    .split(/\s+/);
   if (p.length !== 5) return { mode: 'custom' };
   const [mi, h, dom, mon, dow] = p;
   const num = (v) => /^\d+$/.test(v);
@@ -50,9 +66,15 @@ export const parseSchedule = (cron) => {
     const hour = Number(h);
     if (dom === '*' && dow === '*') return { mode: 'daily', hour, minute };
     if (dom === '*' && /^[0-7](,[0-7])*$/.test(dow)) {
-      return { mode: 'weekly', hour, minute, dows: [...new Set(dow.split(',').map((d) => Number(d) % 7))].sort((x, y) => x - y) };
+      return {
+        mode: 'weekly',
+        hour,
+        minute,
+        dows: [...new Set(dow.split(',').map((d) => Number(d) % 7))].sort((x, y) => x - y),
+      };
     }
-    if (dow === '*' && num(dom) && Number(dom) >= 1 && Number(dom) <= 31) return { mode: 'monthly', hour, minute, dom: Number(dom) };
+    if (dow === '*' && num(dom) && Number(dom) >= 1 && Number(dom) <= 31)
+      return { mode: 'monthly', hour, minute, dom: Number(dom) };
   }
   return { mode: 'custom' };
 };
@@ -74,7 +96,15 @@ export const buildCron = (sch) => {
   }
 };
 const isNum = (v) => /^\d+$/.test(String(v));
-const WEEKDAYS = () => [t('Sunday'), t('Monday'), t('Tuesday'), t('Wednesday'), t('Thursday'), t('Friday'), t('Saturday')];
+const WEEKDAYS = () => [
+  t('Sunday'),
+  t('Monday'),
+  t('Tuesday'),
+  t('Wednesday'),
+  t('Thursday'),
+  t('Friday'),
+  t('Saturday'),
+];
 
 /** Client-side structural check (the service does the full validation). Returns an error text or ''. */
 export const cronProblem = (cron) => {
@@ -82,7 +112,8 @@ export const cronProblem = (cron) => {
   if (!text) return t('Please enter a cron expression');
   if (/^@(hourly|daily|midnight|weekly|monthly|yearly|annually)$/i.test(text)) return '';
   const parts = text.split(/\s+/);
-  if (parts.length !== 5) return t('A cron expression needs exactly 5 fields: minute hour day-of-month month day-of-week');
+  if (parts.length !== 5)
+    return t('A cron expression needs exactly 5 fields: minute hour day-of-month month day-of-week');
   if (!parts.every((p) => /^[\w*,/-]+$/.test(p))) return t('Invalid characters in the cron expression');
   return '';
 };
@@ -90,7 +121,13 @@ export const cronProblem = (cron) => {
 /** Human readable description of the common cron shapes; falls back to the raw expression. */
 export const describeCron = (cron) => {
   const text = String(cron || '').trim();
-  const macros = { '@hourly': '0 * * * *', '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@weekly': '0 0 * * 0', '@monthly': '0 0 1 * *' };
+  const macros = {
+    '@hourly': '0 * * * *',
+    '@daily': '0 0 * * *',
+    '@midnight': '0 0 * * *',
+    '@weekly': '0 0 * * 0',
+    '@monthly': '0 0 1 * *',
+  };
   const expr = macros[text.toLowerCase()] || text;
   const p = expr.split(/\s+/);
   if (p.length !== 5) return expr || '-';
@@ -98,9 +135,11 @@ export const describeCron = (cron) => {
   const time = isNum(h) && isNum(mi) ? `${pad2(h)}:${pad2(mi)}` : null;
   if (mon === '*') {
     if (dom === '*' && dow === '*') {
-      if (h === '*' && isNum(mi)) return mi === '0' ? t('Every hour') : t('Every hour at minute {minute}', { minute: mi });
+      if (h === '*' && isNum(mi))
+        return mi === '0' ? t('Every hour') : t('Every hour at minute {minute}', { minute: mi });
       if (h === '*' && /^\*\/\d+$/.test(mi)) return t('Every {n} minutes', { n: mi.slice(2) });
-      if (/^\*\/\d+$/.test(h) && isNum(mi)) return t('Every {n} hours at minute {minute}', { n: h.slice(2), minute: mi });
+      if (/^\*\/\d+$/.test(h) && isNum(mi))
+        return t('Every {n} hours at minute {minute}', { n: h.slice(2), minute: mi });
       if (time) return t('Every day at {time}', { time });
     }
     if (dom === '*' && time && /^[0-7](,[0-7])*$/.test(dow)) {
@@ -146,7 +185,8 @@ export function SchedulerUnavailable({ onRetry, withTitle = true }) {
   );
 }
 
-export const schedulerErrorNotice = (err) => (isSchedulerUnavailable(err) ? t('Backup scheduler service is not available') : null);
+export const schedulerErrorNotice = (err) =>
+  isSchedulerUnavailable(err) ? t('Backup scheduler service is not available') : null;
 
 /* ------------------------------------------------------------------ cron field */
 
@@ -179,7 +219,12 @@ export function CronField({ value, onChange }) {
         });
       } catch (e) {
         if (mine !== seq.current) return;
-        setPreview((p) => ({ ...p, loading: false, runs: [], error: isSchedulerUnavailable(e) ? t('Backup scheduler service is not available') : '' }));
+        setPreview((p) => ({
+          ...p,
+          loading: false,
+          runs: [],
+          error: isSchedulerUnavailable(e) ? t('Backup scheduler service is not available') : '',
+        }));
       }
     }, 300);
     return () => clearTimeout(timer);
@@ -195,11 +240,20 @@ export function CronField({ value, onChange }) {
     setCustom(false);
     // keep the time of day already chosen when switching between the structured frequencies
     const keep = { hour: sch.hour, minute: sch.minute };
-    const base = { hourly: { every: 1, minute: sch.minute ?? 0 }, daily: keep, weekly: { ...keep, dows: [1] }, monthly: { ...keep, dom: 1 } }[m];
+    const base = {
+      hourly: { every: 1, minute: sch.minute ?? 0 },
+      daily: keep,
+      weekly: { ...keep, dows: [1] },
+      monthly: { ...keep, dom: 1 },
+    }[m];
     onChange?.(buildCron({ mode: m, ...base }));
   };
 
-  const timeValue = Number.isInteger(sch.hour) ? dayjs().hour(sch.hour).minute(Number.isInteger(sch.minute) ? sch.minute : 0) : null;
+  const timeValue = Number.isInteger(sch.hour)
+    ? dayjs()
+        .hour(sch.hour)
+        .minute(Number.isInteger(sch.minute) ? sch.minute : 0)
+    : null;
   const timePicker = (
     <TimePicker
       format="HH:mm"
@@ -225,9 +279,20 @@ export function CronField({ value, onChange }) {
         {mode === 'hourly' ? (
           <>
             <span>{t('every')}</span>
-            <Select style={{ width: 70 }} value={sch.every} onChange={(every) => emit({ every })} options={HOUR_STEPS.map((n) => ({ value: n, label: String(n) }))} />
+            <Select
+              style={{ width: 70 }}
+              value={sch.every}
+              onChange={(every) => emit({ every })}
+              options={HOUR_STEPS.map((n) => ({ value: n, label: String(n) }))}
+            />
             <span>{t('hour(s) at minute')}</span>
-            <InputNumber min={0} max={59} value={sch.minute} onChange={(minute) => Number.isInteger(minute) && emit({ minute })} style={{ width: 70 }} />
+            <InputNumber
+              min={0}
+              max={59}
+              value={sch.minute}
+              onChange={(minute) => Number.isInteger(minute) && emit({ minute })}
+              style={{ width: 70 }}
+            />
           </>
         ) : null}
         {mode === 'daily' ? (
@@ -250,7 +315,13 @@ export function CronField({ value, onChange }) {
         {mode === 'monthly' ? (
           <>
             <span>{t('on day')}</span>
-            <InputNumber min={1} max={31} value={sch.dom} onChange={(dom) => Number.isInteger(dom) && emit({ dom })} style={{ width: 70 }} />
+            <InputNumber
+              min={1}
+              max={31}
+              value={sch.dom}
+              onChange={(dom) => Number.isInteger(dom) && emit({ dom })}
+              style={{ width: 70 }}
+            />
             <span>{t('at')}</span>
             {timePicker}
           </>
@@ -263,14 +334,21 @@ export function CronField({ value, onChange }) {
             style={{ width: 240, fontFamily: 'monospace' }}
           />
         ) : null}
-        {preview.tz ? <Text type="secondary">{t('Time zone')}: {preview.tz}</Text> : null}
+        {preview.tz ? (
+          <Text type="secondary">
+            {t('Time zone')}: {preview.tz}
+          </Text>
+        ) : null}
       </Space>
       <div style={{ marginTop: 6, fontSize: 12.5 }}>
         {preview.error ? (
           <Text type="danger">{preview.error}</Text>
         ) : (
           <>
-            <Text type="secondary">{describeCron(value)}</Text> <Text type="secondary" code style={{ fontSize: 11 }}>{String(value || '')}</Text>
+            <Text type="secondary">{describeCron(value)}</Text>{' '}
+            <Text type="secondary" code style={{ fontSize: 11 }}>
+              {String(value || '')}
+            </Text>
             {preview.runs.length ? (
               <div style={{ color: '#64748b', marginTop: 2 }}>
                 {t('Next runs')}
@@ -338,7 +416,11 @@ export function CredentialField({ value, onChange, getName, optional }) {
         autoComplete="off"
       />
       <Input.Password
-        placeholder={optional ? t('Application credential secret (leave empty to keep the current one)') : t('Application credential secret')}
+        placeholder={
+          optional
+            ? t('Application credential secret (leave empty to keep the current one)')
+            : t('Application credential secret')
+        }
         value={cred.secret}
         onChange={(e) => set({ secret: e.target.value })}
         autoComplete="new-password"
@@ -433,7 +515,9 @@ export const timeoutFormItem = () => ({
   type: 'number',
   min: 5,
   max: 2880,
-  tip: t('How long to wait for the backup to finish. If it is not available in time the run is marked as failed and the next run can start. 5 to 2880 minutes, empty = service default (360).'),
+  tip: t(
+    'How long to wait for the backup to finish. If it is not available in time the run is marked as failed and the next run can start. 5 to 2880 minutes, empty = service default (360).'
+  ),
 });
 
 export const retentionFormItems = () => [
@@ -441,7 +525,9 @@ export const retentionFormItems = () => [
     name: 'keep_all',
     label: t('Keep all backups'),
     type: 'switch',
-    tip: t('Nothing is deleted by retention (failed backups of the schedule are still removed). Cannot be combined with the options below.'),
+    tip: t(
+      'Nothing is deleted by retention (failed backups of the schedule are still removed). Cannot be combined with the options below.'
+    ),
   },
   ...KEEP_FIELDS.map((key, i) => ({
     name: key,
@@ -452,7 +538,9 @@ export const retentionFormItems = () => [
     visible: (v) => !v.keep_all,
     tip:
       i === 0
-        ? t('Keep the newest backups. Like Proxmox, a backup kept by any option is kept; older backups created by this schedule are deleted, backups not created by the schedule are never deleted.')
+        ? t(
+            'Keep the newest backups. Like Proxmox, a backup kept by any option is kept; older backups created by this schedule are deleted, backups not created by the schedule are never deleted.'
+          )
         : t('Keep the newest backup of each of the last N periods (time zone of the scheduler).'),
   })),
 ];
@@ -681,7 +769,12 @@ export const scheduleRowActions = ({ isAdmin } = {}) =>
 /* ------------------------------------------------------------------ shared cells */
 
 export const VolumeCell = ({ id, name, isAdmin }) => (
-  <IdNameCell id={id} name={name} href={id ? `/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${id}` : undefined} bold={false} />
+  <IdNameCell
+    id={id}
+    name={name}
+    href={id ? `/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${id}` : undefined}
+    bold={false}
+  />
 );
 
 export const BackupLink = ({ id, isAdmin }) =>

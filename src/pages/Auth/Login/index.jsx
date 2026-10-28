@@ -39,7 +39,8 @@ const friendlyLoginError = (message, t) => {
   if (msg === 'invalid_totp') return t('Invalid TOTP code. Please try again.');
   if (msg === 'receipt_expired') return t('Session expired. Please log in again.');
   // keep transport failures readable; legacy answered every other failure with this text
-  if (!msg || /network error|timeout|ECONN|failed to fetch|status code 5\d\d|HTTP 5\d\d|server connection/i.test(msg)) return msg || t('Login Failed');
+  if (!msg || /network error|timeout|ECONN|failed to fetch|status code 5\d\d|HTTP 5\d\d|server connection/i.test(msg))
+    return msg || t('Login Failed');
   return t('Username or password is incorrect');
 };
 
@@ -190,9 +191,7 @@ export default function Login() {
         <h2 style={{ fontSize: 20, fontWeight: 700, margin: '0 0 6px', color: '#0f172a' }}>
           {t('Welcome to Skyline Console')}
         </h2>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>
-          {t('Sign in to access your cloud resources')}
-        </p>
+        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{t('Sign in to access your cloud resources')}</p>
       </div>
 
       {/* Session Expired Notice */}
@@ -238,7 +237,14 @@ export default function Login() {
             onPressEnter={handleTotpLogin}
             style={{ borderRadius: 8, letterSpacing: 4 }}
           />
-          <Button type="primary" size="large" block loading={loading} onClick={handleTotpLogin} style={{ marginTop: 16, height: 44, borderRadius: 8, fontWeight: 600 }}>
+          <Button
+            type="primary"
+            size="large"
+            block
+            loading={loading}
+            onClick={handleTotpLogin}
+            style={{ marginTop: 16, height: 44, borderRadius: 8, fontWeight: 600 }}
+          >
             {t('Verify')}
           </Button>
           <Button type="link" block onClick={() => setTotp(null)} style={{ marginTop: 8 }}>
@@ -246,99 +252,99 @@ export default function Login() {
           </Button>
         </div>
       ) : (
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handlePasswordLogin}
-        initialValues={{
-          domain: defaultDomain,
-          username: '',
-          password: '',
-        }}
-        requiredMark={false}
-      >
-        {ssoOptions.length > 0 && (
-          <Form.Item
-            label={t('Login Type')}
-            extra={t('If you are not sure which authentication method to use, please contact your administrator.')}
-          >
-            <Select size="large" value={loginType} onChange={setLoginType} options={ssoOptions} />
-          </Form.Item>
-        )}
-
-        {loginType === 'password' && regions.length > 1 && (
-          <Form.Item label={t('Region')} name="region" initialValue={regions[0]}>
-            <Select size="large" options={regions.map((r) => ({ value: r, label: r }))} />
-          </Form.Item>
-        )}
-
-        {loginType === 'password' && (
-          <>
-        <Form.Item
-          label={t('Domain')}
-          name="domain"
-          rules={[{ required: true, message: t('Please input your Domain!') }]}
-          extra={
-            <span style={{ fontSize: 11, color: '#94a3b8' }}>
-              {t('Tips: If no domain is provided, the configured default domain "{domain}" will be used.', {
-                domain: defaultDomain,
-              })}
-            </span>
-          }
-        >
-          <Input
-            prefix={<GlobalOutlined style={{ color: '#94a3b8' }} />}
-            placeholder={defaultDomain}
-            size="large"
-            style={{ borderRadius: 8 }}
-          />
-        </Form.Item>
-
-        <Form.Item
-          label={t('Username')}
-          name="username"
-          rules={[{ required: true, message: t('Please input your Username!') }]}
-        >
-          <Input
-            prefix={<UserOutlined style={{ color: '#94a3b8' }} />}
-            placeholder={t('Username')}
-            size="large"
-            style={{ borderRadius: 8 }}
-          />
-        </Form.Item>
-
-        <Form.Item
-          label={t('Password')}
-          name="password"
-          rules={[{ required: true, message: t('Please input your Password!') }]}
-        >
-          <Input.Password
-            prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
-            placeholder={t('Password')}
-            size="large"
-            style={{ borderRadius: 8 }}
-          />
-        </Form.Item>
-          </>
-        )}
-
-        <Button
-          type="primary"
-          htmlType="submit"
-          size="large"
-          block
-          loading={loading}
-          style={{
-            backgroundColor: '#0068ff',
-            borderRadius: 8,
-            fontWeight: 600,
-            height: 44,
-            marginTop: 12,
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handlePasswordLogin}
+          initialValues={{
+            domain: defaultDomain,
+            username: '',
+            password: '',
           }}
+          requiredMark={false}
         >
-          {loading ? t('Connecting...') : t('Log In')}
-        </Button>
-      </Form>
+          {ssoOptions.length > 0 && (
+            <Form.Item
+              label={t('Login Type')}
+              extra={t('If you are not sure which authentication method to use, please contact your administrator.')}
+            >
+              <Select size="large" value={loginType} onChange={setLoginType} options={ssoOptions} />
+            </Form.Item>
+          )}
+
+          {loginType === 'password' && regions.length > 1 && (
+            <Form.Item label={t('Region')} name="region" initialValue={regions[0]}>
+              <Select size="large" options={regions.map((r) => ({ value: r, label: r }))} />
+            </Form.Item>
+          )}
+
+          {loginType === 'password' && (
+            <>
+              <Form.Item
+                label={t('Domain')}
+                name="domain"
+                rules={[{ required: true, message: t('Please input your Domain!') }]}
+                extra={
+                  <span style={{ fontSize: 11, color: '#94a3b8' }}>
+                    {t('Tips: If no domain is provided, the configured default domain "{domain}" will be used.', {
+                      domain: defaultDomain,
+                    })}
+                  </span>
+                }
+              >
+                <Input
+                  prefix={<GlobalOutlined style={{ color: '#94a3b8' }} />}
+                  placeholder={defaultDomain}
+                  size="large"
+                  style={{ borderRadius: 8 }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label={t('Username')}
+                name="username"
+                rules={[{ required: true, message: t('Please input your Username!') }]}
+              >
+                <Input
+                  prefix={<UserOutlined style={{ color: '#94a3b8' }} />}
+                  placeholder={t('Username')}
+                  size="large"
+                  style={{ borderRadius: 8 }}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label={t('Password')}
+                name="password"
+                rules={[{ required: true, message: t('Please input your Password!') }]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+                  placeholder={t('Password')}
+                  size="large"
+                  style={{ borderRadius: 8 }}
+                />
+              </Form.Item>
+            </>
+          )}
+
+          <Button
+            type="primary"
+            htmlType="submit"
+            size="large"
+            block
+            loading={loading}
+            style={{
+              backgroundColor: '#0068ff',
+              borderRadius: 8,
+              fontWeight: 600,
+              height: 44,
+              marginTop: 12,
+            }}
+          >
+            {loading ? t('Connecting...') : t('Log In')}
+          </Button>
+        </Form>
       )}
     </div>
   );

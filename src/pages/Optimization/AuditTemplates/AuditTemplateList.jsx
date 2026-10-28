@@ -199,7 +199,8 @@ export default function AuditTemplateList() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
           <div>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>
-              <span style={{ color: 'red' }}>* </span>{t('Name')}
+              <span style={{ color: 'red' }}>* </span>
+              {t('Name')}
             </div>
             <Input
               placeholder={t('e.g. workload-balancing-daily')}
@@ -210,7 +211,8 @@ export default function AuditTemplateList() {
 
           <div>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>
-              <span style={{ color: 'red' }}>* </span>{t('Optimization Goal')}
+              <span style={{ color: 'red' }}>* </span>
+              {t('Optimization Goal')}
             </div>
             <Select
               style={{ width: '100%' }}
@@ -225,9 +227,7 @@ export default function AuditTemplateList() {
           </div>
 
           <div>
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>
-              {t('Strategy (Optional)')}
-            </div>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('Strategy (Optional)')}</div>
             <Select
               style={{ width: '100%' }}
               allowClear
@@ -270,16 +270,10 @@ export default function AuditTemplateList() {
       >
         <div style={{ marginTop: 12 }}>
           <p>
-            {t('You are launching an optimization audit with template:')}{' '}
-            <b>{selectedTemplate?.name}</b>
+            {t('You are launching an optimization audit with template:')} <b>{selectedTemplate?.name}</b>
           </p>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('Audit Execution Mode')}</div>
-          <Select
-            style={{ width: '100%' }}
-            value={auditType}
-            onChange={setAuditType}
-            options={AUDIT_TYPE_OPTIONS()}
-          />
+          <Select style={{ width: '100%' }} value={auditType} onChange={setAuditType} options={AUDIT_TYPE_OPTIONS()} />
         </div>
       </Modal>
     </>

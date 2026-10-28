@@ -1,7 +1,14 @@
 import React from 'react';
 import { Tooltip } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import ResourcePage, { nameColumn, statusColumn, timeColumn, textColumn, yesNo, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  timeColumn,
+  textColumn,
+  yesNo,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { powerState, provisioningState, fetchNodes } from './helpers';
 import { createNodeAction, deleteNodeAction, nodeRowActions } from './actions';

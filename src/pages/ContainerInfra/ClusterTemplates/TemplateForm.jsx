@@ -13,7 +13,19 @@ import { useAuthStore } from '@/store/authStore';
 import SelectTable from '@/components/SelectTable';
 import { t } from '@/core/i18n';
 import StepWizard, { selectRequired, selection, firstKey } from '@/components/Wizard/StepWizard';
-import { fetchFlavors, fetchKeypairs, findRef, flavorColumns, keypairColumns, networkColumns, subnetColumns, imageColumns, labelsToList, listToLabels, settled } from '../common';
+import {
+  fetchFlavors,
+  fetchKeypairs,
+  findRef,
+  flavorColumns,
+  keypairColumns,
+  networkColumns,
+  subnetColumns,
+  imageColumns,
+  labelsToList,
+  listToLabels,
+  settled,
+} from '../common';
 import KeyValueList from '@/components/form/KeyValueList';
 import { fetchTemplateDetail } from './TemplateDetail';
 
@@ -50,7 +62,12 @@ export const buildTemplatePatch = (body) =>
     .filter((key) => !(['network_driver', 'external_network_id'].includes(key) && !body[key]))
     .map((key) => ({
       path: `/${key}`,
-      value: key === 'labels' ? JSON.stringify(body[key] || {}) : typeof body[key] === 'boolean' ? `${body[key]}` : body[key],
+      value:
+        key === 'labels'
+          ? JSON.stringify(body[key] || {})
+          : typeof body[key] === 'boolean'
+            ? `${body[key]}`
+            : body[key],
       op: [null, undefined, ''].includes(body[key]) ? 'remove' : 'replace',
     }));
 
@@ -105,14 +122,26 @@ function TemplateFormPage() {
         setDetail(d);
         // references that cannot be resolved are kept as they are (not silently removed on save)
         const keep = (row, ref) => row || (ref ? { id: ref, name: ref } : null);
-        const imageRow = keep(d.image || findRef(imageList, d.image_id || d.original_image_id), d.image_id || d.original_image_id);
+        const imageRow = keep(
+          d.image || findRef(imageList, d.image_id || d.original_image_id),
+          d.image_id || d.original_image_id
+        );
         const extRow = keep(
           d.externalNetwork || findRef(exts, d.external_network_id || d.original_external_network_id),
           d.external_network_id || d.original_external_network_id
         );
-        const netRow = keep(d.fixedNetwork || findRef(privs, d.fixed_network || d.original_fixed_network), d.fixed_network || d.original_fixed_network);
-        const subRow = keep(d.fixedSubnet || findRef(subs, d.fixed_subnet || d.original_fixed_subnet), d.fixed_subnet || d.original_fixed_subnet);
-        const flavorRow = keep(d.flavor || findRef(fls, d.flavor_id || d.original_flavor_id), d.flavor_id || d.original_flavor_id);
+        const netRow = keep(
+          d.fixedNetwork || findRef(privs, d.fixed_network || d.original_fixed_network),
+          d.fixed_network || d.original_fixed_network
+        );
+        const subRow = keep(
+          d.fixedSubnet || findRef(subs, d.fixed_subnet || d.original_fixed_subnet),
+          d.fixed_subnet || d.original_fixed_subnet
+        );
+        const flavorRow = keep(
+          d.flavor || findRef(fls, d.flavor_id || d.original_flavor_id),
+          d.flavor_id || d.original_flavor_id
+        );
         const masterRow = keep(
           d.masterFlavor || findRef(fls, d.master_flavor_id || d.original_master_flavor_id),
           d.master_flavor_id || d.original_master_flavor_id
@@ -136,7 +165,9 @@ function TemplateFormPage() {
           master_lb_enabled: d.master_lb_enabled,
           floating_ip_enabled: d.floating_ip_enabled,
           images: selection(imageRow ? { ...imageRow, name: imageRow.name || imageRow.id } : null),
-          keypair: keypairRef ? selection(findRef(kps, keypairRef) || { id: keypairRef, name: keypairRef }, 'name') : selection(null),
+          keypair: keypairRef
+            ? selection(findRef(kps, keypairRef) || { id: keypairRef, name: keypairRef }, 'name')
+            : selection(null),
           flavor: selection(flavorRow),
           masterFlavor: selection(masterRow),
           externalNetwork: selection(extRow),
@@ -193,11 +224,23 @@ function TemplateFormPage() {
       fields: ['name'],
       content: (
         <>
-          <Form.Item name="name" label={t('Cluster Template Name')} rules={[{ required: true, message: t('Please input cluster template name') }]}>
+          <Form.Item
+            name="name"
+            label={t('Cluster Template Name')}
+            rules={[{ required: true, message: t('Please input cluster template name') }]}
+          >
             <Input placeholder={t('Please input cluster template name')} style={{ maxWidth: 520 }} />
           </Form.Item>
-          <Form.Item name="coe" label={t('COE')} extra={t('Container Orchestration Engine of the clusters created from this template.')}>
-            <Select disabled={isEdit} options={[{ value: 'kubernetes', label: 'Kubernetes' }]} style={{ maxWidth: 520 }} />
+          <Form.Item
+            name="coe"
+            label={t('COE')}
+            extra={t('Container Orchestration Engine of the clusters created from this template.')}
+          >
+            <Select
+              disabled={isEdit}
+              options={[{ value: 'kubernetes', label: 'Kubernetes' }]}
+              style={{ maxWidth: 520 }}
+            />
           </Form.Item>
           <Form.Item name="public" label={t('Public')} valuePropName="checked">
             <Checkbox />
@@ -220,7 +263,12 @@ function TemplateFormPage() {
       content: (
         <>
           <Form.Item name="images" label={t('Image')} required rules={[selectRequired(t('Image'))]}>
-            <SelectTable data={images} isLoading={loading} columns={imageColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+            <SelectTable
+              data={images}
+              isLoading={loading}
+              columns={imageColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Form.Item
             name="keypair"
@@ -246,10 +294,20 @@ function TemplateFormPage() {
             />
           </Form.Item>
           <Form.Item name="flavor" label={t('Flavor of Nodes')}>
-            <SelectTable data={flavors} isLoading={loading} columns={flavorColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+            <SelectTable
+              data={flavors}
+              isLoading={loading}
+              columns={flavorColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Form.Item name="masterFlavor" label={t('Flavor of Master Nodes')}>
-            <SelectTable data={flavors} isLoading={loading} columns={flavorColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+            <SelectTable
+              data={flavors}
+              isLoading={loading}
+              columns={flavorColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Form.Item name="volume_driver" label={t('Volume Driver')}>
             <Select allowClear options={VOLUME_DRIVERS} style={{ maxWidth: 520 }} placeholder={t('Please select')} />
@@ -304,8 +362,18 @@ function TemplateFormPage() {
           <Form.Item name="no_proxy" label={t('No Proxy')}>
             <Input placeholder={t('The No Proxy address to use for nodes in cluster')} style={{ maxWidth: 520 }} />
           </Form.Item>
-          <Form.Item name="externalNetwork" label={t('External Network')} required rules={[selectRequired(t('External Network'))]}>
-            <SelectTable data={externalNetworks} isLoading={loading} columns={networkColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+          <Form.Item
+            name="externalNetwork"
+            label={t('External Network')}
+            required
+            rules={[selectRequired(t('External Network'))]}
+          >
+            <SelectTable
+              data={externalNetworks}
+              isLoading={loading}
+              columns={networkColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Form.Item name="fixedNetwork" label={t('Fixed Network')}>
             <SelectTable
@@ -318,7 +386,11 @@ function TemplateFormPage() {
             />
           </Form.Item>
           <Form.Item name="fixedSubnet" label={t('Fixed Subnet')}>
-            <SelectTable data={subnetList} columns={subnetColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+            <SelectTable
+              data={subnetList}
+              columns={subnetColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Form.Item name="dns_nameserver" label={t('DNS')}>
             <Input placeholder={t('The DNS nameserver to use for this cluster template')} style={{ maxWidth: 520 }} />
@@ -369,7 +441,14 @@ export default function TemplateForm(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = params.id ? { policy: 'clustertemplate:update' } : { policy: 'clustertemplate:create' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: params.id ? tPolicy('Update Cluster Template') : tPolicy('Create Cluster Template') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", {
+          name: params.id ? tPolicy('Update Cluster Template') : tPolicy('Create Cluster Template'),
+        })}
+      />
+    );
   }
   return <TemplateFormPage {...props} />;
 }

@@ -54,7 +54,11 @@ export default function MetadataDetail() {
                 />
               </Col>
               <Col xs={24} lg={12}>
-                <DetailCard title={t('Content')} column={1} items={[{ label: '', render: () => <JsonBlock value={d.raw} maxHeight={640} /> }]} />
+                <DetailCard
+                  title={t('Content')}
+                  column={1}
+                  items={[{ label: '', render: () => <JsonBlock value={d.raw} maxHeight={640} /> }]}
+                />
               </Col>
             </Row>
           ),

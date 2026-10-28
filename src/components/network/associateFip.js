@@ -27,7 +27,13 @@ export const loadAssociateFipData = async (port) => {
   const fixedIps = Array.isArray(port?.fixed_ips) ? port.fixed_ips : [];
   const [routers, routerPorts, externalNetworks, network, fipsOfPort] = await Promise.all([
     safeList(neutronApi.listRouters({ fields: ['id', 'external_gateway_info'], project_id: projectId }), 'routers'),
-    safeList(neutronApi.listPorts({ device_owner: ROUTER_INTERFACE_OWNERS, fields: ['fixed_ips', 'device_id', 'device_owner'] }), 'ports'),
+    safeList(
+      neutronApi.listPorts({
+        device_owner: ROUTER_INTERFACE_OWNERS,
+        fields: ['fixed_ips', 'device_id', 'device_owner'],
+      }),
+      'ports'
+    ),
     safeList(neutronApi.listNetworks({ 'router:external': true }), 'networks'),
     port?.network_id
       ? neutronApi
@@ -80,9 +86,7 @@ export const loadAssociateFipData = async (port) => {
   // candidate FIPs per subnet (legacy getFipsFromRouterId)
   const extNetIds = Array.from(
     new Set(
-      canReach
-        .map((c) => routers.find((r) => r.id === c.router_id)?.external_gateway_info?.network_id)
-        .filter(Boolean)
+      canReach.map((c) => routers.find((r) => r.id === c.router_id)?.external_gateway_info?.network_id).filter(Boolean)
     )
   );
   const fipsByNet = {};

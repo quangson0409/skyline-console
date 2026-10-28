@@ -11,7 +11,14 @@ import { t } from '@/core/i18n';
 
 const { Text } = Typography;
 
-const outcomeColor = { success: 'green', accepted: 'blue', failed: 'red', aborted: 'orange', partial: 'orange', skipped: 'default' };
+const outcomeColor = {
+  success: 'green',
+  accepted: 'blue',
+  failed: 'red',
+  aborted: 'orange',
+  partial: 'orange',
+  skipped: 'default',
+};
 const outcomeText = () => ({
   success: t('Success'),
   accepted: t('Accepted'),
@@ -22,7 +29,27 @@ const outcomeText = () => ({
 });
 const sourceText = () => ({ ui: t('Console'), api: t('API'), scheduler: t('Scheduler') });
 
-const SERVICES = ['nova', 'neutron', 'cinder', 'glance', 'keystone', 'heat', 'octavia', 'manilav2', 'barbican', 'designate', 'swift', 'masakari', 'magnum', 'zun', 'trove', 'zaqar', 'ironic', 'backup-scheduler', 'skyline'];
+const SERVICES = [
+  'nova',
+  'neutron',
+  'cinder',
+  'glance',
+  'keystone',
+  'heat',
+  'octavia',
+  'manilav2',
+  'barbican',
+  'designate',
+  'swift',
+  'masakari',
+  'magnum',
+  'zun',
+  'trove',
+  'zaqar',
+  'ironic',
+  'backup-scheduler',
+  'skyline',
+];
 
 const mono = { fontFamily: 'monospace', fontSize: 12 };
 
@@ -40,7 +67,8 @@ export const auditColumns = ({ isAdmin }) =>
       title: t('User'),
       dataIndex: 'user_name',
       key: 'user_name',
-      exportRender: (v, r) => [v, r.actor && r.actor !== 'user' ? `(${r.actor})` : ''].filter(Boolean).join(' ') || r.user_id || '',
+      exportRender: (v, r) =>
+        [v, r.actor && r.actor !== 'user' ? `(${r.actor})` : ''].filter(Boolean).join(' ') || r.user_id || '',
       render: (v, r) => (
         <div>
           <div style={{ fontWeight: 600 }}>{v || r.user_id || '-'}</div>
@@ -124,8 +152,21 @@ export const auditColumns = ({ isAdmin }) =>
       defaultHidden: true,
       render: (v) => (v ? <span style={mono}>{v}</span> : '-'),
     },
-    { title: t('Changed Fields'), dataIndex: 'fields', key: 'fields', defaultHidden: true, exportRender: (v) => (v || []).join(', '), render: (v) => (v || []).join(', ') || '-' },
-    { title: t('Duration (ms)'), dataIndex: 'duration_ms', key: 'duration_ms', defaultHidden: true, render: (v) => v ?? '-' },
+    {
+      title: t('Changed Fields'),
+      dataIndex: 'fields',
+      key: 'fields',
+      defaultHidden: true,
+      exportRender: (v) => (v || []).join(', '),
+      render: (v) => (v || []).join(', ') || '-',
+    },
+    {
+      title: t('Duration (ms)'),
+      dataIndex: 'duration_ms',
+      key: 'duration_ms',
+      defaultHidden: true,
+      render: (v) => v ?? '-',
+    },
     { title: t('Client IP'), dataIndex: 'client_ip', key: 'client_ip', defaultHidden: true, render: (v) => v || '-' },
   ].filter(Boolean);
 
@@ -164,7 +205,9 @@ function AuditUnavailable({ onRetry }) {
     <Result
       status="warning"
       title={t('Audit log service is not available')}
-      subTitle={t('The console could not reach the audit log service (/audit-api). Check that audit-proxy is running and that the reverse proxy forwards /audit-api to it.')}
+      subTitle={t(
+        'The console could not reach the audit log service (/audit-api). Check that audit-proxy is running and that the reverse proxy forwards /audit-api to it.'
+      )}
       extra={onRetry ? <Button onClick={onRetry}>{t('Retry')}</Button> : null}
     />
   );

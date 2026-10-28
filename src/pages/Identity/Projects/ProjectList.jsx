@@ -252,7 +252,10 @@ export const domainFormItems = async (item = {}) => {
 };
 
 /** name field whose duplicate check depends on the selected domain_id */
-export const nameInDomainRule = (check) => ({ getFieldValue }) => check(() => getFieldValue('domain_id'));
+export const nameInDomainRule =
+  (check) =>
+  ({ getFieldValue }) =>
+    check(() => getFieldValue('domain_id'));
 
 export const createProjectAction = () => ({
   id: 'project-create',

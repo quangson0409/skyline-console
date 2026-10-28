@@ -30,7 +30,10 @@ export const updateUserGroup = (group, assigns, roles, domains, projects) => {
     if (ra?.group?.id === group.id && roleId && projectId) {
       const roleItem = roles.find((it) => it.id === roleId);
       if (!projectMap[projectId]) {
-        projectMap[projectId] = { project: projects.find((it) => it.id === projectId) || { id: projectId }, roles: [roleItem] };
+        projectMap[projectId] = {
+          project: projects.find((it) => it.id === projectId) || { id: projectId },
+          roles: [roleItem],
+        };
       } else {
         projectMap[projectId].roles = [...projectMap[projectId].roles, roleItem];
       }
@@ -79,13 +82,14 @@ export const fetchGroupDetail = async (id) => {
 
 /** mode: 'list' | 'user' | 'domain' | 'project' | 'role' */
 export const groupColumns = ({ mode = 'list' } = {}) => {
-  const hide = {
-    list: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
-    user: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
-    domain: ['domainName', 'rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
-    project: ['projects', 'projectsInRoleDetailPage'],
-    role: ['projects', 'rolesInProjectDetailPage'],
-  }[mode] || [];
+  const hide =
+    {
+      list: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      user: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      domain: ['domainName', 'rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      project: ['projects', 'projectsInRoleDetailPage'],
+      role: ['projects', 'rolesInProjectDetailPage'],
+    }[mode] || [];
   return [
     nameColumn({ title: t('User Group ID/Name'), linkTo: (r) => detailPath.group(r.id) }),
     {
@@ -103,7 +107,11 @@ export const groupColumns = ({ mode = 'list' } = {}) => {
               <Typography.Text strong>
                 <Link to={detailPath.project(project.id)}>{project.name || project.id}</Link>
               </Typography.Text>
-              : {roles.filter(Boolean).map((r) => r.name).join(', ')}
+              :{' '}
+              {roles
+                .filter(Boolean)
+                .map((r) => r.name)
+                .join(', ')}
             </div>
           );
         });
@@ -134,11 +142,7 @@ export const groupColumns = ({ mode = 'list' } = {}) => {
       dataIndex: 'domainName',
       key: 'domainName',
       render: (v, r) =>
-        r.domain_id ? (
-          <IdNameLink id={r.domain_id} name={v} to={detailPath.domain(r.domain_id)} />
-        ) : (
-          v || '-'
-        ),
+        r.domain_id ? <IdNameLink id={r.domain_id} name={v} to={detailPath.domain(r.domain_id)} /> : v || '-',
     },
     descriptionColumn(),
   ].filter((c) => !hide.includes(c.dataIndex));
@@ -212,7 +216,11 @@ export const manageGroupUsersAction = () => {
   return {
     id: 'manage-user',
     type: 'modal',
-    aliasPolicy: ['keystone:identity:list_users_in_group', 'keystone:identity:list_users_in_group', 'keystone:identity:add_user_to_group'],
+    aliasPolicy: [
+      'keystone:identity:list_users_in_group',
+      'keystone:identity:list_users_in_group',
+      'keystone:identity:add_user_to_group',
+    ],
     title: t('Manage User'),
     width: 760,
     getDefaultValues: async (item) => {

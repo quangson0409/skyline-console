@@ -47,7 +47,9 @@ export const createKeypairAction = ({ projectId, used = 0 } = {}) => ({
   // legacy Keypair/actions/Create showQuota: used = number of key pairs of the user (nova key_pairs quota)
   quota: withQuota(
     () => fetchKeypairQuota(projectId),
-    (quota) => [quotaItem({ ...quota, used, in_use: used, reserved: 0 }, { name: 'key_pair', title: t('Key Pair'), add: 1 })]
+    (quota) => [
+      quotaItem({ ...quota, used, in_use: used, reserved: 0 }, { name: 'key_pair', title: t('Key Pair'), add: 1 }),
+    ]
   ),
   getFormItems: async () => {
     return [

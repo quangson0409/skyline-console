@@ -45,9 +45,13 @@ async function loadTabData() {
         else if (metric.__name__) row[metric.__name__] = value[1];
       });
     });
-  const poolRets = await Promise.all(METRICDICT.storageCluster.poolTab.url.map((u) => fetchPrometheus(u, 'current').catch(reportPrometheusError)));
+  const poolRets = await Promise.all(
+    METRICDICT.storageCluster.poolTab.url.map((u) => fetchPrometheus(u, 'current').catch(reportPrometheusError))
+  );
   merge(poolRets, 'pool_id');
-  const osdRets = await Promise.all(METRICDICT.storageCluster.osdTab.url.map((u) => fetchPrometheus(u, 'current').catch(reportPrometheusError)));
+  const osdRets = await Promise.all(
+    METRICDICT.storageCluster.osdTab.url.map((u) => fetchPrometheus(u, 'current').catch(reportPrometheusError))
+  );
   merge(osdRets, 'ceph_daemon');
   return rows;
 }
@@ -64,7 +68,10 @@ function PoolOsdTabs() {
     setLoading(true);
     loadTabData()
       .then((r) => alive && setRows(r))
-      .catch((err) => { reportPrometheusError(err); if (alive) setRows([]); })
+      .catch((err) => {
+        reportPrometheusError(err);
+        if (alive) setRows([]);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -75,25 +82,51 @@ function PoolOsdTabs() {
     const key = tab === 'pool' ? 'name' : 'ceph_daemon';
     return rows
       .filter((r) => r.tabType === tab)
-      .filter((r) => !keyword || String(r[key] || '').toLowerCase().includes(keyword.toLowerCase()));
+      .filter(
+        (r) =>
+          !keyword ||
+          String(r[key] || '')
+            .toLowerCase()
+            .includes(keyword.toLowerCase())
+      );
   }, [rows, tab, keyword]);
 
   const poolColumns = [
     { title: t('Pool Name'), dataIndex: 'name', key: 'name' },
     { title: t('PG Count'), dataIndex: 'ceph_pg_total', key: 'ceph_pg_total' },
     { title: t('Object Count'), dataIndex: 'ceph_pool_objects', key: 'ceph_pool_objects' },
-    { title: t('Max Avail'), dataIndex: 'ceph_pool_max_avail', key: 'ceph_pool_max_avail', render: (v) => formatBytes(v) },
+    {
+      title: t('Max Avail'),
+      dataIndex: 'ceph_pool_max_avail',
+      key: 'ceph_pool_max_avail',
+      render: (v) => formatBytes(v),
+    },
     { title: t('Usage'), dataIndex: 'usage', key: 'usage', render: (v) => (v === undefined ? '-' : `${v}%`) },
   ];
   const osdColumns = [
     { title: t('Name'), dataIndex: 'ceph_daemon', key: 'ceph_daemon' },
-    { title: t('Status'), dataIndex: 'ceph_osd_up', key: 'ceph_osd_up', render: (v) => (v === '1' ? t('Up') : t('Down')) },
+    {
+      title: t('Status'),
+      dataIndex: 'ceph_osd_up',
+      key: 'ceph_osd_up',
+      render: (v) => (v === '1' ? t('Up') : t('Down')),
+    },
     { title: t('Instance Addr'), dataIndex: 'cluster_addr', key: 'cluster_addr' },
     { title: t('Weight'), dataIndex: 'ceph_osd_weight', key: 'ceph_osd_weight' },
     { title: t('Apply Latency (ms)'), dataIndex: 'ceph_osd_apply_latency_ms', key: 'ceph_osd_apply_latency_ms' },
     { title: t('Commit Latency (ms)'), dataIndex: 'ceph_osd_commit_latency_ms', key: 'ceph_osd_commit_latency_ms' },
-    { title: t('Total Capacity'), dataIndex: 'ceph_osd_stat_bytes', key: 'ceph_osd_stat_bytes', render: (v) => formatBytes(v) },
-    { title: t('Usage'), dataIndex: 'usage', key: 'usage', render: (v) => (v === undefined ? '-' : `${parseFloat(v).toFixed(2)}%`) },
+    {
+      title: t('Total Capacity'),
+      dataIndex: 'ceph_osd_stat_bytes',
+      key: 'ceph_osd_stat_bytes',
+      render: (v) => formatBytes(v),
+    },
+    {
+      title: t('Usage'),
+      dataIndex: 'usage',
+      key: 'usage',
+      render: (v) => (v === undefined ? '-' : `${parseFloat(v).toFixed(2)}%`),
+    },
   ];
 
   return (
@@ -192,14 +225,30 @@ function StorageClusterContent() {
           render={(data) => (
             <Row style={{ textAlign: 'center', paddingTop: 8 }} gutter={[0, 8]}>
               <Col span={8} />
-              <Col span={8} style={{ opacity: 0.8 }}>{t('Up')}</Col>
-              <Col span={8} style={{ opacity: 0.8 }}>{t('Down')}</Col>
-              <Col span={8} style={{ opacity: 0.8 }}>{t('In Cluster')}</Col>
-              <Col span={8} style={{ fontSize: 18 }}>{data.inUp ?? 0}</Col>
-              <Col span={8} style={{ fontSize: 18 }}>{data.inDown ?? 0}</Col>
-              <Col span={8} style={{ opacity: 0.8 }}>{t('Out Cluster')}</Col>
-              <Col span={8} style={{ fontSize: 18 }}>{data.outUp ?? 0}</Col>
-              <Col span={8} style={{ fontSize: 18 }}>{data.outDown ?? 0}</Col>
+              <Col span={8} style={{ opacity: 0.8 }}>
+                {t('Up')}
+              </Col>
+              <Col span={8} style={{ opacity: 0.8 }}>
+                {t('Down')}
+              </Col>
+              <Col span={8} style={{ opacity: 0.8 }}>
+                {t('In Cluster')}
+              </Col>
+              <Col span={8} style={{ fontSize: 18 }}>
+                {data.inUp ?? 0}
+              </Col>
+              <Col span={8} style={{ fontSize: 18 }}>
+                {data.inDown ?? 0}
+              </Col>
+              <Col span={8} style={{ opacity: 0.8 }}>
+                {t('Out Cluster')}
+              </Col>
+              <Col span={8} style={{ fontSize: 18 }}>
+                {data.outUp ?? 0}
+              </Col>
+              <Col span={8} style={{ fontSize: 18 }}>
+                {data.outDown ?? 0}
+              </Col>
             </Row>
           )}
         />
@@ -235,10 +284,18 @@ function StorageClusterContent() {
         />
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('Storage Cluster OSD Latency')} metricKey="storageCluster.clusterOSDLatency" modifyKeys={['apply', 'commit']} />
+        <ChartCard
+          title={t('Storage Cluster OSD Latency')}
+          metricKey="storageCluster.clusterOSDLatency"
+          modifyKeys={['apply', 'commit']}
+        />
       </Col>
       <Col xs={24} xl={12}>
-        <ChartCard title={t('Storage Cluster IOPS')} metricKey="storageCluster.clusterIOPS" modifyKeys={[t('read'), t('write')]} />
+        <ChartCard
+          title={t('Storage Cluster IOPS')}
+          metricKey="storageCluster.clusterIOPS"
+          modifyKeys={[t('read'), t('write')]}
+        />
       </Col>
       <Col xs={24} xl={12}>
         <ChartCard

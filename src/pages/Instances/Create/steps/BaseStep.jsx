@@ -12,7 +12,15 @@ import SelectTable, { col, mapCol, unitCol, timeCol } from '@/components/SelectT
 import FlavorSelectTable from '@/components/compute/FlavorSelectTable';
 import InstanceVolume from '../components/InstanceVolume';
 import AddSelect from '../components/AddSelect';
-import { WrappedRadio, WrappedSelect, LabelValue, FormDivider, selectTableRule, narrowWrapper, tableWrapper } from '@/components/form/fields';
+import {
+  WrappedRadio,
+  WrappedSelect,
+  LabelValue,
+  FormDivider,
+  selectTableRule,
+  narrowWrapper,
+  tableWrapper,
+} from '@/components/form/fields';
 import {
   canImageCreateInstance,
   canImageCreateIronicInstance,
@@ -28,7 +36,6 @@ import {
   isSnapshot,
   volumeStatus,
 } from '../utils';
-
 
 /** Glance image list mapper (legacy ImageStore.mapper: unknown os_distro -> others) */
 const mapImage = (it, projectMap = {}) => {
@@ -99,7 +106,9 @@ export const fetchInstanceSnapshotVolumeData = async (id) => {
       const snap = { ...i, bdmFormatData: i };
       const snapshotRes = await cinderApi.getSnapshot(i.snapshot_id).catch(() => null);
       snap.snapshotDetail = snapshotRes?.snapshot || {};
-      const volumeRes = snap.snapshotDetail.volume_id ? await cinderApi.getVolume(snap.snapshotDetail.volume_id).catch(() => null) : null;
+      const volumeRes = snap.snapshotDetail.volume_id
+        ? await cinderApi.getVolume(snap.snapshotDetail.volume_id).catch(() => null)
+        : null;
       snap.volumeDetail = volumeRes?.volume || {};
       return snap;
     })
@@ -120,7 +129,10 @@ export const fetchImagesForCreate = async ({ presetImage, projectMap, ironic = f
     return img ? [mapImage(img, projectMap)] : [];
   }
   const res = await glanceApi.listAllImages().catch(() => ({}));
-  return (res?.images || []).filter((it) => !isSnapshot(it)).map((it) => mapImage(it, projectMap)).filter(ironic ? canImageCreateIronicInstance : canImageCreateInstance);
+  return (res?.images || [])
+    .filter((it) => !isSnapshot(it))
+    .map((it) => mapImage(it, projectMap))
+    .filter(ironic ? canImageCreateIronicInstance : canImageCreateInstance);
 };
 
 /** Renders a read-only snapshot disk line (legacy renderInstanceSnapshotDisk) */
@@ -359,7 +371,8 @@ export default function BaseStep({ form, context, updateContext, presets, enable
     const tabs = getImageSystemTabs();
     return tabs.filter((tab) => images.some((img) => getImageOS(img) === tab.value));
   }, [images]);
-  const currentImageTab = imageTab ?? (presetOs && systemTabs.some((it) => it.value === presetOs) ? presetOs : systemTabs[0]?.value);
+  const currentImageTab =
+    imageTab ?? (presetOs && systemTabs.some((it) => it.value === presetOs) ? presetOs : systemTabs[0]?.value);
   const imagesInTab = useMemo(
     () => (currentImageTab ? images.filter((it) => getImageOS(it) === currentImageTab) : images),
     [images, currentImageTab]
@@ -369,7 +382,8 @@ export default function BaseStep({ form, context, updateContext, presets, enable
     const { size = 10, type } = value || {};
     if (!type) return Promise.reject(new Error(t('Please select a type!')));
     if (!size) return Promise.reject(new Error(t('Please set the system disk size!')));
-    if (size < minSize) return Promise.reject(new Error(t('Please set a size no less than {minSize} GiB!', { minSize })));
+    if (size < minSize)
+      return Promise.reject(new Error(t('Please set a size no less than {minSize} GiB!', { minSize })));
     return Promise.resolve();
   };
 
@@ -397,20 +411,35 @@ export default function BaseStep({ form, context, updateContext, presets, enable
         tooltip={t(
           'Availability zone refers to a physical area where power and network are independent of each other in the same area. In the same region, the availability zone and the availability zone can communicate with each other in the intranet, and the available zones can achieve fault isolation.'
         )}
-        rules={[{ validator: (_, v) => (v ? Promise.resolve() : Promise.reject(new Error(t('Please select {label}!', { label: t('Availability Zone') })))) }]}
+        rules={[
+          {
+            validator: (_, v) =>
+              v
+                ? Promise.resolve()
+                : Promise.reject(new Error(t('Please select {label}!', { label: t('Availability Zone') }))),
+          },
+        ]}
         required
       >
         <WrappedSelect options={availableZones} placeholder={t('Please select')} id="instance-create-az" />
       </Form.Item>
       <FormDivider />
-      <Form.Item name="flavor" label={t('Flavor')} required rules={[selectTableRule(t('Flavor'))]} wrapperCol={tableWrapper}>
+      <Form.Item
+        name="flavor"
+        label={t('Flavor')}
+        required
+        rules={[selectTableRule(t('Flavor'))]}
+        wrapperCol={tableWrapper}
+      >
         <FlavorSelectTable />
       </Form.Item>
       <Form.Item
         name="source"
         label={t('Start Source')}
         required
-        tooltip={t('The start source is a template used to create an instance. You can choose an image or a bootable volume.')}
+        tooltip={t(
+          'The start source is a template used to create an instance. You can choose an image or a bootable volume.'
+        )}
       >
         <WrappedRadio options={sourceTypes} id="instance-create-source" />
       </Form.Item>
@@ -550,8 +579,16 @@ export default function BaseStep({ form, context, updateContext, presets, enable
 export const getBaseDefaults = ({ presets, enableCinder, projectName }) => {
   const sourceTypes = {
     image: { label: t('Image'), value: 'image', disabled: !!(presets.volume || presets.snapshot) },
-    instanceSnapshot: { label: t('Instance Snapshot'), value: 'instanceSnapshot', disabled: !!(presets.image || presets.volume) },
-    bootableVolume: { label: t('Bootable Volume'), value: 'bootableVolume', disabled: !!(presets.image || presets.snapshot) },
+    instanceSnapshot: {
+      label: t('Instance Snapshot'),
+      value: 'instanceSnapshot',
+      disabled: !!(presets.image || presets.volume),
+    },
+    bootableVolume: {
+      label: t('Bootable Volume'),
+      value: 'bootableVolume',
+      disabled: !!(presets.image || presets.snapshot),
+    },
   };
   let source = sourceTypes.image;
   if (presets.volume) source = enableCinder ? sourceTypes.bootableVolume : {};

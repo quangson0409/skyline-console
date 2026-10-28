@@ -16,7 +16,9 @@ export const loadVmOptions = async () => {
   const servers = Array.isArray(serversRes?.servers) ? serversRes.servers : [];
   return servers
     .map((sv) => {
-      const attached = (sv['os-extended-volumes:volumes_attached'] || []).map((a) => volumeById[a.id] || { id: a.id, name: '', size: 0 });
+      const attached = (sv['os-extended-volumes:volumes_attached'] || []).map(
+        (a) => volumeById[a.id] || { id: a.id, name: '', size: 0 }
+      );
       return {
         id: sv.id,
         name: sv.name || sv.id.slice(0, 8),
@@ -50,7 +52,9 @@ export default function VmPicker({ value, onChange }) {
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return state.rows;
-    return state.rows.filter((r) => `${r.name} ${r.id} ${r.volumes.map((v) => v.name).join(' ')}`.toLowerCase().includes(q));
+    return state.rows.filter((r) =>
+      `${r.name} ${r.id} ${r.volumes.map((v) => v.name).join(' ')}`.toLowerCase().includes(q)
+    );
   }, [state.rows, search]);
 
   const byId = useMemo(() => Object.fromEntries(state.rows.map((r) => [r.id, r])), [state.rows]);
@@ -58,11 +62,15 @@ export default function VmPicker({ value, onChange }) {
   const full = selected.length >= MAX_VMS;
 
   const toVm = (r) => ({ id: r.id, name: r.name });
-  const setSelection = (ids) => onChange?.(ids.map((id) => toVm(byId[id] || selected.find((x) => x.id === id) || { id, name: '' })));
+  const setSelection = (ids) =>
+    onChange?.(ids.map((id) => toVm(byId[id] || selected.find((x) => x.id === id) || { id, name: '' })));
 
   const summary = useMemo(() => {
     const chosen = selectedIds.map((id) => byId[id]).filter(Boolean);
-    return { volumes: chosen.reduce((n, r) => n + r.volumes.length, 0), gib: chosen.reduce((n, r) => n + r.totalGiB, 0) };
+    return {
+      volumes: chosen.reduce((n, r) => n + r.volumes.length, 0),
+      gib: chosen.reduce((n, r) => n + r.totalGiB, 0),
+    };
   }, [selectedIds, byId]);
 
   return (
@@ -86,7 +94,8 @@ export default function VmPicker({ value, onChange }) {
           selectedRowKeys: selectedIds,
           preserveSelectedRowKeys: true,
           getCheckboxProps: (r) => ({ disabled: !r.volumes.length || (full && !selectedIds.includes(r.id)) }),
-          onSelect: (r, checked) => setSelection(checked ? [...selectedIds, r.id] : selectedIds.filter((id) => id !== r.id)),
+          onSelect: (r, checked) =>
+            setSelection(checked ? [...selectedIds, r.id] : selectedIds.filter((id) => id !== r.id)),
           onSelectAll: (checked, _sel, changed) => {
             const ids = changed.filter((r) => r.volumes.length).map((r) => r.id);
             if (!checked) return setSelection(selectedIds.filter((id) => !ids.includes(id)));
@@ -131,16 +140,26 @@ export default function VmPicker({ value, onChange }) {
                 <Tag>{t('No volumes (local disk)')}</Tag>
               ),
           },
-          { title: t('Total (GiB)'), dataIndex: 'totalGiB', key: 'totalGiB', width: 90, align: 'right', render: (v) => v || '-' },
+          {
+            title: t('Total (GiB)'),
+            dataIndex: 'totalGiB',
+            key: 'totalGiB',
+            width: 90,
+            align: 'right',
+            render: (v) => v || '-',
+          },
         ]}
       />
       <div style={{ marginTop: 8, fontSize: 12 }}>
         <Text type={full ? 'warning' : 'secondary'}>
-          {t('{n} of {max} instances selected', { n: selected.length, max: MAX_VMS })} · {t('{v} volumes, {g} GiB in total', { v: summary.volumes, g: summary.gib })}
+          {t('{n} of {max} instances selected', { n: selected.length, max: MAX_VMS })} ·{' '}
+          {t('{v} volumes, {g} GiB in total', { v: summary.volumes, g: summary.gib })}
         </Text>
         <div>
           <Text type="secondary">
-            {t('Volumes are backed up one after another; a volume that fails is skipped and the next one still runs. Instances without Cinder volumes cannot be backed up.')}
+            {t(
+              'Volumes are backed up one after another; a volume that fails is skipped and the next one still runs. Instances without Cinder volumes cannot be backed up.'
+            )}
           </Text>
         </div>
       </div>

@@ -61,13 +61,11 @@ export const barbicanApi = {
   // ---- Secrets ----
   listSecrets: (params = {}) => listAllByOffset('secrets', 'secrets', params),
 
-  getSecret: (id) =>
-    apiClient.get(`${base()}/secrets/${id}`, { headers: { Accept: 'application/json' } }),
+  getSecret: (id) => apiClient.get(`${base()}/secrets/${id}`, { headers: { Accept: 'application/json' } }),
 
   /** raw payload as ArrayBuffer (legacy payloadClient.list with responseType arraybuffer) */
   getSecretPayload: (id) =>
-    apiClient
-      .get(`${base()}/secrets/${id}/payload`, { headers: { Accept: '*/*' }, responseType: 'arraybuffer' }),
+    apiClient.get(`${base()}/secrets/${id}/payload`, { headers: { Accept: '*/*' }, responseType: 'arraybuffer' }),
 
   createSecret: (body) => apiClient.post(`${base()}/secrets`, body),
 
@@ -76,8 +74,7 @@ export const barbicanApi = {
   // ---- Containers ----
   listContainers: (params = {}) => listAllByOffset('containers', 'containers', params),
 
-  getContainer: (id) =>
-    apiClient.get(`${base()}/containers/${id}`, { headers: { Accept: 'application/json' } }),
+  getContainer: (id) => apiClient.get(`${base()}/containers/${id}`, { headers: { Accept: 'application/json' } }),
 
   createContainer: (body) => apiClient.post(`${base()}/containers`, body),
 
@@ -87,8 +84,7 @@ export const barbicanApi = {
   createOrder: (body) => apiClient.post(`${base()}/orders`, body),
 
   // ---- Octavia listeners (legacy globalListenerStore.fetchList, used to show "in use" certificates) ----
-  listLbListeners: () =>
-    apiClient.get(`${serviceBase('octavia')}/lbaas/listeners`).then((r) => r?.listeners || []),
+  listLbListeners: () => apiClient.get(`${serviceBase('octavia')}/lbaas/listeners`).then((r) => r?.listeners || []),
 };
 
 export default barbicanApi;

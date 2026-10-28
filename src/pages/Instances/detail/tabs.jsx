@@ -6,19 +6,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Alert,
-  Button,
-  Empty,
-  InputNumber,
-  Modal,
-  Popover,
-  Select,
-  Space,
-  Spin,
-  Table,
-  Tag,
-} from 'antd';
+import { Alert, Button, Empty, InputNumber, Modal, Popover, Select, Space, Spin, Table, Tag } from 'antd';
 import {
   ExportOutlined,
   FullscreenOutlined,
@@ -33,7 +21,11 @@ import { novaApi } from '@/api/nova';
 import { cinderApi } from '@/api/cinder';
 import { t } from '@/core/i18n';
 import { volumeColumns, volumeActionConfigs, updateVolume } from '@/pages/Storage/Volumes/volumeShared';
-import { fetchInstanceSnapshots, snapshotColumns, snapshotRowActions } from '@/pages/Compute/InstanceSnapshots/SnapshotList';
+import {
+  fetchInstanceSnapshots,
+  snapshotColumns,
+  snapshotRowActions,
+} from '@/pages/Compute/InstanceSnapshots/SnapshotList';
 import { PortsEmbedded } from '@/pages/Network/Port/PortList';
 import { fetchFloatingIps, floatingIpColumns } from '@/pages/Networks/FloatingIps/FloatingIpList';
 import { disassociateAction } from '@/pages/Networks/FloatingIps/actions';
@@ -79,7 +71,9 @@ export function VolumesTab({ item, isAdminPage, attachButton }) {
   const projectMap = useProjectMap();
   const navigate = useNavigate();
   const [count, setCount] = useState();
-  const deleteOnTermination = Object.fromEntries((item.volumes_attached || []).map((v) => [v.id, v.delete_on_termination]));
+  const deleteOnTermination = Object.fromEntries(
+    (item.volumes_attached || []).map((v) => [v.id, v.delete_on_termination])
+  );
   const configs = volumeActionConfigs({ isAdmin: isAdminPage, navigate });
   return (
     <div>
@@ -246,7 +240,12 @@ function ActionEventsPopover({ serverId, requestId }) {
       columns={[
         { title: t('Operation Name'), dataIndex: 'event', key: 'event', render: (v) => events[v] || v },
         { title: t('Start Time'), dataIndex: 'start_time', key: 'start_time', render: (v) => formatTime(v) },
-        { title: t('End Time'), dataIndex: 'finish_time', key: 'finish_time', render: (v) => (v ? formatTime(v) : '-') },
+        {
+          title: t('End Time'),
+          dataIndex: 'finish_time',
+          key: 'finish_time',
+          render: (v) => (v ? formatTime(v) : '-'),
+        },
         {
           title: t('Execution Result'),
           dataIndex: 'result',
@@ -277,7 +276,12 @@ export function ActionLogTab({ item, isAdminPage }) {
         return (res?.instanceActions || []).map((it) => ({ ...it, project_name: projectMap[it.project_id] }));
       }}
       columns={[
-        { title: t('Operation Name'), dataIndex: 'action', key: 'action', render: (v) => <Tag color="blue">{map[v] || v}</Tag> },
+        {
+          title: t('Operation Name'),
+          dataIndex: 'action',
+          key: 'action',
+          render: (v) => <Tag color="blue">{map[v] || v}</Tag>,
+        },
         isAdminPage && {
           title: t('Project ID/Name'),
           dataIndex: 'project_id',
@@ -379,11 +383,26 @@ export function LogsTab({ item }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 12,
+          flexWrap: 'wrap',
+          gap: 8,
+        }}
+      >
         <h3 style={{ margin: 0 }}>{t('Instance Console Log')}</h3>
         <Space wrap>
           <span>{t('Log Length')}:</span>
-          <InputNumber id="instance-log-length" min={1} max={100000} value={length} onChange={(v) => setLength(v || 1)} />
+          <InputNumber
+            id="instance-log-length"
+            min={1}
+            max={100000}
+            value={length}
+            onChange={(v) => setLength(v || 1)}
+          />
           <Select
             value={null}
             placeholder={t('Last log lines')}
@@ -451,7 +470,16 @@ export function ConsoleTab({ item }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 12,
+          flexWrap: 'wrap',
+          gap: 8,
+        }}
+      >
         <Space wrap>
           <span>{t('Console Type')}:</span>
           <Select
@@ -469,7 +497,12 @@ export function ConsoleTab({ item }) {
               { value: 'serial', label: t('Serial Console') },
             ]}
           />
-          <Button icon={<ReloadOutlined />} onClick={() => connect(kind)} loading={state.loading} disabled={!canConnect}>
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => connect(kind)}
+            loading={state.loading}
+            disabled={!canConnect}
+          >
             {t('Reconnect')}
           </Button>
         </Space>
@@ -480,9 +513,15 @@ export function ConsoleTab({ item }) {
         ) : null}
       </div>
       {!canConnect ? (
-        <Alert type="info" showIcon message={t('The console is only available when the instance is active or in rescue mode.')} />
+        <Alert
+          type="info"
+          showIcon
+          message={t('The console is only available when the instance is active or in rescue mode.')}
+        />
       ) : null}
-      {state.error ? <Alert type="error" showIcon message={t('Failed to open console')} description={state.error} /> : null}
+      {state.error ? (
+        <Alert type="error" showIcon message={t('Failed to open console')} description={state.error} />
+      ) : null}
       <Spin spinning={state.loading}>
         {state.url ? (
           state.kind === 'serial' ? (

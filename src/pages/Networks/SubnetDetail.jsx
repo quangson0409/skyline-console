@@ -50,11 +50,7 @@ export default function SubnetDetail() {
   return (
     <ResourceDetail
       policy="get_subnet"
-      breadcrumb={[
-        t('Network'),
-        { title: t('Networks'), path: listPath },
-        { title: networkId, path: networkPath },
-      ]}
+      breadcrumb={[t('Network'), { title: t('Networks'), path: listPath }, { title: networkId, path: networkPath }]}
       backPath={networkPath}
       fetch={fetchSubnetDetail}
       info={(d) => [
@@ -67,70 +63,72 @@ export default function SubnetDetail() {
         { label: t('Updated At'), value: formatTime(d.updated_at) },
         { label: t('Description'), value: d.description },
       ]}
-      tabs={(d, { isAdmin, hasAdminRole }) => policyTabs([
-        {
-          key: 'detail',
-          label: t('Detail'),
-          render: () => (
-            <>
-              <DetailCard
-                title={t('Network Info')}
-                items={[
-                  { label: t('Network Name'), value: d.network?.name },
-                  {
-                    label: t('Network ID'),
-                    value: d.network?.id || d.network_id,
-                    render: (v) => (v ? <Link to={detailPath('networks', v, isAdmin)}>{v}</Link> : '-'),
-                  },
-                ]}
-              />
-              <DetailCard
-                title={t('Base Info')}
-                items={[
-                  { label: t('Gateway IP'), value: d.gateway_ip },
-                  {
-                    label: t('Allocation Pools'),
-                    value: d.allocation_pools,
-                    render: (v) => lines(v, (p) => `${p?.start} - ${p?.end}`),
-                  },
-                  { label: t('DHCP Enabled'), value: yesNoText(d.enable_dhcp) },
-                  {
-                    label: t('Host Routes'),
-                    value: d.host_routes,
-                    render: (v) => lines(v, (r) => `${r?.destination},${r?.nexthop}`),
-                  },
-                  { label: t('DNS Nameservers'), value: d.dns_nameservers, render: (v) => lines(v, (x) => x) },
-                  { label: t('Subnet Pool'), value: d.subnetpool_id },
-                  { label: t('IPv6 Address Mode'), value: d.ipv6_address_mode },
-                  { label: t('IPv6 RA Mode'), value: d.ipv6_ra_mode },
-                ]}
-              />
-              {hasAdminRole ? (
+      tabs={(d, { isAdmin, hasAdminRole }) =>
+        policyTabs([
+          {
+            key: 'detail',
+            label: t('Detail'),
+            render: () => (
+              <>
                 <DetailCard
-                  title={t('IP Usage')}
+                  title={t('Network Info')}
                   items={[
-                    { label: t('Total IPs'), value: d.total_ips },
-                    { label: t('Used IPs'), value: d.used_ips },
+                    { label: t('Network Name'), value: d.network?.name },
+                    {
+                      label: t('Network ID'),
+                      value: d.network?.id || d.network_id,
+                      render: (v) => (v ? <Link to={detailPath('networks', v, isAdmin)}>{v}</Link> : '-'),
+                    },
                   ]}
                 />
-              ) : null}
-            </>
-          ),
-        },
-        {
-          key: 'ports',
-          label: t('Ports'),
-          policy: 'get_port',
-          render: () => (
-            <PortsEmbedded
-              readOnly={!isAdmin}
-              filters={{ network_id: d.network_id || networkId, fixed_ips: [`subnet_id=${d.id}`] }}
-              networkId={d.network_id || networkId}
-              subnetId={d.id}
-            />
-          ),
-        },
-      ])}
+                <DetailCard
+                  title={t('Base Info')}
+                  items={[
+                    { label: t('Gateway IP'), value: d.gateway_ip },
+                    {
+                      label: t('Allocation Pools'),
+                      value: d.allocation_pools,
+                      render: (v) => lines(v, (p) => `${p?.start} - ${p?.end}`),
+                    },
+                    { label: t('DHCP Enabled'), value: yesNoText(d.enable_dhcp) },
+                    {
+                      label: t('Host Routes'),
+                      value: d.host_routes,
+                      render: (v) => lines(v, (r) => `${r?.destination},${r?.nexthop}`),
+                    },
+                    { label: t('DNS Nameservers'), value: d.dns_nameservers, render: (v) => lines(v, (x) => x) },
+                    { label: t('Subnet Pool'), value: d.subnetpool_id },
+                    { label: t('IPv6 Address Mode'), value: d.ipv6_address_mode },
+                    { label: t('IPv6 RA Mode'), value: d.ipv6_ra_mode },
+                  ]}
+                />
+                {hasAdminRole ? (
+                  <DetailCard
+                    title={t('IP Usage')}
+                    items={[
+                      { label: t('Total IPs'), value: d.total_ips },
+                      { label: t('Used IPs'), value: d.used_ips },
+                    ]}
+                  />
+                ) : null}
+              </>
+            ),
+          },
+          {
+            key: 'ports',
+            label: t('Ports'),
+            policy: 'get_port',
+            render: () => (
+              <PortsEmbedded
+                readOnly={!isAdmin}
+                filters={{ network_id: d.network_id || networkId, fixed_ips: [`subnet_id=${d.id}`] }}
+                networkId={d.network_id || networkId}
+                subnetId={d.id}
+              />
+            ),
+          },
+        ])
+      }
       actions={(ctx) => ({
         firstAction: editSubnetAction(ctx),
         moreActions: [{ action: deleteSubnetAction(ctx) }],

@@ -2,7 +2,14 @@ import React from 'react';
 import { Table, Card } from 'antd';
 import { neutronApi } from '@/api/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
-import ResourcePage, { nameColumn, statusColumn, timeColumn, formatTime, yesNo, useIsAdminPage } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  statusColumn,
+  timeColumn,
+  formatTime,
+  yesNo,
+  useIsAdminPage,
+} from '@/components/ResourcePage';
 import DetailCard from '@/components/DetailCard';
 import { t } from '@/core/i18n';
 import { networkLink, adminSuffix, renderFixedIps, networkStatus, policyTabs } from '../common';
@@ -46,7 +53,8 @@ const fetchRouterDetail = async (id, { isAdmin }) => {
   return mapRouter(item);
 };
 
-const routerPortPath = (routerId, portId, isAdmin) => `/network/router${adminSuffix(isAdmin)}/${routerId}/port/${portId}`;
+const routerPortPath = (routerId, portId, isAdmin) =>
+  `/network/router${adminSuffix(isAdmin)}/${routerId}/port/${portId}`;
 
 function RouterPorts({ router, isAdmin }) {
   return (
@@ -201,7 +209,12 @@ export default function RouterDetail() {
         policyTabs([
           { key: 'detail', label: t('Detail'), render: () => <RouterBaseDetail router={d} isAdmin={isAdmin} /> },
           // legacy Router/Port (get_port) and Router/StaticRouter (get_router) containers
-          { key: 'ports', label: t('Ports'), policy: 'get_port', render: () => <RouterPorts router={d} isAdmin={isAdmin} /> },
+          {
+            key: 'ports',
+            label: t('Ports'),
+            policy: 'get_port',
+            render: () => <RouterPorts router={d} isAdmin={isAdmin} />,
+          },
           {
             key: 'staticRoutes',
             label: t('Static Routes'),
@@ -214,4 +227,3 @@ export default function RouterDetail() {
     />
   );
 }
-

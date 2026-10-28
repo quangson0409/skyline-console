@@ -101,7 +101,11 @@ function SegmentCreatePage() {
       content: t('Segment will be deleted. Are you sure want to cancel this created segment?'),
       okText: t('OK'),
       cancelText: t('Cancel'),
-      onOk: () => masakariApi.deleteSegment(segmentId).catch(() => {}).finally(() => navigate(LIST_URL)),
+      onOk: () =>
+        masakariApi
+          .deleteSegment(segmentId)
+          .catch(() => {})
+          .finally(() => navigate(LIST_URL)),
     });
   };
 
@@ -215,7 +219,11 @@ function SegmentCreatePage() {
         <Steps current={current} items={steps} style={{ maxWidth: 640, marginBottom: 24 }} />
         {current === 0 ? (
           <Form form={form} layout="vertical" initialValues={segmentValues} style={{ maxWidth: 640 }}>
-            <Form.Item name="segment_name" label={t('Segment Name')} rules={[{ required: true, message: `${t('Please enter/select')} ${t('Segment Name')}!` }]}>
+            <Form.Item
+              name="segment_name"
+              label={t('Segment Name')}
+              rules={[{ required: true, message: `${t('Please enter/select')} ${t('Segment Name')}!` }]}
+            >
               <Input />
             </Form.Item>
             <Form.Item name="recovery_method" label={t('Recovery Method')} rules={[{ required: true }]}>
@@ -271,7 +279,12 @@ export default function SegmentCreate(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = { policy: 'get_images' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Segment') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Segment') })}
+      />
+    );
   }
   return <SegmentCreatePage {...props} />;
 }

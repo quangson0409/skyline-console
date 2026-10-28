@@ -22,7 +22,8 @@ export const fetchTemplates = async ({ isAdmin } = {}) => {
   });
 };
 
-const templatePath = (isAdmin, id) => `/container-infra/${isAdmin ? 'cluster-template-admin' : 'cluster-template'}/detail/${id}`;
+const templatePath = (isAdmin, id) =>
+  `/container-infra/${isAdmin ? 'cluster-template-admin' : 'cluster-template'}/detail/${id}`;
 
 /** Legacy getBaseTemplateColumns */
 export const templateColumns = ({ isAdmin, projectMap, inSelect } = {}) =>

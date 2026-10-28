@@ -161,13 +161,23 @@ export const fetchShareQuota = async () => {
 export function QuotaInfo({ quota = {}, keys = ['shares', 'gigabytes'], wishes = [1, 1] }) {
   const present = keys.filter((k) => quota[k]);
   if (!present.length) return null;
-  return <ModalQuota quotas={shareQuotaItems(quota, present, present.map((k) => wishes[keys.indexOf(k)]))} />;
+  return (
+    <ModalQuota
+      quotas={shareQuotaItems(
+        quota,
+        present,
+        present.map((k) => wishes[keys.indexOf(k)])
+      )}
+    />
+  );
 }
 
 /* ================================================================== key / value list */
 /** legacy updateObjToAddSelectArray */
 export const objToKV = (obj) =>
-  obj && typeof obj === 'object' && !Array.isArray(obj) ? Object.keys(obj).map((key) => ({ key, value: obj[key] })) : [];
+  obj && typeof obj === 'object' && !Array.isArray(obj)
+    ? Object.keys(obj).map((key) => ({ key, value: obj[key] }))
+    : [];
 
 /** legacy updateAddSelectValueToObj */
 export const kvToObj = (arr = []) => {
@@ -392,7 +402,12 @@ export function ResourcePopover({ ids = [], kind = 'network' }) {
   const columns =
     kind === 'network'
       ? [
-          { title: t('Network Name'), dataIndex: 'name', key: 'name', render: (v, r) => <IdNameCell id={r.id} name={v} /> },
+          {
+            title: t('Network Name'),
+            dataIndex: 'name',
+            key: 'name',
+            render: (v, r) => <IdNameCell id={r.id} name={v} />,
+          },
           { title: t('External'), dataIndex: 'router:external', key: 'ext', render: (v) => yesNo(v) },
           { title: t('Shared Network'), dataIndex: 'shared', key: 'shared', render: (v) => yesNo(v) },
           { title: t('Status'), dataIndex: 'status', key: 'status', render: (v) => v || '-' },

@@ -7,7 +7,17 @@ import { glanceApi } from '@/api/glance';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';
-import { KeyValueList, keyValueRule, ipRule, objToKV, kvToObj, getDifFromKV, hasValue, isEqual, fetchNodeDetail } from './helpers';
+import {
+  KeyValueList,
+  keyValueRule,
+  ipRule,
+  objToKV,
+  kvToObj,
+  getDifFromKV,
+  hasValue,
+  isEqual,
+  fetchNodeDetail,
+} from './helpers';
 
 const LIST_PATH = '/compute/baremetal-node-admin';
 const NEED_KEYS = ['cpus', 'memory_mb', 'local_gb', 'cpu_arch'];
@@ -450,11 +460,7 @@ export default function NodeCreate() {
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
       <Breadcrumb
         style={{ marginBottom: 16, fontSize: 13 }}
-        items={[
-          { title: t('Compute') },
-          { title: <Link to={LIST_PATH}>{t('Bare Metal Nodes')}</Link> },
-          { title },
-        ]}
+        items={[{ title: t('Compute') }, { title: <Link to={LIST_PATH}>{t('Bare Metal Nodes')}</Link> }, { title }]}
       />
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>

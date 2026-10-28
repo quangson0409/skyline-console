@@ -40,7 +40,12 @@ export const fetchAvailableComputeHosts = async () => {
   try {
     const segments = (await masakariApi.listSegments())?.segments || [];
     const lists = await Promise.all(
-      segments.map((s) => masakariApi.listHosts(s.uuid).then((r) => r?.hosts || []).catch(() => []))
+      segments.map((s) =>
+        masakariApi
+          .listHosts(s.uuid)
+          .then((r) => r?.hosts || [])
+          .catch(() => [])
+      )
     );
     used = lists.flat().map((h) => h.name);
   } catch {
@@ -100,7 +105,9 @@ export const addHostAction = () => ({
     ];
   },
   onSubmit: ({ segment_name, ...host }, item) =>
-    masakariApi.createHost(item.uuid, { host: { ...host, reserved: !!host.reserved, on_maintenance: !!host.on_maintenance } }),
+    masakariApi.createHost(item.uuid, {
+      host: { ...host, reserved: !!host.reserved, on_maintenance: !!host.on_maintenance },
+    }),
 });
 
 export const deleteSegmentAction = () => ({
@@ -148,7 +155,11 @@ export default function SegmentList() {
       columns={segmentColumns}
       filterParams={[
         { name: 'name', label: t('Name') },
-        { name: 'recovery_method', label: t('Recovery Method'), options: recoveryMethodOptions().map((o) => ({ key: o.value, label: o.label })) },
+        {
+          name: 'recovery_method',
+          label: t('Recovery Method'),
+          options: recoveryMethodOptions().map((o) => ({ key: o.value, label: o.label })),
+        },
         { name: 'service_type', label: t('Service Type') },
         { name: 'project_name', label: t('Project Name') },
       ]}

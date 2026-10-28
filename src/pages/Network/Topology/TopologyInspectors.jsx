@@ -1,18 +1,7 @@
 /** Right drawer inspectors (router, network, load balancer, edge, subnet, VM, WAN). */
 import React, { useMemo } from 'react';
-import {
-  Button,
-  Input,
-  Pagination,
-  Tag,
-  } from 'antd';
-import {
-  ApiOutlined,
-  DisconnectOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  SwapOutlined,
-  } from '@ant-design/icons';
+import { Button, Input, Pagination, Tag } from 'antd';
+import { ApiOutlined, DisconnectOutlined, ReloadOutlined, SearchOutlined, SwapOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
@@ -30,11 +19,7 @@ import {
   editSubnetAction,
   deleteSubnetAction,
 } from '@/pages/Networks/NetworkParts/actions';
-import {
-  editLoadBalancerAction,
-  deleteLoadBalancerAction,
-} from '@/pages/Network/LoadBalancers/actions';
-
+import { editLoadBalancerAction, deleteLoadBalancerAction } from '@/pages/Network/LoadBalancers/actions';
 
 /* ---------------- Right Drawer Sub-Inspectors ---------------- */
 export const PAGE_SIZE = 6;
@@ -56,13 +41,7 @@ export const InspectorWorkloadRow = React.memo(
         padding: '8px 10px',
         borderRadius: 8,
         cursor: 'pointer',
-        background: vm.isError
-          ? isDark
-            ? 'rgba(239, 68, 68, 0.15)'
-            : '#FEF2F2'
-          : isDark
-            ? '#1E293B'
-            : '#FFFFFF',
+        background: vm.isError ? (isDark ? 'rgba(239, 68, 68, 0.15)' : '#FEF2F2') : isDark ? '#1E293B' : '#FFFFFF',
         border: `1px solid ${vm.isError ? '#FCA5A5' : borderCol}`,
       }}
     >
@@ -87,11 +66,7 @@ export const InspectorWorkloadRow = React.memo(
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: vm.isError
-                ? '#EF4444'
-                : vm.isShutoff
-                  ? '#94A3B8'
-                  : '#10B981',
+              background: vm.isError ? '#EF4444' : vm.isShutoff ? '#94A3B8' : '#10B981',
               marginRight: 6,
             }}
           />
@@ -165,10 +140,7 @@ export function RouterInspector({
           </Tag>
         </div>
         <div style={{ marginTop: 8 }}>
-          <Link
-            to={`/network/router/detail/${router.id}`}
-            style={{ fontSize: 13, fontWeight: 600, color: '#0068FF' }}
-          >
+          <Link to={`/network/router/detail/${router.id}`} style={{ fontSize: 13, fontWeight: 600, color: '#0068FF' }}>
             {t('View Full Router Detail')} →
           </Link>
         </div>
@@ -302,10 +274,7 @@ export function RouterInspector({
             {t('Detach Subnet')}
           </Button>
         )}
-        <Button
-          onClick={() => onAction(editRouterAction(), router.raw)}
-          style={{ borderRadius: 7, fontWeight: 600 }}
-        >
+        <Button onClick={() => onAction(editRouterAction(), router.raw)} style={{ borderRadius: 7, fontWeight: 600 }}>
           {t('Edit Router')}
         </Button>
         <Button
@@ -320,15 +289,7 @@ export function RouterInspector({
   );
 }
 
-export function VpcInspector({
-  data,
-  onSelectSubnet,
-  onAction,
-  titleText,
-  subText,
-  borderCol,
-  isDark,
-}) {
+export function VpcInspector({ data, onSelectSubnet, onAction, titleText, subText, borderCol, isDark }) {
   const { vpc, network, subnets, connRouters } = data;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -351,10 +312,7 @@ export function VpcInspector({
           </Tag>
         </div>
         <div style={{ marginTop: 8 }}>
-          <Link
-            to={`/network/networks/detail/${vpc.id}`}
-            style={{ fontSize: 13, fontWeight: 600, color: '#0284C7' }}
-          >
+          <Link to={`/network/networks/detail/${vpc.id}`} style={{ fontSize: 13, fontWeight: 600, color: '#0284C7' }}>
             {t('View Network Details')} →
           </Link>
         </div>
@@ -438,17 +396,13 @@ export function VpcInspector({
       >
         <Button
           type="primary"
-          onClick={() =>
-            onAction(createSubnetAction({ isAdmin: false }, network), network)
-          }
+          onClick={() => onAction(createSubnetAction({ isAdmin: false }, network), network)}
           style={{ borderRadius: 7, fontWeight: 600, background: '#0284C7' }}
         >
           + {t('Create Subnet')}
         </Button>
         <Button
-          onClick={() =>
-            onAction(editNetworkAction({ isAdmin: false }), network)
-          }
+          onClick={() => onAction(editNetworkAction({ isAdmin: false }), network)}
           style={{ borderRadius: 7, fontWeight: 600 }}
         >
           {t('Edit Network')}
@@ -471,17 +425,12 @@ export function LbInspector({ data, onAction, titleText, subText, borderCol, isD
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <div style={{ fontSize: 16.5, fontWeight: 700, color: titleText }}>
-              {lb.name || lb.id.slice(0, 12)}
-            </div>
+            <div style={{ fontSize: 16.5, fontWeight: 700, color: titleText }}>{lb.name || lb.id.slice(0, 12)}</div>
             <div className="font-mono" style={{ fontSize: 12, color: '#7C3AED', marginTop: 2 }}>
               VIP: {lb.vip_address || '-'}
             </div>
           </div>
-          <Tag
-            color={lb.operating_status === 'ONLINE' ? 'success' : 'purple'}
-            style={{ fontWeight: 700 }}
-          >
+          <Tag color={lb.operating_status === 'ONLINE' ? 'success' : 'purple'} style={{ fontWeight: 700 }}>
             {lb.provisioning_status || '-'}
           </Tag>
         </div>
@@ -505,9 +454,7 @@ export function LbInspector({ data, onAction, titleText, subText, borderCol, isD
           </div>
           <div style={{ padding: '8px 10px', borderRadius: 8, border: `1px solid ${borderCol}` }}>
             <div style={{ fontSize: 11, color: subText }}>{t('PROVIDER')}</div>
-            <div style={{ fontSize: 12.5, fontWeight: 600, color: titleText }}>
-              {lb.provider || '-'}
-            </div>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: titleText }}>{lb.provider || '-'}</div>
           </div>
         </div>
       </div>
@@ -521,10 +468,7 @@ export function LbInspector({ data, onAction, titleText, subText, borderCol, isD
           gap: 8,
         }}
       >
-        <Button
-          onClick={() => onAction(editLoadBalancerAction(), lb)}
-          style={{ borderRadius: 7, fontWeight: 600 }}
-        >
+        <Button onClick={() => onAction(editLoadBalancerAction(), lb)} style={{ borderRadius: 7, fontWeight: 600 }}>
           {t('Edit LB')}
         </Button>
         <Button
@@ -539,7 +483,16 @@ export function LbInspector({ data, onAction, titleText, subText, borderCol, isD
   );
 }
 
-export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset, titleText, subText, borderCol, isDark }) {
+export function EdgeInspector({
+  data,
+  onDeleteEdge,
+  onResetEdgeOffset,
+  hasOffset,
+  titleText,
+  subText,
+  borderCol,
+  isDark,
+}) {
   const { edge, srcName, srcKind, tgtName, tgtKind } = data;
   const isSdn = edge.isSdn;
   return (
@@ -553,9 +506,7 @@ export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: titleText }}>
-              {t('Network Connection Link')}
-            </div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: titleText }}>{t('Network Connection Link')}</div>
             <div style={{ fontSize: 12, color: subText, marginTop: 2 }}>
               {edge.kind === 'router-subnet'
                 ? t('L3 Router Interface Link')
@@ -594,9 +545,7 @@ export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset
           <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', letterSpacing: '0.04em' }}>
             {t('Source Endpoint')}: {srcKind}
           </div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>
-            {srcName}
-          </div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>{srcName}</div>
         </div>
 
         {/* Center Arrow Indicator */}
@@ -626,9 +575,7 @@ export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset
           <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', letterSpacing: '0.04em' }}>
             {t('Target Endpoint')}: {tgtKind}
           </div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>
-            {tgtName}
-          </div>
+          <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>{tgtName}</div>
         </div>
 
         {/* Pill IP detail */}
@@ -644,13 +591,8 @@ export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>
-              {t('Assigned Address')}:
-            </span>
-            <span
-              className="font-mono"
-              style={{ fontSize: 13, fontWeight: 700, color: '#0052CC' }}
-            >
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>{t('Assigned Address')}:</span>
+            <span className="font-mono" style={{ fontSize: 13, fontWeight: 700, color: '#0052CC' }}>
               {edge.pillText}
             </span>
           </div>
@@ -658,7 +600,9 @@ export function EdgeInspector({ data, onDeleteEdge, onResetEdgeOffset, hasOffset
       </div>
 
       {/* Connection Action Bar */}
-      <div style={{ padding: 14, borderTop: `1px solid ${borderCol}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div
+        style={{ padding: 14, borderTop: `1px solid ${borderCol}`, display: 'flex', flexDirection: 'column', gap: 8 }}
+      >
         {hasOffset && (
           <Button
             block
@@ -703,10 +647,7 @@ export function SubnetInspector({
   const filteredVms = useMemo(
     () =>
       attachedVms.filter(
-        (v) =>
-          !q ||
-          v.name.toLowerCase().includes(q) ||
-          v.fixedAddresses.some((ip) => ip.toLowerCase().includes(q))
+        (v) => !q || v.name.toLowerCase().includes(q) || v.fixedAddresses.some((ip) => ip.toLowerCase().includes(q))
       ),
     [attachedVms, q]
   );
@@ -742,9 +683,7 @@ export function SubnetInspector({
               size="small"
               type="primary"
               icon={<ApiOutlined />}
-              onClick={() =>
-                onOpenSdnModal({ linkKind: 'vm-subnet', subnetId: subnet.id })
-              }
+              onClick={() => onOpenSdnModal({ linkKind: 'vm-subnet', subnetId: subnet.id })}
               style={{ borderRadius: 6, fontSize: 12, fontWeight: 600, background: '#0068FF' }}
             >
               + {t('Connect VM (SDN)')}
@@ -821,18 +760,14 @@ export function SubnetInspector({
         }}
       >
         <Button
-          onClick={() =>
-            onAction(editSubnetAction({ isAdmin: false }), subnet.raw || subnet)
-          }
+          onClick={() => onAction(editSubnetAction({ isAdmin: false }), subnet.raw || subnet)}
           style={{ borderRadius: 7, fontWeight: 600 }}
         >
           {t('Edit Subnet')}
         </Button>
         <Button
           danger
-          onClick={() =>
-            onAction(deleteSubnetAction({ isAdmin: false }), subnet.raw || subnet)
-          }
+          onClick={() => onAction(deleteSubnetAction({ isAdmin: false }), subnet.raw || subnet)}
           style={{ borderRadius: 7, fontWeight: 600 }}
         >
           {t('Delete Subnet')}
@@ -842,15 +777,7 @@ export function SubnetInspector({
   );
 }
 
-export function VmInspector({
-  data,
-  onSelectSubnet,
-  onOpenSdnModal,
-  titleText,
-  subText,
-  borderCol,
-  isDark,
-}) {
+export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, subText, borderCol, isDark }) {
   const { vm, attachedSubnets } = data;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -869,10 +796,7 @@ export function VmInspector({
           UUID: {vm.id}
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Link
-            to={`/compute/instance/detail/${vm.id}`}
-            style={{ fontSize: 13, fontWeight: 600, color: '#0068FF' }}
-          >
+          <Link to={`/compute/instance/detail/${vm.id}`} style={{ fontSize: 13, fontWeight: 600, color: '#0068FF' }}>
             {t('Open Instance Detail')} →
           </Link>
           {onOpenSdnModal && (
@@ -914,7 +838,9 @@ export function VmInspector({
                 fontWeight: 600,
               }}
             >
-              {t('This instance has no NIC attached. Drag its SDN port to a Subnet or click "+ Connect SDN NIC" above.')}
+              {t(
+                'This instance has no NIC attached. Drag its SDN port to a Subnet or click "+ Connect SDN NIC" above.'
+              )}
             </div>
           )}
           {vm.fixedAddresses.map((ip) => (

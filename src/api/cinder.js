@@ -154,8 +154,7 @@ export const cinderApi = {
   deleteVolumeTypeExtraSpec: (id, key) =>
     apiClient.delete(`${p()}/types/${id}/extra_specs/${encodeURIComponent(key)}`, vh()),
   getVolumeTypeEncryption: (id) => apiClient.get(`${p()}/types/${id}/encryption`, vh()),
-  createVolumeTypeEncryption: (id, data) =>
-    apiClient.post(`${p()}/types/${id}/encryption`, { encryption: data }, vh()),
+  createVolumeTypeEncryption: (id, data) => apiClient.post(`${p()}/types/${id}/encryption`, { encryption: data }, vh()),
   deleteVolumeTypeEncryption: (id, encryptionId) =>
     apiClient.delete(`${p()}/types/${id}/encryption/${encryptionId}`, vh()),
 
@@ -189,7 +188,8 @@ export default cinderApi;
 const extConfig = { paramsSerializer: { indexes: null } };
 Object.assign(cinderApi, {
   /** skyline /extension/volumes (limit, marker, sort_keys, sort_dirs, all_projects, filters) -> count */
-  listVolumesExtensionPage: (params) => getPage(`${SKYLINE_EXT}/volumes`, { key: 'volumes', params, config: extConfig }),
+  listVolumesExtensionPage: (params) =>
+    getPage(`${SKYLINE_EXT}/volumes`, { key: 'volumes', params, config: extConfig }),
   /** skyline /extension/volume_snapshots */
   listSnapshotsExtensionPage: (params) =>
     getPage(`${SKYLINE_EXT}/volume_snapshots`, { key: 'volume_snapshots', params, config: extConfig }),

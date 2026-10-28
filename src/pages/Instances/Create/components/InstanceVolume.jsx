@@ -49,7 +49,11 @@ export default function InstanceVolume({ value = {}, onChange, options = [], min
         />
         <span style={{ color: token.colorTextSecondary }}>GiB</span>
         {showDelete ? (
-          <Checkbox checked={deleteType === 1} onChange={() => emit({ deleteType: 1 - (deleteType || 0) })} style={{ marginLeft: 8 }}>
+          <Checkbox
+            checked={deleteType === 1}
+            onChange={() => emit({ deleteType: 1 - (deleteType || 0) })}
+            style={{ marginLeft: 8 }}
+          >
             {t('Delete with the instance')}
           </Checkbox>
         ) : null}

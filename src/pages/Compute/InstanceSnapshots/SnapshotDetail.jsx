@@ -51,7 +51,12 @@ const InstanceCard = ({ detail }) => {
           value: serverId,
           render: () => {
             if (!serverId) return '-';
-            if (serverName) return <Link to={`/compute/instance${isAdminPage ? '-admin' : ''}/detail/${serverId}?tab=snapshots`}>{serverName}</Link>;
+            if (serverName)
+              return (
+                <Link to={`/compute/instance${isAdminPage ? '-admin' : ''}/detail/${serverId}?tab=snapshots`}>
+                  {serverName}
+                </Link>
+              );
             return serverId;
           },
         },

@@ -49,57 +49,63 @@ export function useFlavors() {
     fetchFlavors();
   }, [fetchFlavors]);
 
-  const createFlavor = useCallback(async (values) => {
-    try {
-      if (isLiveApi) {
-        await novaApi.createFlavor({
-          flavor: {
+  const createFlavor = useCallback(
+    async (values) => {
+      try {
+        if (isLiveApi) {
+          await novaApi.createFlavor({
+            flavor: {
+              name: values.name,
+              vcpus: values.vcpus,
+              ram: values.ram,
+              disk: values.disk,
+              'os-flavor-access:is_public': values.isPublic ?? true,
+            },
+          });
+          message.success(t('Flavor {name} created on OpenStack Nova!', { name: values.name }));
+          await fetchFlavors();
+        } else {
+          const newFlavor = {
+            key: String(Date.now()),
+            id: String(flavors.length + 1),
             name: values.name,
             vcpus: values.vcpus,
             ram: values.ram,
             disk: values.disk,
-            'os-flavor-access:is_public': values.isPublic ?? true,
-          },
-        });
-        message.success(t('Flavor {name} created on OpenStack Nova!', { name: values.name }));
-        await fetchFlavors();
-      } else {
-        const newFlavor = {
-          key: String(Date.now()),
-          id: String(flavors.length + 1),
-          name: values.name,
-          vcpus: values.vcpus,
-          ram: values.ram,
-          disk: values.disk,
-          swap: 0,
-          isPublic: values.isPublic ?? true,
-        };
-        setFlavors((prev) => [...prev, newFlavor]);
-        message.success(t('Flavor {name} created successfully!', { name: values.name }));
+            swap: 0,
+            isPublic: values.isPublic ?? true,
+          };
+          setFlavors((prev) => [...prev, newFlavor]);
+          message.success(t('Flavor {name} created successfully!', { name: values.name }));
+        }
+        return true;
+      } catch (err) {
+        message.error(t('Failed to create flavor: {msg}', { msg: err.message }));
+        return false;
       }
-      return true;
-    } catch (err) {
-      message.error(t('Failed to create flavor: {msg}', { msg: err.message }));
-      return false;
-    }
-  }, [isLiveApi, flavors, fetchFlavors]);
+    },
+    [isLiveApi, flavors, fetchFlavors]
+  );
 
-  const deleteFlavor = useCallback(async (id) => {
-    try {
-      if (isLiveApi) {
-        await novaApi.deleteFlavor(id);
-        message.success(t('Flavor deleted from OpenStack Nova!'));
-        await fetchFlavors();
-      } else {
-        setFlavors((prev) => prev.filter((f) => f.id !== id));
-        message.success(t('Flavor deleted successfully!'));
+  const deleteFlavor = useCallback(
+    async (id) => {
+      try {
+        if (isLiveApi) {
+          await novaApi.deleteFlavor(id);
+          message.success(t('Flavor deleted from OpenStack Nova!'));
+          await fetchFlavors();
+        } else {
+          setFlavors((prev) => prev.filter((f) => f.id !== id));
+          message.success(t('Flavor deleted successfully!'));
+        }
+        return true;
+      } catch (err) {
+        message.error(t('Failed to delete flavor: {msg}', { msg: err.message }));
+        return false;
       }
-      return true;
-    } catch (err) {
-      message.error(t('Failed to delete flavor: {msg}', { msg: err.message }));
-      return false;
-    }
-  }, [isLiveApi, fetchFlavors]);
+    },
+    [isLiveApi, fetchFlavors]
+  );
 
   return {
     flavors,

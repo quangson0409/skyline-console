@@ -3,10 +3,24 @@ import { Card, Col, Row, Table, Tooltip } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
-import ResourcePage, { formatTime, timeColumn, textColumn, yesNo, CopyText, IdNameCell } from '@/components/ResourcePage';
+import ResourcePage, {
+  formatTime,
+  timeColumn,
+  textColumn,
+  yesNo,
+  CopyText,
+  IdNameCell,
+} from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { filterTabsByPolicy } from '../_shared';
-import { powerState, provisioningState, fetchNodeDetail, fetchNodePorts, fetchNodePortGroups, yesNoText } from './helpers';
+import {
+  powerState,
+  provisioningState,
+  fetchNodeDetail,
+  fetchNodePorts,
+  fetchNodePortGroups,
+  yesNoText,
+} from './helpers';
 import {
   nodeRowActions,
   createPortAction,
@@ -24,8 +38,7 @@ const show = (v) => {
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
-const objItems = (obj) =>
-  isObj(obj) ? Object.keys(obj).map((key) => ({ label: key, value: show(obj[key]) })) : [];
+const objItems = (obj) => (isObj(obj) ? Object.keys(obj).map((key) => ({ label: key, value: show(obj[key]) })) : []);
 
 /** legacy Detail/BaseDetail: left cards + validate (Interface Info) card */
 const BaseInfoTab = ({ detail }) => {
@@ -193,16 +206,18 @@ export default function NodeDetail() {
         { label: t('Driver'), value: d.driver },
         { label: t('Created At'), value: formatTime(d.created_at) },
       ]}
-      tabs={(d) => filterTabsByPolicy([
-        { key: 'base', label: t('Base Info'), render: () => <BaseInfoTab detail={d} /> },
-        { key: 'ports', label: t('Ports'), policy: 'baremetal:port:get', render: () => <PortTab detail={d} /> },
-        {
-          key: 'portGroups',
-          label: t('Port Groups'),
-          policy: 'baremetal:portgroup:get',
-          render: () => <PortGroupTab detail={d} />,
-        },
-      ])}
+      tabs={(d) =>
+        filterTabsByPolicy([
+          { key: 'base', label: t('Base Info'), render: () => <BaseInfoTab detail={d} /> },
+          { key: 'ports', label: t('Ports'), policy: 'baremetal:port:get', render: () => <PortTab detail={d} /> },
+          {
+            key: 'portGroups',
+            label: t('Port Groups'),
+            policy: 'baremetal:portgroup:get',
+            render: () => <PortGroupTab detail={d} />,
+          },
+        ])
+      }
       actions={() => nodeRowActions(navigate)}
     />
   );

@@ -46,8 +46,7 @@ export const designateApi = {
   listZones: (params = {}, { allProjects = false } = {}) =>
     listAll(`${base()}/zones`, 'zones', params, projectHeaders(allProjects)),
 
-  getZone: (id, { allProjects = false } = {}) =>
-    apiClient.get(`${base()}/zones/${id}`, projectHeaders(allProjects)),
+  getZone: (id, { allProjects = false } = {}) => apiClient.get(`${base()}/zones/${id}`, projectHeaders(allProjects)),
 
   createZone: (body) => apiClient.post(`${base()}/zones`, body),
 
@@ -62,30 +61,23 @@ export const designateApi = {
   getRecordset: (zoneId, id, { allProjects = false } = {}) =>
     apiClient.get(`${base()}/zones/${zoneId}/recordsets/${id}`, projectHeaders(allProjects)),
 
-  createRecordset: (zoneId, body) =>
-    apiClient.post(`${base()}/zones/${zoneId}/recordsets`, body),
+  createRecordset: (zoneId, body) => apiClient.post(`${base()}/zones/${zoneId}/recordsets`, body),
 
   /** legacy client.update -> PUT */
-  updateRecordset: (zoneId, id, body) =>
-    apiClient.put(`${base()}/zones/${zoneId}/recordsets/${id}`, body),
+  updateRecordset: (zoneId, id, body) => apiClient.put(`${base()}/zones/${zoneId}/recordsets/${id}`, body),
 
-  deleteRecordset: (zoneId, id) =>
-    apiClient.delete(`${base()}/zones/${zoneId}/recordsets/${id}`),
+  deleteRecordset: (zoneId, id) => apiClient.delete(`${base()}/zones/${zoneId}/recordsets/${id}`),
 
   // ---- Reverse DNS (PTR of floating IPs) ----
-  listReverseFloatingips: () =>
-    apiClient.get(`${base()}/reverse/floatingips`).then((r) => r?.floatingips || []),
+  listReverseFloatingips: () => apiClient.get(`${base()}/reverse/floatingips`).then((r) => r?.floatingips || []),
 
   /** id format: "<region>:<floatingip_id>" */
-  getReverseFloatingip: (id) =>
-    apiClient.get(`${base()}/reverse/floatingips/${id}`, { headers: JSON_HEADERS }),
+  getReverseFloatingip: (id) => apiClient.get(`${base()}/reverse/floatingips/${id}`, { headers: JSON_HEADERS }),
 
-  setReverse: (id, body) =>
-    apiClient.patch(`${base()}/reverse/floatingips/${id}`, body, { headers: JSON_HEADERS }),
+  setReverse: (id, body) => apiClient.patch(`${base()}/reverse/floatingips/${id}`, body, { headers: JSON_HEADERS }),
 
   unsetReverse: (id) =>
-    apiClient
-      .patch(`${base()}/reverse/floatingips/${id}`, { ptrdname: null }, { headers: JSON_HEADERS }),
+    apiClient.patch(`${base()}/reverse/floatingips/${id}`, { ptrdname: null }, { headers: JSON_HEADERS }),
 };
 
 export default designateApi;

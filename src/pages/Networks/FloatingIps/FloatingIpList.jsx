@@ -75,8 +75,21 @@ export const fetchFloatingIps = async ({ isAdmin, projectId, params = {} } = {})
  * fetchDataByCurrentProject) and the filters; resource / QoS names resolved for the page rows only.
  * Neutron returns no count -> "has next" paging (floatingips_links).
  */
-export const fetchFloatingIpsPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
-  const params = { ...pageParams({ limit, marker }), ...filters, ...extraParams, ...sortParams('neutron', sortKey, sortDir) };
+export const fetchFloatingIpsPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...filters,
+    ...extraParams,
+    ...sortParams('neutron', sortKey, sortDir),
+  };
   if (!ctx.isAdmin && ctx.projectId && !params.project_id) params.project_id = ctx.projectId;
   const res = await neutronApi.listPage('floatingips', 'floatingips', params);
   let items = res.items;

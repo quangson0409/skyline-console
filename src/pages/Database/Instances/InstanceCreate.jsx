@@ -66,7 +66,9 @@ function InstanceCreatePage() {
   const showQuota = hasAdminOnlyRole;
 
   useEffect(() => {
-    fetchDatastores().then(setDatastores).catch(() => setDatastores([]));
+    fetchDatastores()
+      .then(setDatastores)
+      .catch(() => setDatastores([]));
     novaApi
       .listAvailabilityZones()
       .then((res) =>
@@ -97,7 +99,11 @@ function InstanceCreatePage() {
       if (left === undefined || left === -1) return '';
       if (left <= 0) return t('Quota: Insufficient { name } quota to create resources.', { name });
       if (input > left) {
-        return t('Insufficient {name} quota to create resources (left { quota }, input { input }).', { name, quota: left, input });
+        return t('Insufficient {name} quota to create resources (left { quota }, input { input }).', {
+          name,
+          quota: left,
+          input,
+        });
       }
       return '';
     };
@@ -198,7 +204,11 @@ function InstanceCreatePage() {
   return (
     <WizardShell
       title={t('Create Database Instance')}
-      breadcrumb={[{ title: t('Databases') }, listCrumb(LIST_URL, t('Database Instances')), { title: t('Create Database Instance') }]}
+      breadcrumb={[
+        { title: t('Databases') },
+        listCrumb(LIST_URL, t('Database Instances')),
+        { title: t('Create Database Instance') },
+      ]}
       steps={steps}
       current={current}
       footerLeft={errorMsg ? <Badge status="error" text={errorMsg} style={{ maxWidth: 600 }} /> : null}
@@ -215,7 +225,12 @@ function InstanceCreatePage() {
         {/* Step 1: Details */}
         <div style={show(0)}>
           {projectItem}
-          <Form.Item name="zone" label={t('Availability Zone')} rules={[requiredRule(t('Availability Zone'))]} wrapperCol={narrowWrapper}>
+          <Form.Item
+            name="zone"
+            label={t('Availability Zone')}
+            rules={[requiredRule(t('Availability Zone'))]}
+            wrapperCol={narrowWrapper}
+          >
             <Select options={zones} placeholder={t('Please select')} showSearch />
           </Form.Item>
           <Form.Item
@@ -226,11 +241,21 @@ function InstanceCreatePage() {
           >
             <Input />
           </Form.Item>
-          <Form.Item name="size" label={t('Database Disk (GiB)')} rules={[requiredRule(t('Database Disk (GiB)'))]} wrapperCol={narrowWrapper}>
+          <Form.Item
+            name="size"
+            label={t('Database Disk (GiB)')}
+            rules={[requiredRule(t('Database Disk (GiB)'))]}
+            wrapperCol={narrowWrapper}
+          >
             <InputNumber min={1} precision={0} placeholder={t('Size')} style={{ width: '100%' }} />
           </Form.Item>
           <FormDivider />
-          <Form.Item name="datastore_type" label={t('Datastore Type')} rules={[requiredRule(t('Datastore Type'))]} wrapperCol={narrowWrapper}>
+          <Form.Item
+            name="datastore_type"
+            label={t('Datastore Type')}
+            rules={[requiredRule(t('Datastore Type'))]}
+            wrapperCol={narrowWrapper}
+          >
             <Select
               options={datastoreOptions(datastores)}
               placeholder={t('Please select')}
@@ -246,7 +271,13 @@ function InstanceCreatePage() {
             <Select options={versionOptions(datastores, datastoreType)} placeholder={t('Please select')} />
           </Form.Item>
           <FormDivider />
-          <Form.Item name="flavor" label={t('Database Flavor')} required rules={[selectTableRule(t('Database Flavor'))]} wrapperCol={tableWrapper}>
+          <Form.Item
+            name="flavor"
+            label={t('Database Flavor')}
+            required
+            rules={[selectTableRule(t('Database Flavor'))]}
+            wrapperCol={tableWrapper}
+          >
             <FlavorSelectTable />
           </Form.Item>
           <Form.Item
@@ -271,7 +302,13 @@ function InstanceCreatePage() {
         {/* Step 2: Networking */}
         <div style={show(1)}>
           {projectItem}
-          <Form.Item name="network" label={t('Network')} required rules={[selectTableRule(t('Network'))]} wrapperCol={tableWrapper}>
+          <Form.Item
+            name="network"
+            label={t('Network')}
+            required
+            rules={[selectTableRule(t('Network'))]}
+            wrapperCol={tableWrapper}
+          >
             <NetworkSelectTable hasAdminRole={hasAdminRole} />
           </Form.Item>
         </div>
@@ -295,7 +332,12 @@ function InstanceCreatePage() {
           >
             <Input maxLength={16} />
           </Form.Item>
-          <Form.Item name="password" label={t('Password')} rules={[requiredRule(t('Password')), passwordRule()]} wrapperCol={narrowWrapper}>
+          <Form.Item
+            name="password"
+            label={t('Password')}
+            rules={[requiredRule(t('Password')), passwordRule()]}
+            wrapperCol={narrowWrapper}
+          >
             <Input.Password autoComplete="new-password" />
           </Form.Item>
           <Form.Item
@@ -327,7 +369,12 @@ export default function InstanceCreate(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = { policy: 'instance:create' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Database Instance') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Database Instance') })}
+      />
+    );
   }
   return <InstanceCreatePage {...props} />;
 }

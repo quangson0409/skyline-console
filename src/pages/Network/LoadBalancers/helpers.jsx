@@ -246,7 +246,11 @@ export const fetchLoadBalancersPage = async ({ ctx = {}, limit, marker, filters 
 
 /** legacy Listener container isFilterByBackend: /lbaas/listeners?loadbalancer_id&limit&marker + name filter */
 export const fetchListenersPage = async ({ lbId, limit, marker, filters = {} } = {}) => {
-  const res = await octaviaApi.listPage('listeners', { ...pageParams({ limit, marker }), ...filters, loadbalancer_id: lbId });
+  const res = await octaviaApi.listPage('listeners', {
+    ...pageParams({ limit, marker }),
+    ...filters,
+    loadbalancer_id: lbId,
+  });
   return {
     ...res,
     items: res.items
@@ -262,9 +266,17 @@ export const fetchLoadBalancerDetail = async (id) => {
   const [withFip] = await attachFips([lb]);
   const [network, subnet, flavor] = await Promise.all([
     lb.vip_network_id
-      ? neutronApi.getNetwork(lb.vip_network_id).then((r) => r?.network).catch(() => null)
+      ? neutronApi
+          .getNetwork(lb.vip_network_id)
+          .then((r) => r?.network)
+          .catch(() => null)
       : null,
-    lb.vip_subnet_id ? neutronApi.getSubnet(lb.vip_subnet_id).then((r) => r?.subnet).catch(() => null) : null,
+    lb.vip_subnet_id
+      ? neutronApi
+          .getSubnet(lb.vip_subnet_id)
+          .then((r) => r?.subnet)
+          .catch(() => null)
+      : null,
     lb.flavor_id
       ? apiClient
           .get(`${serviceBase('octavia')}/lbaas/flavors/${lb.flavor_id}`)
@@ -405,7 +417,9 @@ const listenerUsage = (ref, listeners) => {
   const used = listeners.filter((ls) =>
     [ls.default_tls_container_ref, ls.client_ca_tls_container_ref, ...(ls.sni_container_refs || [])].includes(ref)
   );
-  return used.length ? used.map((ls) => ({ id: ls.id, name: ls.name, lb: (ls.loadbalancers || [])[0]?.id })) : undefined;
+  return used.length
+    ? used.map((ls) => ({ id: ls.id, name: ls.name, lb: (ls.loadbalancers || [])[0]?.id }))
+    : undefined;
 };
 
 const allListeners = () => safeList(octaviaApi.listListeners(), 'listeners');
@@ -413,8 +427,13 @@ const allListeners = () => safeList(octaviaApi.listListeners(), 'listeners');
 /** CA certificates (legacy SecretsStore.fetchList({ mode: 'CA' })) - empty when barbican is unavailable */
 export const fetchCaSecrets = async () => {
   try {
-    const [secrets, listeners] = await Promise.all([listAllBarbican('secrets', 'secrets', { mode: 'CA' }), allListeners()]);
-    return secrets.map(mapSecret).map((it) => ({ ...it, mode: it.mode || 'CA', listener: listenerUsage(it.secret_ref, listeners) }));
+    const [secrets, listeners] = await Promise.all([
+      listAllBarbican('secrets', 'secrets', { mode: 'CA' }),
+      allListeners(),
+    ]);
+    return secrets
+      .map(mapSecret)
+      .map((it) => ({ ...it, mode: it.mode || 'CA', listener: listenerUsage(it.secret_ref, listeners) }));
   } catch {
     return [];
   }

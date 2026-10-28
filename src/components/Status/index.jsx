@@ -37,16 +37,7 @@ const processingKeys = [
   'progress',
 ];
 
-const errorKeys = [
-  'error_deleting',
-  'failed',
-  'failure',
-  'firing',
-  'power off',
-  'error',
-  'offline',
-  'refuse',
-];
+const errorKeys = ['error_deleting', 'failed', 'failure', 'firing', 'power off', 'error', 'offline', 'refuse'];
 
 const getStatusBadge = (key = '') => {
   const lower = String(key).toLowerCase();
@@ -88,10 +79,10 @@ export default function Status({ status = 'active', text, style = {} }) {
             badgeStatus === 'success'
               ? '#16a34a'
               : badgeStatus === 'error'
-              ? '#ef4444'
-              : badgeStatus === 'processing'
-              ? '#0284c7'
-              : '#64748b',
+                ? '#ef4444'
+                : badgeStatus === 'processing'
+                  ? '#0284c7'
+                  : '#64748b',
         }}
       >
         {displayText}

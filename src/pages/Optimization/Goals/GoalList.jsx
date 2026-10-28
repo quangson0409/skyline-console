@@ -52,7 +52,11 @@ export default function GoalList() {
                     title: t('Goal Name'),
                     dataIndex: 'name',
                     key: 'name',
-                    render: (n) => <Tag color="blue" style={{ fontWeight: 600 }}>{n}</Tag>,
+                    render: (n) => (
+                      <Tag color="blue" style={{ fontWeight: 600 }}>
+                        {n}
+                      </Tag>
+                    ),
                   },
                   {
                     title: t('Display Name'),
@@ -82,7 +86,11 @@ export default function GoalList() {
                     title: t('Strategy Name'),
                     dataIndex: 'name',
                     key: 'name',
-                    render: (n) => <Tag color="cyan" style={{ fontWeight: 600 }}>{n}</Tag>,
+                    render: (n) => (
+                      <Tag color="cyan" style={{ fontWeight: 600 }}>
+                        {n}
+                      </Tag>
+                    ),
                   },
                   {
                     title: t('Display Name'),
@@ -100,9 +108,12 @@ export default function GoalList() {
                     title: t('Parameters Specification'),
                     dataIndex: 'parameters_spec',
                     key: 'parameters_spec',
-                    render: (spec) => (spec && Object.keys(spec).length ? (
-                      <pre style={{ margin: 0, fontSize: 11 }}>{JSON.stringify(spec, null, 2)}</pre>
-                    ) : '-'),
+                    render: (spec) =>
+                      spec && Object.keys(spec).length ? (
+                        <pre style={{ margin: 0, fontSize: 11 }}>{JSON.stringify(spec, null, 2)}</pre>
+                      ) : (
+                        '-'
+                      ),
                   },
                 ]}
               />

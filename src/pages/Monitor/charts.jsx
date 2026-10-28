@@ -71,7 +71,14 @@ const Legend = ({ items }) => (
 );
 
 /** Multi-series time line chart. data = [{ x: unixSeconds, y, type }] */
-export function LineChart({ data = [], height = 260, yFormatter = defaultFormat, spanMs = 3600000, xFormatter, tooltipXFormatter }) {
+export function LineChart({
+  data = [],
+  height = 260,
+  yFormatter = defaultFormat,
+  spanMs = 3600000,
+  xFormatter,
+  tooltipXFormatter,
+}) {
   const { token } = theme.useToken();
   const colors = useSeriesColors();
   const [ref, width] = useWidth();
@@ -166,9 +173,24 @@ export function LineChart({ data = [], height = 260, yFormatter = defaultFormat,
         ))}
         {hover !== null ? (
           <g>
-            <line x1={sx(hover)} x2={sx(hover)} y1={pad.t} y2={pad.t + innerH} stroke={token.colorTextQuaternary} strokeDasharray="3 3" />
+            <line
+              x1={sx(hover)}
+              x2={sx(hover)}
+              y1={pad.t}
+              y2={pad.t + innerH}
+              stroke={token.colorTextQuaternary}
+              strokeDasharray="3 3"
+            />
             {hoverRows.map((r) => (
-              <circle key={r.name} cx={sx(hover)} cy={sy(r.point.y)} r={4} fill={r.color} stroke={token.colorBgContainer} strokeWidth={2} />
+              <circle
+                key={r.name}
+                cx={sx(hover)}
+                cy={sy(r.point.y)}
+                r={4}
+                fill={r.color}
+                stroke={token.colorBgContainer}
+                strokeWidth={2}
+              />
             ))}
           </g>
         ) : null}
@@ -189,7 +211,9 @@ export function LineChart({ data = [], height = 260, yFormatter = defaultFormat,
             zIndex: 2,
           }}
         >
-          <div style={{ color: token.colorTextSecondary, marginBottom: 4 }}>{tooltipXFormatter ? tooltipXFormatter(hover) : formatFullTime(hover)}</div>
+          <div style={{ color: token.colorTextSecondary, marginBottom: 4 }}>
+            {tooltipXFormatter ? tooltipXFormatter(hover) : formatFullTime(hover)}
+          </div>
           {hoverRows.map((r) => (
             <div key={r.name} style={{ display: 'flex', alignItems: 'center', gap: 6, color: token.colorText }}>
               <span style={{ width: 8, height: 8, borderRadius: 2, background: r.color }} />
@@ -288,7 +312,16 @@ export function DonutChart({ data = [], height = 160, colorMap = {} }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
       <svg width={size} height={size} role="img">
-        {total === 0 ? <circle cx={cx} cy={cy} r={(r + inner) / 2} fill="none" stroke={token.colorBorderSecondary} strokeWidth={r - inner} /> : null}
+        {total === 0 ? (
+          <circle
+            cx={cx}
+            cy={cy}
+            r={(r + inner) / 2}
+            fill="none"
+            stroke={token.colorBorderSecondary}
+            strokeWidth={r - inner}
+          />
+        ) : null}
         {arcs
           .filter((a) => a.end > a.start)
           .map((a) => (
@@ -296,7 +329,14 @@ export function DonutChart({ data = [], height = 160, colorMap = {} }) {
               <path d={arcPath(a.start, a.end)} fill={a.color} stroke={token.colorBgContainer} strokeWidth={2} />
             </Tooltip>
           ))}
-        <text x={cx} y={cy + 8} textAnchor="middle" fontSize={Math.max(16, size / 6)} fontWeight={600} fill={token.colorText}>
+        <text
+          x={cx}
+          y={cy + 8}
+          textAnchor="middle"
+          fontSize={Math.max(16, size / 6)}
+          fontWeight={600}
+          fill={token.colorText}
+        >
           {Number(total.toFixed(2))}
         </text>
       </svg>
@@ -414,7 +454,13 @@ function ChartModalContent({ ctx, chartProps }) {
   );
 }
 
-export function MonitorPanel({ renderTimeRangeSelect = true, renderNodeSelect = true, fetchNodes, nodeKey = 'instance', children }) {
+export function MonitorPanel({
+  renderTimeRangeSelect = true,
+  renderNodeSelect = true,
+  fetchNodes,
+  nodeKey = 'instance',
+  children,
+}) {
   const { t } = useTranslation();
   const [groupIndex, setGroupIndex] = useState(0);
   const [range, setRange] = useState(() => getRange(0));
@@ -456,7 +502,11 @@ export function MonitorPanel({ renderTimeRangeSelect = true, renderNodeSelect = 
 
   return (
     <MonitorContext.Provider value={ctx}>
-      <Card variant="borderless" style={{ borderRadius: 8, marginBottom: 16 }} styles={{ body: { padding: '12px 16px' } }}>
+      <Card
+        variant="borderless"
+        style={{ borderRadius: 8, marginBottom: 16 }}
+        styles={{ body: { padding: '12px 16px' } }}
+      >
         <Space wrap size={[12, 8]}>
           <Tooltip title={t('Refresh')}>
             <Button icon={<SyncOutlined />} onClick={refresh} />
@@ -504,7 +554,10 @@ export function MonitorPanel({ renderTimeRangeSelect = true, renderNodeSelect = 
 export function MonitorPage({ title, description, breadcrumb, children, extra }) {
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={(breadcrumb || [title]).map((c) => ({ title: c }))} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={(breadcrumb || [title]).map((c) => ({ title: c }))}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
@@ -556,7 +609,17 @@ export function useMetric({ metricKey, requestType = 'current', params, format, 
 }
 
 export const BigNumber = ({ children, color, height = 100 }) => (
-  <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 600, color }}>
+  <div
+    style={{
+      height,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 24,
+      fontWeight: 600,
+      color,
+    }}
+  >
     {children}
   </div>
 );
@@ -575,7 +638,7 @@ export function StatCard({ title, metricKey, requestType = 'current', params, fo
       styles={{ body: { minHeight: height + 24 } }}
       loading={loading}
     >
-      {render ? render(safe) : <BigNumber height={height}>{Array.isArray(safe) ? safe[0]?.y ?? 0 : 0}</BigNumber>}
+      {render ? render(safe) : <BigNumber height={height}>{Array.isArray(safe) ? (safe[0]?.y ?? 0) : 0}</BigNumber>}
     </Card>
   );
 }
@@ -630,7 +693,13 @@ export function ChartCard({
       extra={
         <Space size={4}>
           {devices.length ? (
-            <Select size="small" value={current} style={{ width: 150 }} onChange={setDevice} options={devices.map((d) => ({ value: d, label: d }))} />
+            <Select
+              size="small"
+              value={current}
+              style={{ width: 150 }}
+              onChange={setDevice}
+              options={devices.map((d) => ({ value: d, label: d }))}
+            />
           ) : null}
           {!isModal ? (
             <Tooltip title={t('Full Screen')}>

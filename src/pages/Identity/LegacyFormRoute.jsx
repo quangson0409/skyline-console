@@ -32,8 +32,7 @@ export default function LegacyFormRoute({ list: List, listPath, action: makeActi
         }
         const formItems =
           typeof action.getFormItems === 'function' ? await action.getFormItems(item) : action.formItems || [];
-        const initialValues =
-          typeof action.getDefaultValues === 'function' ? await action.getDefaultValues(item) : {};
+        const initialValues = typeof action.getDefaultValues === 'function' ? await action.getDefaultValues(item) : {};
         if (alive) setModal({ action, item, formItems, initialValues });
       } catch (err) {
         if (!alive) return;

@@ -36,7 +36,10 @@ const statusWithReason = (title, dataIndex, map, showReasonWhenEnabled = true) =
   dataIndex,
   key: dataIndex,
   render: (value, r) => {
-    const tip = r.disabled_reason && (showReasonWhenEnabled || value !== 'enabled') ? `${t('Reason: ')} ${r.disabled_reason}` : '';
+    const tip =
+      r.disabled_reason && (showReasonWhenEnabled || value !== 'enabled')
+        ? `${t('Reason: ')} ${r.disabled_reason}`
+        : '';
     return (
       <Tooltip title={tip}>
         <Tag color={value === 'enabled' ? 'blue' : 'warning'} style={{ borderRadius: 10 }}>
@@ -370,7 +373,11 @@ export default function SystemInfo() {
     { key: 'catalog', label: tr('Services'), children: <CatalogTab /> },
     { key: 'computeServices', label: tr('Compute Services'), children: <ComputeServiceTab /> },
     { key: 'neutronAgent', label: tr('Neutron Agents'), children: <NeutronAgentTab /> },
-    hasEndpoint('cinder') && { key: 'cinderService', label: tr('Block Storage Services'), children: <CinderServiceTab /> },
+    hasEndpoint('cinder') && {
+      key: 'cinderService',
+      label: tr('Block Storage Services'),
+      children: <CinderServiceTab />,
+    },
     hasEndpoint('heat') && { key: 'heatService', label: tr('Orchestration Services'), children: <HeatServiceTab /> },
   ].filter(Boolean);
   const requested = searchParams.get('tab');
@@ -378,7 +385,10 @@ export default function SystemInfo() {
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: tr('Global Settings') }, { title: tr('System Info') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: tr('Global Settings') }, { title: tr('System Info') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {tr('System Info')}

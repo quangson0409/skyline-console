@@ -34,9 +34,27 @@ export function QuotaLine({ quota, token }) {
         <div style={{ width: `${usedPct}%`, background: token.colorPrimary }} />
         <div style={{ width: `${addPct}%`, background: over ? token.colorError : token.colorSuccess }} />
       </div>
-      <div style={{ display: 'flex', gap: 12, fontSize: 12, marginTop: 4, color: token.colorTextSecondary, flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: 12,
+          fontSize: 12,
+          marginTop: 4,
+          color: token.colorTextSecondary,
+          flexWrap: 'wrap',
+        }}
+      >
         <span>
-          <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: token.colorPrimary, marginRight: 4 }} />
+          <span
+            style={{
+              display: 'inline-block',
+              width: 8,
+              height: 8,
+              borderRadius: 2,
+              background: token.colorPrimary,
+              marginRight: 4,
+            }}
+          />
           {t('Used')}: {fmt(usedAll)}
         </span>
         <span>
@@ -91,7 +109,11 @@ export default function QuotaPanel({ quotas = [], loading = false }) {
       style={{ width: 280, boxShadow: token.boxShadowSecondary }}
       id="instance-create-quota"
     >
-      {loading || !quotas.length ? <Skeleton active paragraph={{ rows: 4 }} /> : quotas.map((q) => <QuotaLine key={q.name} quota={q} token={token} />)}
+      {loading || !quotas.length ? (
+        <Skeleton active paragraph={{ rows: 4 }} />
+      ) : (
+        quotas.map((q) => <QuotaLine key={q.name} quota={q} token={token} />)
+      )}
     </Card>
   );
 }

@@ -188,10 +188,20 @@ export const editContainerAction = () => ({
   title: t('Edit Container'),
   buttonText: t('Edit'),
   allowed: (item) => checkItemAction(item, 'update'),
-  getDefaultValues: (item) => ({ name: item.name, cpu: item.cpu, memory: item.memory ? Number(item.memory) : item.memory }),
+  getDefaultValues: (item) => ({
+    name: item.name,
+    cpu: item.cpu,
+    memory: item.memory ? Number(item.memory) : item.memory,
+  }),
   formItems: [
     { name: 'name', label: t('Container Name'), type: 'input', placeholder: t('Container Name'), required: true },
-    { name: 'cpu', label: t('CPU (Core)'), type: 'number', min: 1, tip: t('The number of virtual cpu for this container') },
+    {
+      name: 'cpu',
+      label: t('CPU (Core)'),
+      type: 'number',
+      min: 1,
+      tip: t('The number of virtual cpu for this container'),
+    },
     { name: 'memory', label: t('Memory (MiB)'), type: 'number', min: 4, tip: t('The container memory size in MiB') },
   ],
   onSubmit: (values, item) => zunApi.updateContainer(uuidOf(item), values),
@@ -292,7 +302,9 @@ export const detachNetworkAction = () => ({
         name: 'networks',
         label: t('Networks'),
         rules: [selectRule(t('Networks'))],
-        render: () => <SelectTable data={unique} columns={networkColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />,
+        render: () => (
+          <SelectTable data={unique} columns={networkColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+        ),
       },
     ];
   },

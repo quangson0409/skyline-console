@@ -88,7 +88,9 @@ const csvEscape = (v) => {
 };
 
 export const exportCsv = (columns, rows, filename) => {
-  const base = columns.filter((c) => c.key !== 'action' && c.dataIndex !== 'action' && (c.dataIndex !== undefined || c.exportRender));
+  const base = columns.filter(
+    (c) => c.key !== 'action' && c.dataIndex !== 'action' && (c.dataIndex !== undefined || c.exportRender)
+  );
   // ID/Name columns export as two columns: ID, then Name (legacy download had both)
   const cols = base.flatMap((c) =>
     c.exportIdIndex
@@ -176,7 +178,9 @@ export function TableTools({
         message.loading({
           key,
           duration: 0,
-          content: count ? `${t('Downloading...')} ${Math.min(loaded, count)}/${count}` : `${t('Downloading...')} ${loaded}`,
+          content: count
+            ? `${t('Downloading...')} ${Math.min(loaded, count)}/${count}`
+            : `${t('Downloading...')} ${loaded}`,
         });
       });
       message.destroy(key);

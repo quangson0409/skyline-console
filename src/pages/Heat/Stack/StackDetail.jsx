@@ -310,7 +310,14 @@ function StackTemplate({ stack }) {
                 <div key={i} style={{ display: 'flex' }}>
                   <span
                     aria-hidden
-                    style={{ width: 40, flex: 'none', textAlign: 'right', paddingRight: 12, opacity: 0.45, userSelect: 'none' }}
+                    style={{
+                      width: 40,
+                      flex: 'none',
+                      textAlign: 'right',
+                      paddingRight: 12,
+                      opacity: 0.45,
+                      userSelect: 'none',
+                    }}
                   >
                     {i + 1}
                   </span>
@@ -334,23 +341,29 @@ export default function StackDetail() {
       fetch={fetchStackDetail}
       statusField="stack_status"
       title={(d) => d.stack_name || d.id}
-      info={(d) => [
-        { label: t('ID'), value: d.id, copyable: true },
-        { label: t('Name'), value: d.stack_name },
-        {
-          label: t('Stack Status'),
-          value: d.stack_status,
-          render: () => stackStatus()[d.stack_status] || d.stack_status || '-',
-        },
-        { label: t('Stack Status Reason'), value: d.stack_status_reason },
-        { label: t('Description'), value: d.description },
-        { label: t('Created At'), value: formatTime(d.creation_time) },
-        { label: t('Updated At'), value: formatTime(d.updated_time) },
-        d.parent && { label: t('Parent Stack'), value: d.parent },
-      ].filter(Boolean)}
+      info={(d) =>
+        [
+          { label: t('ID'), value: d.id, copyable: true },
+          { label: t('Name'), value: d.stack_name },
+          {
+            label: t('Stack Status'),
+            value: d.stack_status,
+            render: () => stackStatus()[d.stack_status] || d.stack_status || '-',
+          },
+          { label: t('Stack Status Reason'), value: d.stack_status_reason },
+          { label: t('Description'), value: d.description },
+          { label: t('Created At'), value: formatTime(d.creation_time) },
+          { label: t('Updated At'), value: formatTime(d.updated_time) },
+          d.parent && { label: t('Parent Stack'), value: d.parent },
+        ].filter(Boolean)
+      }
       tabs={(d, ctx) => [
         { key: 'detail', label: t('Detail'), render: () => <StackBaseDetail stack={d} /> },
-        { key: 'resource', label: t('Stack Resources'), render: () => <StackResources stack={d} isAdmin={ctx.isAdmin} /> },
+        {
+          key: 'resource',
+          label: t('Stack Resources'),
+          render: () => <StackResources stack={d} isAdmin={ctx.isAdmin} />,
+        },
         { key: 'event', label: t('Stack Events'), render: () => <StackEvents stack={d} /> },
         { key: 'template', label: t('YAML File'), render: () => <StackTemplate stack={d} /> },
       ]}

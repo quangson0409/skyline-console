@@ -102,7 +102,9 @@ export const DNS_RECORD_TYPE = () => ({
   MX: {
     name: t('Mail Exchange Record'),
     nameExtra: 'example.com.',
-    recordsExtra: t('10 mail.example.com <ul><li><b>10:</b> Priority</li> <li><b>mail.example.com:</b> Value</li></ul>'),
+    recordsExtra: t(
+      '10 mail.example.com <ul><li><b>10:</b> Priority</li> <li><b>mail.example.com:</b> Value</li></ul>'
+    ),
   },
   NS: { name: t('Name Server'), nameExtra: 'example.com.', recordsExtra: 'ns1.example.com' },
   PTR: { name: t('Pointer Record'), nameExtra: 'example.com.', recordsExtra: '1.1.0.192.in-addr.arpa.' },

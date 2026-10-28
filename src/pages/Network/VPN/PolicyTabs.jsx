@@ -3,11 +3,18 @@ import React from 'react';
 import { Descriptions, Popover } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { neutronApi } from '@/api/neutron';
-import ResourcePage, { nameColumn, textColumn, projectColumn, useIsAdminPage, formatTime } from '@/components/ResourcePage';
+import ResourcePage, {
+  nameColumn,
+  textColumn,
+  projectColumn,
+  useIsAdminPage,
+  formatTime,
+} from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import {
-  vpnLists, vpnServerSide,
+  vpnLists,
+  vpnServerSide,
   listParams,
   nameField,
   descriptionField,
@@ -34,7 +41,13 @@ const lifetimeColumn = () => ({
   render: renderLifetime,
 });
 
-const lifetimeField = () => ({ name: 'lifetimeValue', label: t('Lifetime Value'), type: 'number', min: 0, required: true });
+const lifetimeField = () => ({
+  name: 'lifetimeValue',
+  label: t('Lifetime Value'),
+  type: 'number',
+  min: 0,
+  required: true,
+});
 
 const withLifetime = ({ lifetimeValue, ...rest }) => ({
   lifetime: { units: 'seconds', value: lifetimeValue },
@@ -83,7 +96,9 @@ const inUseField = async (item, connectionParams, editName) => {
       {
         validator: () =>
           Promise.reject(
-            new Error(inUseMessage({ action: editName, name: item.name, reason: t('the policy is in use'), connections }))
+            new Error(
+              inUseMessage({ action: editName, name: item.name, reason: t('the policy is in use'), connections })
+            )
           ),
       },
     ],
@@ -92,7 +107,13 @@ const inUseField = async (item, connectionParams, editName) => {
 
 /* ================= IKE policy ================= */
 const ikeFormFields = (upper) => [
-  { name: 'auth_algorithm', label: t('Auth Algorithm'), type: 'select', options: authAlgorithmOptions(upper), required: true },
+  {
+    name: 'auth_algorithm',
+    label: t('Auth Algorithm'),
+    type: 'select',
+    options: authAlgorithmOptions(upper),
+    required: true,
+  },
   {
     name: 'encryption_algorithm',
     label: t('Encryption Algorithm'),
@@ -102,7 +123,13 @@ const ikeFormFields = (upper) => [
   },
   { name: 'pfs', label: t('PFS'), type: 'select', options: pfsOptions(), required: true },
   lifetimeField(),
-  { name: 'ike_version', label: t('IKE Version'), type: 'select', options: ikePolicyIKEVersionOptions(), required: true },
+  {
+    name: 'ike_version',
+    label: t('IKE Version'),
+    type: 'select',
+    options: ikePolicyIKEVersionOptions(),
+    required: true,
+  },
 ];
 
 export const createIkePolicyAction = () => ({
@@ -212,7 +239,13 @@ export function IkePoliciesTab() {
 
 /* ================= IPsec policy ================= */
 const ipsecFormFields = (upper) => [
-  { name: 'auth_algorithm', label: t('Auth Algorithm'), type: 'select', options: authAlgorithmOptions(upper), required: true },
+  {
+    name: 'auth_algorithm',
+    label: t('Auth Algorithm'),
+    type: 'select',
+    options: authAlgorithmOptions(upper),
+    required: true,
+  },
   {
     name: 'encapsulation_mode',
     label: t('Encapsulation Mode'),
@@ -263,7 +296,15 @@ export const editIpsecPolicyAction = () => ({
   title: t('Edit VPN IPsec Policy'),
   buttonText: t('Edit'),
   getDefaultValues: (item) => ({
-    ...pick(item, ['name', 'description', 'auth_algorithm', 'encapsulation_mode', 'encryption_algorithm', 'pfs', 'transform_protocol']),
+    ...pick(item, [
+      'name',
+      'description',
+      'auth_algorithm',
+      'encapsulation_mode',
+      'encryption_algorithm',
+      'pfs',
+      'transform_protocol',
+    ]),
     lifetimeValue: item.lifetime?.value,
   }),
   getFormItems: async (item) => {

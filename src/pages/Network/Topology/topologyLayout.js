@@ -1,11 +1,7 @@
 /** Top-to-bottom v4 layout engine: node sizes, coordinates (with drag offsets) and connection geometry. */
 import React from 'react';
 
-import {
-  shortIp,
-  DEFAULT_VMS_PER_SUBNET,
-  VM_COLS_PER_ROW,
-  } from './topologyData';
+import { shortIp, DEFAULT_VMS_PER_SUBNET, VM_COLS_PER_ROW } from './topologyData';
 
 export const activeShadowColor = 'rgba(0, 104, 255, 0.18)';
 export const errorShadowColor = 'rgba(239, 68, 68, 0.24)';
@@ -24,10 +20,7 @@ export const VM_GAP_Y = 24;
 export const VPC_PAD_X = 20;
 export const VPC_GAP_X = 28;
 
-export function computeVerticalV4Layout(
-  model,
-  { expandedSubnets, collapsedSubnets, compactMode, nodeOffsets }
-) {
+export function computeVerticalV4Layout(model, { expandedSubnets, collapsedSubnets, compactMode, nodeOffsets }) {
   const getOffset = (key) => nodeOffsets[key] || { dx: 0, dy: 0 };
 
   // 1. Compute VPC Columns horizontally (side by side, or minimum width)
@@ -70,11 +63,7 @@ export function computeVerticalV4Layout(
       const isCollapsed = compactMode || collapsedSubnets.has(sub.id);
       const isExpanded = !isCollapsed && expandedSubnets.has(sub.id);
       const totalVms = sub.vms.length;
-      const shownVms = isCollapsed
-        ? []
-        : isExpanded
-          ? sub.vms
-          : sub.vms.slice(0, DEFAULT_VMS_PER_SUBNET);
+      const shownVms = isCollapsed ? [] : isExpanded ? sub.vms : sub.vms.slice(0, DEFAULT_VMS_PER_SUBNET);
       const hiddenCount = Math.max(0, totalVms - shownVms.length);
 
       sBox.isCollapsed = isCollapsed;
@@ -214,8 +203,7 @@ export function computeVerticalV4Layout(
     routerBoxes.length > 0
       ? routerBoxes.reduce((acc, rb) => acc + rb.x + rb.w / 2, 0) / routerBoxes.length
       : Math.max(totalVpcSpanW, minNextRouterX) / 2;
-  const totalWansSpanW =
-    wanWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, model.extNetworks.length - 1) * 24;
+  const totalWansSpanW = wanWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, model.extNetworks.length - 1) * 24;
   const wanStartX = Math.max(32, Math.round(routerRowCenterX - totalWansSpanW / 2));
 
   let runningWanX = wanStartX;
@@ -273,14 +261,9 @@ export function computeVerticalV4Layout(
 
   // [B] Router Bottom -> vSwitch Top
   routerBoxes.forEach((rb) => {
-    const connSubs = rb.router.connectedSubnetIds
-      .map((sid) => subnetBoxes[sid])
-      .filter(Boolean);
+    const connSubs = rb.router.connectedSubnetIds.map((sid) => subnetBoxes[sid]).filter(Boolean);
     connSubs.forEach((sb, sIdx) => {
-      const spreadOffset =
-        connSubs.length > 1
-          ? Math.round((sIdx - (connSubs.length - 1) / 2) * 28)
-          : 0;
+      const spreadOffset = connSubs.length > 1 ? Math.round((sIdx - (connSubs.length - 1) / 2) * 28) : 0;
       const x1 = rb.x + rb.w / 2 + spreadOffset;
       const y1 = rb.y + rb.h;
 
@@ -302,10 +285,7 @@ export function computeVerticalV4Layout(
         x2,
         y2,
         midY,
-        pillText:
-          sb.subnet.gatewayIp && sb.subnet.gatewayIp !== '-'
-            ? `GW ${sb.subnet.gatewayIp}`
-            : '',
+        pillText: sb.subnet.gatewayIp && sb.subnet.gatewayIp !== '-' ? `GW ${sb.subnet.gatewayIp}` : '',
         color: sb.subnet.accentIndex === 0 ? '#0068FF' : '#0284C7',
         dashed: false,
       });
@@ -348,11 +328,7 @@ export function computeVerticalV4Layout(
       x2,
       y2,
       midY,
-      pillText: isNoNicPool
-        ? 'SDN READY'
-        : vb.vm.ipInSubnet === 'DHCP (SDN)'
-          ? 'SDN DHCP'
-          : shortIp(vb.vm.ipInSubnet),
+      pillText: isNoNicPool ? 'SDN READY' : vb.vm.ipInSubnet === 'DHCP (SDN)' ? 'SDN DHCP' : shortIp(vb.vm.ipInSubnet),
       color: strokeCol,
       dashed: isNoNicPool || vmState !== 'active',
     });
@@ -407,9 +383,8 @@ export function getSmoothConnectionGeometry(x1, y1, x2, y2, pillT = 0.54, offset
   const absDx = Math.abs(dx);
 
   // Smooth handle calculation: strictly bounded so vertical S-curves never flatten prematurely
-  const handle = dy >= 0
-    ? Math.max(36, Math.min(absDy * 0.65, 140))
-    : Math.max(48, Math.min(140, absDy * 0.55 + absDx * 0.15));
+  const handle =
+    dy >= 0 ? Math.max(36, Math.min(absDy * 0.65, 140)) : Math.max(48, Math.min(140, absDy * 0.55 + absDx * 0.15));
 
   const dir = dy >= -18 ? 1 : -0.7;
   const cx1 = Math.round(x1 + offX);
@@ -420,16 +395,10 @@ export function getSmoothConnectionGeometry(x1, y1, x2, y2, pillT = 0.54, offset
 
   const mt = 1 - pillT;
   const pillCx = Math.round(
-    mt * mt * mt * x1 +
-    3 * mt * mt * pillT * cx1 +
-    3 * mt * pillT * pillT * cx2 +
-    pillT * pillT * pillT * x2
+    mt * mt * mt * x1 + 3 * mt * mt * pillT * cx1 + 3 * mt * pillT * pillT * cx2 + pillT * pillT * pillT * x2
   );
   const pillCy = Math.round(
-    mt * mt * mt * y1 +
-    3 * mt * mt * pillT * cy1 +
-    3 * mt * pillT * pillT * cy2 +
-    pillT * pillT * pillT * y2
+    mt * mt * mt * y1 + 3 * mt * mt * pillT * cy1 + 3 * mt * pillT * pillT * cy2 + pillT * pillT * pillT * y2
   );
 
   return { d, pillCx, pillCy };

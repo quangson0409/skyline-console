@@ -5,7 +5,6 @@ import { novaApi } from '@/api/nova';
 import { octaviaApi } from '@/api/octavia';
 import { t } from '@/core/i18n';
 
-
 /* ---------------- IP & Status Classification Helpers ---------------- */
 export const isExternalNetwork = (n) => !!n?.['router:external'];
 
@@ -54,12 +53,7 @@ export const classifyServerState = (s) => {
   const rawStatus = String(s?.status || '').toUpperCase();
   const rawVmState = String(s?.vm_state || s?.['OS-EXT-STS:vm_state'] || '').toLowerCase();
 
-  if (
-    rawStatus === 'ERROR' ||
-    rawStatus === 'FAULT' ||
-    rawVmState === 'error' ||
-    rawVmState === 'crashed'
-  ) {
+  if (rawStatus === 'ERROR' || rawStatus === 'FAULT' || rawVmState === 'error' || rawVmState === 'crashed') {
     return 'error';
   }
   if (
@@ -116,17 +110,18 @@ export const fetchTopology = async (projectId) => {
   const params = { project_id: projectId };
   // Only the networks the topology draws (own, shared, external): an unfiltered list returns every
   // project's networks for an admin token.
-  const [ownNetRes, sharedNetRes, extNetRes, ownSubnetRes, routerRes, portRes, lbRes, fipRes, sgRes] = await Promise.all([
-    safe(neutronApi.listNetworks(params)),
-    safe(neutronApi.listNetworks({ shared: true })),
-    safe(neutronApi.listNetworks({ 'router:external': true })),
-    safe(neutronApi.listSubnets(params)),
-    safe(neutronApi.listRouters(params)),
-    safe(neutronApi.listPorts(params)),
-    safe(octaviaApi.listLoadBalancers(params)),
-    safe(neutronApi.listFloatingIps(params)),
-    safe(neutronApi.listSecurityGroups(params)),
-  ]);
+  const [ownNetRes, sharedNetRes, extNetRes, ownSubnetRes, routerRes, portRes, lbRes, fipRes, sgRes] =
+    await Promise.all([
+      safe(neutronApi.listNetworks(params)),
+      safe(neutronApi.listNetworks({ shared: true })),
+      safe(neutronApi.listNetworks({ 'router:external': true })),
+      safe(neutronApi.listSubnets(params)),
+      safe(neutronApi.listRouters(params)),
+      safe(neutronApi.listPorts(params)),
+      safe(octaviaApi.listLoadBalancers(params)),
+      safe(neutronApi.listFloatingIps(params)),
+      safe(neutronApi.listSecurityGroups(params)),
+    ]);
   let servers = [];
   try {
     servers = (await neutronApi.skylineExtension('servers'))?.servers;
@@ -135,9 +130,7 @@ export const fetchTopology = async (projectId) => {
     servers = (await safe(novaApi.listServers()))?.servers || [];
   }
   const networkMap = new Map();
-  [ownNetRes, sharedNetRes, extNetRes].forEach((res) =>
-    (res?.networks || []).forEach((n) => networkMap.set(n.id, n))
-  );
+  [ownNetRes, sharedNetRes, extNetRes].forEach((res) => (res?.networks || []).forEach((n) => networkMap.set(n.id, n)));
   const networks = [...networkMap.values()].filter(
     (n) => isExternalNetwork(n) || n.shared || n.project_id === projectId || n.tenant_id === projectId
   );
@@ -147,18 +140,14 @@ export const fetchTopology = async (projectId) => {
     ? await safe(neutronApi.listSubnets({ network_id: foreignNetIds }))
     : {};
   const subnetMap = new Map();
-  [ownSubnetRes, foreignSubnetRes].forEach((res) =>
-    (res?.subnets || []).forEach((sn) => subnetMap.set(sn.id, sn))
-  );
+  [ownSubnetRes, foreignSubnetRes].forEach((res) => (res?.subnets || []).forEach((sn) => subnetMap.set(sn.id, sn)));
 
   // Router interface and gateway ports often have empty or system project_id, so query by device_id to ensure completeness
   const routers = routerRes?.routers || [];
   let allPorts = portRes?.ports || [];
   const existingPortIds = new Set(allPorts.map((p) => p.id));
   try {
-    const routerPortsList = await Promise.all(
-      routers.map((r) => safe(neutronApi.listPorts({ device_id: r.id })))
-    );
+    const routerPortsList = await Promise.all(routers.map((r) => safe(neutronApi.listPorts({ device_id: r.id }))));
     routerPortsList.forEach((res) => {
       (res?.ports || []).forEach((p) => {
         if (!existingPortIds.has(p.id)) {
@@ -200,26 +189,36 @@ export function buildVerticalTopologyModel(
     showLbs = true,
   }
 ) {
-  const { networks = [], subnets = [], routers = [], ports = [], servers = [], loadbalancers = [], floatingIps = [], securityGroups = [] } = data || {};
-  const q = String(searchQuery || '').trim().toLowerCase();
-  const matchesQuery = (arr) =>
-    Boolean(q && arr.some((item) => item && String(item).toLowerCase().includes(q)));
+  const {
+    networks = [],
+    subnets = [],
+    routers = [],
+    ports = [],
+    servers = [],
+    loadbalancers = [],
+    floatingIps = [],
+    securityGroups = [],
+  } = data || {};
+  const q = String(searchQuery || '')
+    .trim()
+    .toLowerCase();
+  const matchesQuery = (arr) => Boolean(q && arr.some((item) => item && String(item).toLowerCase().includes(q)));
 
   const subnetMap = Object.fromEntries(subnets.map((s) => [s.id, s]));
   const extNetworksRaw = networks.filter(isExternalNetwork);
   const extNetworks = extNetworksRaw.length
     ? extNetworksRaw.map((n) => ({
-      ...n,
-      subnetObjs: (n.subnets || []).map((sid) => subnetMap[sid]).filter(Boolean),
-    }))
+        ...n,
+        subnetObjs: (n.subnets || []).map((sid) => subnetMap[sid]).filter(Boolean),
+      }))
     : [
-      {
-        id: 'ext-default',
-        name: t('External Network'),
-        'router:external': true,
-        subnetObjs: [],
-      },
-    ];
+        {
+          id: 'ext-default',
+          name: t('External Network'),
+          'router:external': true,
+          subnetObjs: [],
+        },
+      ];
 
   routers.forEach((r) => {
     const nid = r?.external_gateway_info?.network_id;
@@ -241,9 +240,7 @@ export function buildVerticalTopologyModel(
       sdnWanLink?.wanId ||
       r?.external_gateway_info?.network_id ||
       (r?.external_gateway_info ? extNetworks[0]?.id : null);
-    const extFixedIps = (r?.external_gateway_info?.external_fixed_ips || [])
-      .map((ip) => ip.ip_address)
-      .filter(Boolean);
+    const extFixedIps = (r?.external_gateway_info?.external_fixed_ips || []).map((ip) => ip.ip_address).filter(Boolean);
     const routerPorts = ports.filter((p) => p.device_id === r.id);
     const connectedSubnetIds = [];
     routerPorts.forEach((p) => {
@@ -287,76 +284,73 @@ export function buildVerticalTopologyModel(
   extNetworks.forEach((en) => (en.subnets || []).forEach((sid) => extSubnetIds.add(sid)));
 
   const serverItems = showInstances
-    ? servers.map((s) => {
-      const subnetIps = {};
-      const addSubIp = (sid, ipAddr) => {
-        if (!sid) return;
-        if (!subnetIps[sid]) subnetIps[sid] = [];
-        if (ipAddr && !subnetIps[sid].includes(ipAddr)) subnetIps[sid].push(ipAddr);
-      };
+    ? servers
+        .map((s) => {
+          const subnetIps = {};
+          const addSubIp = (sid, ipAddr) => {
+            if (!sid) return;
+            if (!subnetIps[sid]) subnetIps[sid] = [];
+            if (ipAddr && !subnetIps[sid].includes(ipAddr)) subnetIps[sid].push(ipAddr);
+          };
 
-      const sPorts = ports.filter((p) => p.device_id === s.id && p.fixed_ips?.length);
-      sPorts.forEach((p) => {
-        (p.fixed_ips || []).forEach((fip) => {
-          if (!extSubnetIds.has(fip.subnet_id)) {
-            addSubIp(fip.subnet_id, fip.ip_address);
-          }
-        });
-      });
-
-      const fixedNetIds = sPorts.map((p) => p.network_id);
-      (s.fixed_addresses || []).forEach((addr) => {
-        internalNetworks.forEach((n) => {
-          if (fixedNetIds.length && !fixedNetIds.includes(n.id)) return;
-          (n.subnets || []).forEach((sid) => {
-            if (inPools(addr, subnetMap[sid]?.allocation_pools)) {
-              addSubIp(sid, addr);
-            }
+          const sPorts = ports.filter((p) => p.device_id === s.id && p.fixed_ips?.length);
+          sPorts.forEach((p) => {
+            (p.fixed_ips || []).forEach((fip) => {
+              if (!extSubnetIds.has(fip.subnet_id)) {
+                addSubIp(fip.subnet_id, fip.ip_address);
+              }
+            });
           });
-        });
-      });
 
-      // Merge SDN connections drawn on topology canvas
-      const vmSdnLinks = sdnLinks.filter((l) => l.kind === 'vm-subnet' && l.vmId === s.id);
-      vmSdnLinks.forEach((l) => {
-        addSubIp(l.subnetId, l.ipAddress || 'DHCP (SDN)');
-      });
+          const fixedNetIds = sPorts.map((p) => p.network_id);
+          (s.fixed_addresses || []).forEach((addr) => {
+            internalNetworks.forEach((n) => {
+              if (fixedNetIds.length && !fixedNetIds.includes(n.id)) return;
+              (n.subnets || []).forEach((sid) => {
+                if (inPools(addr, subnetMap[sid]?.allocation_pools)) {
+                  addSubIp(sid, addr);
+                }
+              });
+            });
+          });
 
-      const attachedSubnetIds = Object.keys(subnetIps);
-      const stateCategory = classifyServerState(s);
-      const displayStatus = String(
-        s.status || s.vm_state || (stateCategory === 'shutoff' ? 'SHUTOFF' : 'ACTIVE')
-      ).toUpperCase();
+          // Merge SDN connections drawn on topology canvas
+          const vmSdnLinks = sdnLinks.filter((l) => l.kind === 'vm-subnet' && l.vmId === s.id);
+          vmSdnLinks.forEach((l) => {
+            addSubIp(l.subnetId, l.ipAddress || 'DHCP (SDN)');
+          });
 
-      const realNicCount = Math.max(
-        attachedSubnetIds.length,
-        sPorts.length,
-        (s.fixed_addresses || []).length
-      );
+          const attachedSubnetIds = Object.keys(subnetIps);
+          const stateCategory = classifyServerState(s);
+          const displayStatus = String(
+            s.status || s.vm_state || (stateCategory === 'shutoff' ? 'SHUTOFF' : 'ACTIVE')
+          ).toUpperCase();
 
-      return {
-        id: s.id,
-        name: s.name || s.id.slice(0, 10),
-        status: displayStatus,
-        stateCategory, // 'active' | 'shutoff' | 'error'
-        healthy: stateCategory === 'active',
-        isShutoff: stateCategory === 'shutoff',
-        isError: stateCategory === 'error',
-        fixedAddresses: s.fixed_addresses || [],
-        floatingAddresses: s.floating_addresses || [],
-        subnetIps,
-        attachedSubnetIds,
-        hasNic: realNicCount > 0,
-        nicCount: realNicCount,
-        hasSdnOverlayLink: vmSdnLinks.length > 0,
-        raw: s,
-      };
-    })
-      .filter((vm) => {
-        if (hideShutoff && vm.isShutoff) return false;
-        if (onlyFip && vm.floatingAddresses.length === 0) return false;
-        return true;
-      })
+          const realNicCount = Math.max(attachedSubnetIds.length, sPorts.length, (s.fixed_addresses || []).length);
+
+          return {
+            id: s.id,
+            name: s.name || s.id.slice(0, 10),
+            status: displayStatus,
+            stateCategory, // 'active' | 'shutoff' | 'error'
+            healthy: stateCategory === 'active',
+            isShutoff: stateCategory === 'shutoff',
+            isError: stateCategory === 'error',
+            fixedAddresses: s.fixed_addresses || [],
+            floatingAddresses: s.floating_addresses || [],
+            subnetIps,
+            attachedSubnetIds,
+            hasNic: realNicCount > 0,
+            nicCount: realNicCount,
+            hasSdnOverlayLink: vmSdnLinks.length > 0,
+            raw: s,
+          };
+        })
+        .filter((vm) => {
+          if (hideShutoff && vm.isShutoff) return false;
+          if (onlyFip && vm.floatingAddresses.length === 0) return false;
+          return true;
+        })
     : [];
 
   // Build VPC containers -> Subnets -> VMs
@@ -364,9 +358,7 @@ export function buildVerticalTopologyModel(
   const placedServerIds = new Set();
 
   internalNetworks.forEach((net, netIdx) => {
-    const netSubnets = (net.subnets || [])
-      .map((sid) => subnetMap[sid])
-      .filter(Boolean);
+    const netSubnets = (net.subnets || []).map((sid) => subnetMap[sid]).filter(Boolean);
 
     const subnetCards = netSubnets.map((sub, subIdx) => {
       const connectedRouters = routerNodes.filter((r) => r.connectedSubnetIds.includes(sub.id));
@@ -375,12 +367,7 @@ export function buildVerticalTopologyModel(
         .map((vm) => {
           placedServerIds.add(vm.id);
           const ipInSub = vm.subnetIps[sub.id]?.[0] || vm.fixedAddresses[0] || '';
-          const isMatched = matchesQuery([
-            vm.name,
-            vm.id,
-            ...vm.fixedAddresses,
-            ...vm.floatingAddresses,
-          ]);
+          const isMatched = matchesQuery([vm.name, vm.id, ...vm.fixedAddresses, ...vm.floatingAddresses]);
           return {
             ...vm,
             ipInSubnet: ipInSub,
@@ -392,7 +379,7 @@ export function buildVerticalTopologyModel(
           if (a.isSearchMatch !== b.isSearchMatch) return a.isSearchMatch ? -1 : 1;
           const rank = (v) => (v.isError ? 0 : v.healthy ? 1 : 2);
           if (rank(a) !== rank(b)) return rank(a) - rank(b);
-          if ((a.floatingAddresses.length > 0) !== (b.floatingAddresses.length > 0)) {
+          if (a.floatingAddresses.length > 0 !== b.floatingAddresses.length > 0) {
             return a.floatingAddresses.length > 0 ? -1 : 1;
           }
           return String(a.name).localeCompare(String(b.name));
@@ -546,12 +533,8 @@ export function buildVerticalTopologyModel(
         ),
       }))
       .filter((vpc) => vpc.subnets.length > 0);
-    const activeRouterIds = new Set(
-      filteredVpcs.flatMap((v) => v.subnets.flatMap((s) => s.connectedRouterIds))
-    );
-    filteredRouters = filteredRouters.filter(
-      (r) => r.isError || r.errorCount > 0 || activeRouterIds.has(r.id)
-    );
+    const activeRouterIds = new Set(filteredVpcs.flatMap((v) => v.subnets.flatMap((s) => s.connectedRouterIds)));
+    filteredRouters = filteredRouters.filter((r) => r.isError || r.errorCount > 0 || activeRouterIds.has(r.id));
   }
 
   const totalInstances = serverItems.length;

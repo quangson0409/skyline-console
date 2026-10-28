@@ -363,7 +363,12 @@ function LoadBalancerCreatePage() {
         </h1>
       </div>
       <Card variant="borderless" style={{ borderRadius: 8 }}>
-        <Steps current={current} items={steps} style={{ marginBottom: 24 }} onChange={(idx) => idx < current && setCurrent(idx)} />
+        <Steps
+          current={current}
+          items={steps}
+          style={{ marginBottom: 24 }}
+          onChange={(idx) => idx < current && setCurrent(idx)}
+        />
         <Form
           form={form}
           layout="vertical"
@@ -548,7 +553,11 @@ function LoadBalancerCreatePage() {
             >
               <AlgorithmField options={algorithmOptions(isOVN)} />
             </Form.Item>
-            <Form.Item name="pool_protocol" label={t('Pool Protocol')} rules={[{ required: true, message: t('Please select') }]}>
+            <Form.Item
+              name="pool_protocol"
+              label={t('Pool Protocol')}
+              rules={[{ required: true, message: t('Please select') }]}
+            >
               <Select options={poolProtocolOptions(listenerProtocol, isOVN)} placeholder={t('Please select')} />
             </Form.Item>
             <Form.Item
@@ -620,10 +629,7 @@ function LoadBalancerCreatePage() {
                   label={t('Health Monitor Type')}
                   rules={[{ required: true, message: t('Please select') }]}
                 >
-                  <Select
-                    options={healthProtocolOptions(listenerProtocol, isOVN)}
-                    placeholder={t('Please select')}
-                  />
+                  <Select options={healthProtocolOptions(listenerProtocol, isOVN)} placeholder={t('Please select')} />
                 </Form.Item>
                 <Form.Item
                   name="monitor_admin_state_up"

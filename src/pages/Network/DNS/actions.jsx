@@ -262,7 +262,13 @@ export const setReverseAction = () => ({
       placeholder: t('smtp.example.com'),
       tip: t('Domain name ending in "."'),
     },
-    { name: 'description', label: t('Description'), type: 'textarea', rows: 3, tip: t('Details about the PTR record.') },
+    {
+      name: 'description',
+      label: t('Description'),
+      type: 'textarea',
+      rows: 3,
+      tip: t('Details about the PTR record.'),
+    },
     { name: 'ttl', label: t('TTL'), type: 'number', min: 0, placeholder: '3600', tip: t('Time To Live in seconds.') },
   ],
   onSubmit: (values, item) => {

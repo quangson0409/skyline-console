@@ -213,7 +213,9 @@ function StackFormPage() {
     let env = text ? loadYaml(text) : {};
     if (!env || typeof env !== 'object' || Array.isArray(env)) env = {};
     const bare = Object.keys(env).length && !('parameters' in env) && !shouldSendEnvironment(text);
-    const target = bare ? env : (env.parameters = env.parameters && typeof env.parameters === 'object' ? env.parameters : {});
+    const target = bare
+      ? env
+      : (env.parameters = env.parameters && typeof env.parameters === 'object' ? env.parameters : {});
     touched.forEach((key) => {
       const field = paramFields.find((f) => f.name === key);
       target[key] = normalizeParamValue(field, changed[key]);
@@ -313,11 +315,7 @@ function StackFormPage() {
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
       <Breadcrumb
-        items={[
-          { title: t('Orchestration') },
-          { title: <Link to={listUrl}>{t('Stacks')}</Link> },
-          { title },
-        ]}
+        items={[{ title: t('Orchestration') }, { title: <Link to={listUrl}>{t('Stacks')}</Link> }, { title }]}
         style={{ marginBottom: 16, fontSize: 13 }}
       />
       <div style={{ marginBottom: 20 }}>
@@ -339,7 +337,14 @@ function StackFormPage() {
             form={form}
             labelCol={{ xs: { span: 24 }, md: { span: 5 } }}
             wrapperCol={{ xs: { span: 24 }, md: { span: 17 } }}
-            initialValues={{ templateSource: 'content', rollback: true, timeout_mins: 60, content: '', params: '', ...editInitial }}
+            initialValues={{
+              templateSource: 'content',
+              rollback: true,
+              timeout_mins: 60,
+              content: '',
+              params: '',
+              ...editInitial,
+            }}
             onValuesChange={(changed) => {
               if (current === 1) syncEnvironment(changed);
             }}
@@ -364,7 +369,9 @@ function StackFormPage() {
                   <Form.Item
                     name="template_url"
                     label={t('Template URL')}
-                    extra={t('Heat downloads the template from this URL (http/https), it must be reachable from the Heat service.')}
+                    extra={t(
+                      'Heat downloads the template from this URL (http/https), it must be reachable from the Heat service.'
+                    )}
                     rules={[
                       { required: true, message: `${t('Please enter/select')} ${t('Template URL')}!` },
                       { type: 'url', message: t('Please enter a valid URL') },
@@ -421,7 +428,9 @@ function StackFormPage() {
                 <Form.Item
                   name="timeout_mins"
                   label={t('Creation Timeout (Minutes)')}
-                  rules={[{ required: true, message: `${t('Please enter/select')} ${t('Creation Timeout (Minutes)')}!` }]}
+                  rules={[
+                    { required: true, message: `${t('Please enter/select')} ${t('Creation Timeout (Minutes)')}!` },
+                  ]}
                 >
                   <InputNumber min={1} precision={0} style={{ width: 200 }} />
                 </Form.Item>
@@ -507,7 +516,14 @@ export default function StackForm(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = params.id ? { policy: 'stacks:update' } : { policy: 'stacks:create' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: params.id ? tPolicy('Update Template') : tPolicy('Create Stack') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", {
+          name: params.id ? tPolicy('Update Template') : tPolicy('Create Stack'),
+        })}
+      />
+    );
   }
   return <StackFormPage {...props} />;
 }

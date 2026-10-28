@@ -40,7 +40,10 @@ function VolumeMetrics({ data, countBy, isAdmin, projectId, total }) {
         { label: t('Total Volumes'), value: pick(counts.total, data.length) },
         {
           label: t('Total Allocated Size'),
-          value: pick(counts.size, data.reduce((acc, v) => acc + (v.size || 0), 0)),
+          value: pick(
+            counts.size,
+            data.reduce((acc, v) => acc + (v.size || 0), 0)
+          ),
           unit: 'GiB',
           color: '#0068ff',
         },

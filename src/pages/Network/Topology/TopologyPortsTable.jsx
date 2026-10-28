@@ -5,11 +5,7 @@
  */
 import React, { useMemo, useState } from 'react';
 import { Input, Table, Tag, Tooltip, message } from 'antd';
-import {
-  CopyOutlined,
-  FilterOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
+import { CopyOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
 
@@ -30,10 +26,7 @@ export default function TopologyPortsTable({
 }) {
   const [search, setSearch] = useState('');
 
-  const networkMap = useMemo(
-    () => Object.fromEntries((networks || []).map((n) => [n.id, n.name || n.id])),
-    [networks]
-  );
+  const networkMap = useMemo(() => Object.fromEntries((networks || []).map((n) => [n.id, n.name || n.id])), [networks]);
   const subnetMap = useMemo(
     () =>
       Object.fromEntries(
@@ -41,18 +34,9 @@ export default function TopologyPortsTable({
       ),
     [subnets]
   );
-  const serverMap = useMemo(
-    () => Object.fromEntries((servers || []).map((s) => [s.id, s.name || s.id])),
-    [servers]
-  );
-  const serverObjMap = useMemo(
-    () => Object.fromEntries((servers || []).map((s) => [s.id, s])),
-    [servers]
-  );
-  const routerMap = useMemo(
-    () => Object.fromEntries((routers || []).map((r) => [r.id, r.name || r.id])),
-    [routers]
-  );
+  const serverMap = useMemo(() => Object.fromEntries((servers || []).map((s) => [s.id, s.name || s.id])), [servers]);
+  const serverObjMap = useMemo(() => Object.fromEntries((servers || []).map((s) => [s.id, s])), [servers]);
+  const routerMap = useMemo(() => Object.fromEntries((routers || []).map((r) => [r.id, r.name || r.id])), [routers]);
 
   const fipByPortId = useMemo(() => {
     const map = {};
@@ -100,12 +84,7 @@ export default function TopologyPortsTable({
         const s = serverObjMap[p.device_id];
         if (s) {
           const st = String(s.status || s.vm_state || '').toUpperCase();
-          if (
-            st === 'SHUTOFF' ||
-            st === 'STOPPED' ||
-            st === 'SHELVED' ||
-            st === 'SHELVED_OFFLOADED'
-          ) {
+          if (st === 'SHUTOFF' || st === 'STOPPED' || st === 'SHELVED' || st === 'SHELVED_OFFLOADED') {
             return false;
           }
         }
@@ -152,9 +131,7 @@ export default function TopologyPortsTable({
       const mac = String(p.mac_address || '').toLowerCase();
       const devOwner = String(p.device_owner || '').toLowerCase();
       const ips = (p.fixed_ips || []).map((f) => String(f.ip_address || '').toLowerCase()).join(' ');
-      const devName = String(
-        serverMap[p.device_id] || routerMap[p.device_id] || p.device_id || ''
-      ).toLowerCase();
+      const devName = String(serverMap[p.device_id] || routerMap[p.device_id] || p.device_id || '').toLowerCase();
       const fip = String(fipByPortId[p.id] || '').toLowerCase();
       return (
         name.includes(q) ||
@@ -196,10 +173,7 @@ export default function TopologyPortsTable({
           >
             <span>{r.id.slice(0, 13)}...</span>
             <Tooltip title={t('Copy ID')}>
-              <CopyOutlined
-                onClick={() => copyText(r.id)}
-                style={{ cursor: 'pointer', color: '#0068FF' }}
-              />
+              <CopyOutlined onClick={() => copyText(r.id)} style={{ cursor: 'pointer', color: '#0068FF' }} />
             </Tooltip>
           </div>
         </div>
@@ -234,9 +208,7 @@ export default function TopologyPortsTable({
                 >
                   {f.ip_address}
                 </Tag>
-                <span style={{ fontSize: 11.5, color: '#64748B' }}>
-                  {subnetMap[f.subnet_id] || ''}
-                </span>
+                <span style={{ fontSize: 11.5, color: '#64748B' }}>{subnetMap[f.subnet_id] || ''}</span>
               </div>
             ))}
 
@@ -256,9 +228,7 @@ export default function TopologyPortsTable({
                 >
                   🌐 {publicFip}
                 </Tag>
-                <span style={{ fontSize: 11, color: '#D97706', fontWeight: 600 }}>
-                  {t('Public FIP')}
-                </span>
+                <span style={{ fontSize: 11, color: '#D97706', fontWeight: 600 }}>{t('Public FIP')}</span>
               </div>
             )}
 
@@ -296,11 +266,7 @@ export default function TopologyPortsTable({
           badgeLabel = t('Load Balancer VIP');
         }
 
-        const devName = isCompute
-          ? serverMap[devId]
-          : isRouter
-          ? routerMap[devId]
-          : null;
+        const devName = isCompute ? serverMap[devId] : isRouter ? routerMap[devId] : null;
 
         const serverObj = isCompute ? serverObjMap[devId] : null;
 
@@ -330,8 +296,8 @@ export default function TopologyPortsTable({
                       serverObj.status === 'ACTIVE'
                         ? '#10B981'
                         : serverObj.status === 'SHUTOFF'
-                        ? '#64748B'
-                        : '#EF4444',
+                          ? '#64748B'
+                          : '#EF4444',
                     fontWeight: 600,
                   }}
                 >
@@ -351,11 +317,7 @@ export default function TopologyPortsTable({
     {
       title: t('Network'),
       dataIndex: 'network_id',
-      render: (netId) => (
-        <span style={{ fontWeight: 500, fontSize: 12.5 }}>
-          {networkMap[netId] || netId}
-        </span>
-      ),
+      render: (netId) => <span style={{ fontWeight: 500, fontSize: 12.5 }}>{networkMap[netId] || netId}</span>,
     },
     {
       title: t('MAC Address'),

@@ -158,11 +158,7 @@ export default function ImageList() {
       deps={[tab]}
       header={({ isAdmin }) =>
         isAdmin ? null : (
-          <Tabs
-            activeKey={tab}
-            onChange={setTab}
-            items={tabOptions.map((o) => ({ key: o.value, label: o.label }))}
-          />
+          <Tabs activeKey={tab} onChange={setTab} items={tabOptions.map((o) => ({ key: o.value, label: o.label }))} />
         )
       }
       columns={({ isAdmin }) => imageColumns({ isAdmin, tab: isAdmin ? null : tab, projectMap })}

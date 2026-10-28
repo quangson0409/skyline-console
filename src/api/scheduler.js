@@ -69,7 +69,9 @@ export const schedulerApi = {
     return { schedules: unwrapList(res, 'schedules'), timezone: res?.timezone };
   },
   getSchedule: async (id, { allProjects } = {}) => {
-    const res = await schedulerClient.get(`/schedules/${id}`, { params: allProjects ? { all_projects: 1 } : undefined });
+    const res = await schedulerClient.get(`/schedules/${id}`, {
+      params: allProjects ? { all_projects: 1 } : undefined,
+    });
     if (!res?.schedule) throw new SchedulerUnavailableError();
     return res.schedule;
   },
@@ -81,7 +83,9 @@ export const schedulerApi = {
   runSchedule: (id, { allProjects } = {}) =>
     schedulerClient.post(`/schedules/${id}/run`, {}, { params: allProjects ? { all_projects: 1 } : undefined }),
   listRuns: async (id, { allProjects } = {}) => {
-    const res = await schedulerClient.get(`/schedules/${id}/runs`, { params: allProjects ? { all_projects: 1 } : undefined });
+    const res = await schedulerClient.get(`/schedules/${id}/runs`, {
+      params: allProjects ? { all_projects: 1 } : undefined,
+    });
     return unwrapList(res, 'runs');
   },
   previewCron: (cron, count = 3) => schedulerClient.post('/cron/preview', { cron, count }),

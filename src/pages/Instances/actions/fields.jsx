@@ -39,8 +39,7 @@ export const selectTableRule = (label) => ({
       : Promise.reject(new Error(t('Please select {label}!', { label }))),
 });
 
-const ipList = (value) =>
-  Array.isArray(value) && value.length ? value.map((it) => <div key={it}>{it}</div>) : '-';
+const ipList = (value) => (Array.isArray(value) && value.length ? value.map((it) => <div key={it}>{it}</div>) : '-');
 
 const useAsync = (loader, deps = []) => {
   const [state, setState] = useState({ data: [], loading: true });
@@ -140,7 +139,10 @@ const volumeSelectColumns = (tab) =>
     tab === 'available' ? col(t('Shared'), 'multiattach', { render: (v) => (v ? t('Yes') : t('No')) }) : null,
     tab === 'shared'
       ? col(t('Attached To'), 'attachments', {
-          render: (v) => (v && v.length ? v.map((a) => <div key={a.attachment_id || a.server_id}>{a.server_name || a.server_id}</div>) : '-'),
+          render: (v) =>
+            v && v.length
+              ? v.map((a) => <div key={a.attachment_id || a.server_id}>{a.server_name || a.server_id}</div>)
+              : '-',
         })
       : null,
     timeCol(t('Created At'), 'created_at'),
@@ -221,7 +223,8 @@ export const loadReachability = async (projectId = currentProjectId()) => {
   const canReach = [];
   ports.forEach((port) => {
     const router = routers.find((r) => r.id === port.device_id && r.external_gateway_info);
-    if (router) (port.fixed_ips || []).forEach((f) => canReach.push({ subnet_id: f.subnet_id, router_id: port.device_id }));
+    if (router)
+      (port.fixed_ips || []).forEach((f) => canReach.push({ subnet_id: f.subnet_id, router_id: port.device_id }));
   });
   return { routers, canReach };
 };
@@ -291,7 +294,10 @@ export function FipSelect({ form, value, onChange, reach }) {
   const fixed = Form.useWatch('fixed_ip', form);
   const row = fixed?.selectedRows?.[0];
   const subnetId = row?.subnet_id;
-  const { data, loading } = useAsync(() => (subnetId && reach ? loadFipsForSubnet(subnetId, reach) : []), [subnetId, reach]);
+  const { data, loading } = useAsync(
+    () => (subnetId && reach ? loadFipsForSubnet(subnetId, reach) : []),
+    [subnetId, reach]
+  );
   useEffect(() => {
     onChange?.(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -304,7 +310,11 @@ export function FipSelect({ form, value, onChange, reach }) {
       isLoading={Boolean(subnetId) && loading}
       filterParams={[{ label: t('Floating IP'), name: 'name' }]}
       disabledFunc={(r) => (r.port_forwardings || []).length > 0}
-      columns={[col(t('Floating IP'), 'name'), col(t('Network'), 'network_name'), timeCol(t('Created At'), 'created_at')]}
+      columns={[
+        col(t('Floating IP'), 'name'),
+        col(t('Network'), 'network_name'),
+        timeCol(t('Created At'), 'created_at'),
+      ]}
       selectedLabel={t('Floating IP')}
     />
   );
@@ -354,10 +364,7 @@ export function PortSelect({ value, onChange, ports = [] }) {
 export function SecurityGroupSelect({ form, value, onChange }) {
   const port = Form.useWatch('port', form);
   const portRow = port?.selectedRows?.[0];
-  const { data, loading } = useAsync(
-    () => listAll.securityGroups({ project_id: currentProjectId() }),
-    []
-  );
+  const { data, loading } = useAsync(() => listAll.securityGroups({ project_id: currentProjectId() }), []);
   // legacy onPortChange: the port's current security groups become the selection
   useEffect(() => {
     if (!portRow) return;
@@ -484,7 +491,14 @@ export function TagsInput({ value, onChange, maxLength = 60, maxCount = 50 }) {
     <Select
       mode="tags"
       value={value}
-      onChange={(list) => onChange?.((list || []).map((s) => String(s).trim().slice(0, maxLength)).filter(Boolean).slice(0, maxCount))}
+      onChange={(list) =>
+        onChange?.(
+          (list || [])
+            .map((s) => String(s).trim().slice(0, maxLength))
+            .filter(Boolean)
+            .slice(0, maxCount)
+        )
+      }
       tokenSeparators={[' ']}
       open={false}
       placeholder={t('Enter a tag and press Enter')}
@@ -506,7 +520,14 @@ export function VolumesPreview({ volumes = [] }) {
       {volumes.map((v) => (
         <div
           key={v.id}
-          style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '4px 8px', border: '1px solid #e2e8f0', borderRadius: 6 }}
+          style={{
+            display: 'flex',
+            gap: 16,
+            alignItems: 'center',
+            padding: '4px 8px',
+            border: '1px solid #e2e8f0',
+            borderRadius: 6,
+          }}
         >
           <IdNameCell id={v.id} name={v.name || v.id} bold={false} />
           <span>{v.size ? `${v.size}GiB` : formatSize(0)}</span>

@@ -38,8 +38,7 @@ export const manilaApi = {
   getAccessRule: (id) => apiClient.get(`${p()}/share-access-rules/${id}`, vh()),
   updateAccessRuleMetadata: (id, metadata) =>
     apiClient.put(`${p()}/share-access-rules/${id}/metadata`, { metadata }, vh()),
-  deleteAccessRuleMetadata: (id, key) =>
-    apiClient.delete(`${p()}/share-access-rules/${id}/metadata/${enc(key)}`, vh()),
+  deleteAccessRuleMetadata: (id, key) => apiClient.delete(`${p()}/share-access-rules/${id}/metadata/${enc(key)}`, vh()),
 
   // ------------------------------------------------------------- Share types
   listShareTypes: (params) => apiClient.get(`${p()}/types`, withParams(params)),
@@ -59,8 +58,7 @@ export const manilaApi = {
   listShareGroupTypes: (params) => apiClient.get(`${p()}/share-group-types`, withParams(params)),
   getShareGroupType: (id) => apiClient.get(`${p()}/share-group-types/${id}`, vh()),
   createShareGroupType: (data) => apiClient.post(`${p()}/share-group-types`, { share_group_type: data }, vh()),
-  updateShareGroupType: (id, data) =>
-    apiClient.put(`${p()}/share-group-types/${id}`, { share_group_type: data }, vh()),
+  updateShareGroupType: (id, data) => apiClient.put(`${p()}/share-group-types/${id}`, { share_group_type: data }, vh()),
   deleteShareGroupType: (id) => apiClient.delete(`${p()}/share-group-types/${id}`, vh()),
   shareGroupTypeAction: (id, body) => apiClient.post(`${p()}/share-group-types/${id}/action`, body, vh()),
   getShareGroupTypeAccess: (id) => apiClient.get(`${p()}/share-group-types/${id}/access`, vh()),
@@ -97,8 +95,7 @@ export const manilaApi = {
 
   // ------------------------------------------------------------ Quota/pools
   /** quota-sets/{project}/detail -> { quota_set: { shares: { limit, in_use, reserved }, ... } } */
-  getQuotaDetail: (projectId) =>
-    apiClient.get(`${p()}/quota-sets/${projectId || currentProjectId()}/detail`, vh()),
+  getQuotaDetail: (projectId) => apiClient.get(`${p()}/quota-sets/${projectId || currentProjectId()}/detail`, vh()),
   listPools: (params) => apiClient.get(`${p()}/scheduler-stats/pools/detail`, withParams(params)),
 };
 

@@ -82,11 +82,12 @@ function ModeAwareSelect({ value, onChange, direct, order, emptyLabel }) {
   const form = Form.useFormInstance();
   const creationType = Form.useWatch('creationType', form) || 'direct';
   const requestType = Form.useWatch('request_type', form);
-  const opts = typeof (creationType === 'direct' ? direct : order) === 'function'
-    ? (creationType === 'direct' ? direct : order)({ requestType })
-    : creationType === 'direct'
-      ? direct
-      : order;
+  const opts =
+    typeof (creationType === 'direct' ? direct : order) === 'function'
+      ? (creationType === 'direct' ? direct : order)({ requestType })
+      : creationType === 'direct'
+        ? direct
+        : order;
   const options = creationType === 'direct' && emptyLabel ? [{ label: emptyLabel, value: '' }, ...opts] : opts;
   return <Select value={value} onChange={onChange} options={options} style={{ width: '100%' }} />;
 }

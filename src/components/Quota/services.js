@@ -37,7 +37,8 @@ export const volumeQuotaItems = (quota = {}, { count = 1, size = 0, typeName, si
   const add = Number(count) || 0;
   const total = (Number(size) || 0) * (sizeOnly ? 1 : add);
   const items = [];
-  if (!sizeOnly) items.push(quotaItem(quota.volumes, { name: 'volume', title: t('Volume'), add, errorName: t('volume') }));
+  if (!sizeOnly)
+    items.push(quotaItem(quota.volumes, { name: 'volume', title: t('Volume'), add, errorName: t('volume') }));
   items.push(
     quotaItem(quota.gigabytes, {
       name: 'gigabytes',
@@ -70,7 +71,7 @@ export const volumeCreateQuota = ({ sizeField = 'size', typeName, count } = {}) 
     () => fetchCinderQuota(),
     (quota, values, item) =>
       volumeQuotaItems(quota, {
-        count: count !== undefined ? count : values.count ?? 1,
+        count: count !== undefined ? count : (values.count ?? 1),
         size: values[sizeField] ?? 0,
         typeName: typeof typeName === 'function' ? typeName(values, item) : typeName,
       })
@@ -103,7 +104,9 @@ const neutronTitles = () => ({
 
 /** Legacy resources/neutron/network getQuotaInfo(quotaKeys, wishes) */
 export const neutronQuotaItems = (quota = {}, keys = ['network'], wishes = [1]) =>
-  keys.map((key, idx) => quotaItem(quota[key], { name: key, title: neutronTitles()[key] || key, add: wishes[idx] ?? 0 }));
+  keys.map((key, idx) =>
+    quotaItem(quota[key], { name: key, title: neutronTitles()[key] || key, add: wishes[idx] ?? 0 })
+  );
 
 /* ------------------------------------------------------------------ manila */
 

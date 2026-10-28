@@ -8,7 +8,10 @@ import { novaApi } from '@/api/nova';
 import { useAuthStore } from '@/store/authStore';
 import FlavorSelectTable from '@/components/compute/FlavorSelectTable';
 import { getGiBValue, quotaItem, withQuota } from '@/components/Quota/utils';
-import { fetchCinderQuota as fetchCinderQuotaData, fetchNovaQuota as fetchNovaQuotaData } from '@/components/Quota/services';
+import {
+  fetchCinderQuota as fetchCinderQuotaData,
+  fetchNovaQuota as fetchNovaQuotaData,
+} from '@/components/Quota/services';
 import { instancePasswordRule, instanceNameValidator } from '@/pages/Instances/Create/utils';
 import { imageNameRule } from '@/pages/Compute/_shared/nameRules';
 import {
@@ -104,7 +107,8 @@ export function buildConfigActions(isAdminPage = false) {
           const types = volumes.reduce((acc, v) => ({ ...acc, [v.volume_type]: (acc[v.volume_type] || 0) + 1 }), {});
           Object.entries(types).forEach(([type, count]) => {
             const typeLeft = quotaLeft(quota[`snapshots_${type}`]);
-            if (!quotaError && typeLeft !== -1 && typeLeft < count) quotaError = t('{name} type snapshots', { name: type });
+            if (!quotaError && typeLeft !== -1 && typeLeft < count)
+              quotaError = t('{name} type snapshots', { name: type });
           });
         }
       }
@@ -123,7 +127,9 @@ export function buildConfigActions(isAdminPage = false) {
           // legacy input-name isImage
           rules: [
             imageNameRule(),
-            ...(quotaError ? [{ validator: () => Promise.reject(new Error(`${t('Quota exceeded')}: ${quotaError}`)) }] : []),
+            ...(quotaError
+              ? [{ validator: () => Promise.reject(new Error(`${t('Quota exceeded')}: ${quotaError}`)) }]
+              : []),
           ],
         },
         bfv ? { name: 'volumes', label: t('Volumes'), render: () => <VolumesPreview volumes={volumes} /> } : null,
@@ -174,7 +180,8 @@ export function buildConfigActions(isAdminPage = false) {
     isDanger: true,
     width: 1100,
     policy: 'os_compute_api:servers:resize',
-    allowed: (item) => checkStatus(['active', 'shutoff'], item, false) && notLockedOrAdmin(item) && !isIronicInstance(item),
+    allowed: (item) =>
+      checkStatus(['active', 'shutoff'], item, false) && notLockedOrAdmin(item) && !isIronicInstance(item),
     // legacy Resize showQuota: added vCPU / memory (GiB) of the new flavor against the nova quota
     quota: withQuota(
       () => fetchNovaQuotaData(),
@@ -203,7 +210,9 @@ export function buildConfigActions(isAdminPage = false) {
           <div>
             <div style={{ fontWeight: 600 }}>{t('The current operation requires the instance to be shut down:')}</div>
             <div>
-              {t('In order to avoid data loss, the instance will shut down and interrupt your business. Please confirm carefully.')}
+              {t(
+                'In order to avoid data loss, the instance will shut down and interrupt your business. Please confirm carefully.'
+              )}
             </div>
             <div>
               {t(
@@ -262,10 +271,18 @@ export function buildConfigActions(isAdminPage = false) {
     allowed: (item) => isActive(item) && notLockedOrAdmin(item) && !isIronicInstance(item),
     getFormItems: () => [
       tipsAlert(
-        t('If OS is Linux, system will reset root password, if OS is Windows, system will reset Administrator password.')
+        t(
+          'If OS is Linux, system will reset root password, if OS is Windows, system will reset Administrator password.'
+        )
       ),
       instanceLabel(),
-      { name: 'password', label: t('Password'), type: 'password', required: true, rules: [instancePasswordRule('password')] },
+      {
+        name: 'password',
+        label: t('Password'),
+        type: 'password',
+        required: true,
+        rules: [instancePasswordRule('password')],
+      },
       {
         name: 'confirmPassword',
         label: t('Confirm Password'),
@@ -342,7 +359,10 @@ export function buildConfigActions(isAdminPage = false) {
           name: 'key_name',
           label: t('Keypair (Optional)'),
           type: 'select',
-          options: [{ label: t('No keypair / Keep current'), value: '' }, ...keypairs.map((k) => ({ label: k, value: k }))],
+          options: [
+            { label: t('No keypair / Keep current'), value: '' },
+            ...keypairs.map((k) => ({ label: k, value: k })),
+          ],
         },
       ];
     },
@@ -350,7 +370,9 @@ export function buildConfigActions(isAdminPage = false) {
     // legacy ServerStore.rebuild: { rebuild: { imageRef } } (+ optional password / keypair extras)
     onSubmit: (values, item) => {
       const imageRef =
-        values.source === 'instanceSnapshot' ? values.instanceSnapshot?.selectedRowKeys?.[0] : values.image?.selectedRowKeys?.[0];
+        values.source === 'instanceSnapshot'
+          ? values.instanceSnapshot?.selectedRowKeys?.[0]
+          : values.image?.selectedRowKeys?.[0];
       const rebuild = { imageRef };
       if (values.adminPass) rebuild.adminPass = values.adminPass;
       if (values.key_name) rebuild.key_name = values.key_name;
@@ -375,10 +397,19 @@ export function buildConfigActions(isAdminPage = false) {
         placeholder: t('Please input name'),
         rules: [{ validator: instanceNameValidator }],
       },
-      { name: 'description', label: t('Description'), type: 'input', placeholder: t('Enter description (optional)...') },
+      {
+        name: 'description',
+        label: t('Description'),
+        type: 'input',
+        placeholder: t('Enter description (optional)...'),
+      },
     ],
-    getDefaultValues: (item) => ({ name: item?.name || '', description: item?.description || item?.raw?.description || '' }),
-    onSubmit: (values, item) => novaApi.updateServerV(item.id, { name: values.name, description: values.description || undefined }),
+    getDefaultValues: (item) => ({
+      name: item?.name || '',
+      description: item?.description || item?.raw?.description || '',
+    }),
+    onSubmit: (values, item) =>
+      novaApi.updateServerV(item.id, { name: values.name, description: values.description || undefined }),
   });
 
   const Delete = define({
@@ -420,7 +451,8 @@ export function buildConfigActions(isAdminPage = false) {
     buttonTextKey: 'Modify Instance Tags',
     descKey: 'action.desc.modify_tags',
     policy: 'os_compute_api:os-server-tags:update_all',
-    allowed: (item) => ['active', 'paused', 'suspended', 'stopped'].includes(String(item?.vm_state || '').toLowerCase()),
+    allowed: (item) =>
+      ['active', 'paused', 'suspended', 'stopped'].includes(String(item?.vm_state || '').toLowerCase()),
     getFormItems: () => [
       {
         name: 'tags',
@@ -433,7 +465,10 @@ export function buildConfigActions(isAdminPage = false) {
             <div>3. {t('Tag is no longer than 60 characters')}</div>
             <div>4. {t('Forward Slash ‘/’ is not allowed to be in a tag name')}</div>
             <div>
-              5. {t('Commas ‘,’ are not allowed to be in a tag name in order to simplify requests that specify lists of tags')}
+              5.{' '}
+              {t(
+                'Commas ‘,’ are not allowed to be in a tag name in order to simplify requests that specify lists of tags'
+              )}
             </div>
           </div>
         ),
@@ -442,9 +477,7 @@ export function buildConfigActions(isAdminPage = false) {
             validator: (_, val = []) => {
               const bad = (val || []).find((tag) => tag.includes('/') || tag.includes(','));
               if (bad) return Promise.reject(new Error(t('Invalid Tag Value: {tag}', { tag: bad })));
-              const dup = (val || []).find(
-                (v, i) => val.findIndex((o) => o.toLowerCase() === v.toLowerCase()) !== i
-              );
+              const dup = (val || []).find((v, i) => val.findIndex((o) => o.toLowerCase() === v.toLowerCase()) !== i);
               if (dup) return Promise.reject(new Error(t('Duplicate tag name: {tag}', { tag: dup })));
               return Promise.resolve();
             },
@@ -475,7 +508,9 @@ export function buildConfigActions(isAdminPage = false) {
     policy: 'os_compute_api:os-migrate-server:migrate',
     allowed: (item) => (isActive(item) || isStopped(item)) && isNotDeleting(item) && !isIronicInstance(item),
     getFormItems: (item) => [
-      tipsAlert(t('Choose a host to migrate instance to. If not selected, the scheduler will auto select target host.')),
+      tipsAlert(
+        t('Choose a host to migrate instance to. If not selected, the scheduler will auto select target host.')
+      ),
       instanceLabel(),
       { name: 'current', label: t('Current Compute Host'), type: 'label' },
       hostField(item),
@@ -499,7 +534,9 @@ export function buildConfigActions(isAdminPage = false) {
     policy: 'os_compute_api:os-migrate-server:migrate_live',
     allowed: (item) => (isActive(item) || isPaused(item)) && isNotDeleting(item) && !isIronicInstance(item),
     getFormItems: (item) => [
-      tipsAlert(t('Choose a host to live migrate instance to. If not selected, the scheduler will auto select target host.')),
+      tipsAlert(
+        t('Choose a host to live migrate instance to. If not selected, the scheduler will auto select target host.')
+      ),
       instanceLabel(),
       { name: 'current', label: t('Current Compute Host'), type: 'label' },
       hostField(item),

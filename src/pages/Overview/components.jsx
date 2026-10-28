@@ -94,7 +94,13 @@ export function QuotaItem({ data, item, t, compact = false }) {
         </span>
       </div>
       <Tooltip title={`${typeof item.text === 'string' ? item.text : ''} : ${usedText}`} placement="top">
-        <Progress percent={percent} showInfo={false} strokeColor={strokeColor} size="small" style={{ margin: '4px 0 0' }} />
+        <Progress
+          percent={percent}
+          showInfo={false}
+          strokeColor={strokeColor}
+          size="small"
+          style={{ margin: '4px 0 0' }}
+        />
       </Tooltip>
       <div style={{ fontSize: 12, color: token.colorTextSecondary }}>
         {t('Remaining')}: <span className="ov-quota-left">{availableText}</span>
@@ -125,14 +131,32 @@ export function UsageCircle({ label, used, total, t }) {
         strokeColor={color}
         format={() => (valid ? `${percent}%` : NO_VALUE)}
       />
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 12, fontSize: 13, flexWrap: 'wrap' }}>
+      <div
+        style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 12, fontSize: 13, flexWrap: 'wrap' }}
+      >
         <span>
-          <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: color, marginRight: 6 }} />
+          <span
+            style={{
+              display: 'inline-block',
+              width: 10,
+              height: 10,
+              borderRadius: 2,
+              background: color,
+              marginRight: 6,
+            }}
+          />
           {t('Used')}: {fmt(used)}
         </span>
         <span>
           <span
-            style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: token.colorFillSecondary, marginRight: 6 }}
+            style={{
+              display: 'inline-block',
+              width: 10,
+              height: 10,
+              borderRadius: 2,
+              background: token.colorFillSecondary,
+              marginRight: 6,
+            }}
           />
           {t('Unused')}: {valid ? (unused > 0 ? unused : 0) : NO_VALUE}
         </span>

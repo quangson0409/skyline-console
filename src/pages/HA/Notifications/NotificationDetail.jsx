@@ -15,12 +15,18 @@ export default function NotificationDetail() {
       breadcrumb={[t('Instance-HA'), { title: t('Notifications'), path: '/ha/notifications-admin' }]}
       backPath="/ha/notifications-admin"
       nameField="notification_uuid"
-      fetch={async (id) => mapNotification({ notification_uuid: id, ...((await masakariApi.getNotification(id))?.notification || {}) })}
+      fetch={async (id) =>
+        mapNotification({ notification_uuid: id, ...((await masakariApi.getNotification(id))?.notification || {}) })
+      }
       info={(d) => [
         { label: t('ID'), value: d.db_id },
         { label: t('UUID'), value: d.notification_uuid, copyable: true },
         { label: t('Type'), value: d.type },
-        { label: t('Status'), value: d.status, render: () => notificationStatus()[String(d.status).toLowerCase()] || d.status || '-' },
+        {
+          label: t('Status'),
+          value: d.status,
+          render: () => notificationStatus()[String(d.status).toLowerCase()] || d.status || '-',
+        },
         { label: t('Host'), value: d.source_host_uuid, copyable: true },
         { label: t('Generated Time'), value: formatTime(d.generated_time) },
         { label: t('Created At'), value: formatTime(d.created_at) },
@@ -45,7 +51,11 @@ export default function NotificationDetail() {
                     { label: t('Cluster Status'), value: payload.cluster_status },
                   ]}
                 />
-                <DetailCard title={t('Content')} items={[{ label: '', render: () => <JsonBlock value={payload} /> }]} column={1} />
+                <DetailCard
+                  title={t('Content')}
+                  items={[{ label: '', render: () => <JsonBlock value={payload} /> }]}
+                  column={1}
+                />
               </>
             );
           },

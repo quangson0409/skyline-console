@@ -118,7 +118,10 @@ export const getFirstIpFromCidr = (cidr) => {
 };
 
 /* ---------------- text <-> array ---------------- */
-const splitLines = (value) => String(value).trim().split(/\s*[\r\n]+\s*/g);
+const splitLines = (value) =>
+  String(value)
+    .trim()
+    .split(/\s*[\r\n]+\s*/g);
 
 export const splitToArray = (value) => (typeof value === 'string' && value ? splitLines(value) : []);
 
@@ -256,9 +259,7 @@ export const subnetRules = {
         if (isV4Of(getFieldValue)) {
           return isIPv4(value) ? Promise.resolve() : Promise.reject(new Error(t('Invalid IP address')));
         }
-        return isIPv6(value)
-          ? Promise.resolve()
-          : Promise.reject(new Error(t('Invalid: Please input a valid IPv6.')));
+        return isIPv6(value) ? Promise.resolve() : Promise.reject(new Error(t('Invalid: Please input a valid IPv6.')));
       },
     }),
   ],

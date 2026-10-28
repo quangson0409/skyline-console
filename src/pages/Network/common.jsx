@@ -39,7 +39,8 @@ import { isIPv4, isIPv6, isIP, isCidr } from '@/components/network/ip';
 
 export { isIPv4, isIPv6, isIP, isCidr };
 export const ipRule = (msg) => ({
-  validator: (_, value) => (!value || isIP(value) ? Promise.resolve() : Promise.reject(new Error(msg || t('Invalid IP address')))),
+  validator: (_, value) =>
+    !value || isIP(value) ? Promise.resolve() : Promise.reject(new Error(msg || t('Invalid IP address'))),
 });
 export const cidrRule = (version, msg) => ({
   validator: (_, value) =>

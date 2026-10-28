@@ -22,14 +22,12 @@ export const ironicApi = {
   clearMaintenance: (id) => apiClient.delete(`${base()}/nodes/${id}/maintenance`, conf()),
   getBootDevice: (id) => apiClient.get(`${base()}/nodes/${id}/management/boot_device`, conf()),
   setBootDevice: (id, body) => apiClient.put(`${base()}/nodes/${id}/management/boot_device`, body, conf()),
-  getSupportedBootDevices: (id) =>
-    apiClient.get(`${base()}/nodes/${id}/management/boot_device/supported`, conf()),
+  getSupportedBootDevices: (id) => apiClient.get(`${base()}/nodes/${id}/management/boot_device/supported`, conf()),
   updateTraits: (id, traits) => apiClient.put(`${base()}/nodes/${id}/traits`, { traits }, conf()),
   getStates: (id) => apiClient.get(`${base()}/nodes/${id}/states`, conf()),
   validateNode: (id) => apiClient.get(`${base()}/nodes/${id}/validate`, conf()),
   listNodePorts: (id, params) => apiClient.get(`${base()}/nodes/${id}/ports/detail`, conf({ params })),
-  listNodePortGroups: (id, params) =>
-    apiClient.get(`${base()}/nodes/${id}/portgroups/detail`, conf({ params })),
+  listNodePortGroups: (id, params) => apiClient.get(`${base()}/nodes/${id}/portgroups/detail`, conf({ params })),
 
   // Ports
   listPorts: (params) => apiClient.get(`${base()}/ports/detail`, conf({ params })),

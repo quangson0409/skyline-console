@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { t } from '@/core/i18n';
-import { fetchRbacPolicyDetail, objectTypes, rbacObjectPath, projectDetailPath, rbacRowActions } from './RbacPolicyList';
+import {
+  fetchRbacPolicyDetail,
+  objectTypes,
+  rbacObjectPath,
+  projectDetailPath,
+  rbacRowActions,
+} from './RbacPolicyList';
 
 function DetailInfoTab({ detail: d }) {
   const objectPath = rbacObjectPath(d.object_type, d.object_id);

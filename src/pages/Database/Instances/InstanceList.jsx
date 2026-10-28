@@ -30,7 +30,12 @@ export const instanceColumns = ({ isAdmin, projectMap }) =>
     textColumn(t('Datastore'), 'type'),
     textColumn(t('Datastore Version'), 'version'),
     { title: t('Host'), dataIndex: 'ip', key: 'ip', render: (v) => <MultiLine value={v} /> },
-    { title: t('Database Disk (GiB)'), dataIndex: 'size', key: 'size', render: (v) => (v ?? '') === '' ? '-' : `${v} GiB` },
+    {
+      title: t('Database Disk (GiB)'),
+      dataIndex: 'size',
+      key: 'size',
+      render: (v) => ((v ?? '') === '' ? '-' : `${v} GiB`),
+    },
     statusColumn({ textMap: instanceStatus() }),
   ].filter(Boolean);
 

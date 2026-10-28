@@ -48,8 +48,7 @@ export const glanceApi = {
   // Members (image sharing)
   listMembers: (id) => apiClient.get(`${base()}/images/${id}/members`),
   createMember: (id, member) => apiClient.post(`${base()}/images/${id}/members`, { member }),
-  updateMember: (id, member, status) =>
-    apiClient.put(`${base()}/images/${id}/members/${member}`, { status }),
+  updateMember: (id, member, status) => apiClient.put(`${base()}/images/${id}/members/${member}`, { status }),
   deleteMember: (id, member) => apiClient.delete(`${base()}/images/${id}/members/${member}`),
 
   // Metadata definitions

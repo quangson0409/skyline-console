@@ -14,7 +14,9 @@ const confirmContext = (actionName, note) => (items) => {
   const names = (items || []).map(stackName).join(', ');
   return (
     <div>
-      <p style={{ margin: 0 }}>{t('Are you sure to {action} (instance: {name})?', { action: actionName, name: names })}</p>
+      <p style={{ margin: 0 }}>
+        {t('Are you sure to {action} (instance: {name})?', { action: actionName, name: names })}
+      </p>
       {note ? <p style={{ margin: '8px 0 0' }}>{note}</p> : null}
     </div>
   );
@@ -54,7 +56,10 @@ export const deleteStackAction = () => ({
   title: t('Delete'),
   actionName: t('delete stack'),
   isDanger: true,
-  confirmText: confirmContext(t('delete stack'), t('Deleting this stack will delete all resources deployed by the stack.')),
+  confirmText: confirmContext(
+    t('delete stack'),
+    t('Deleting this stack will delete all resources deployed by the stack.')
+  ),
   onSubmit: runForEach((it) => heatApi.deleteStack(stackRef(it))),
 });
 

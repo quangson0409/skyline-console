@@ -78,7 +78,9 @@ export default function QuotaChart({
             return (
               <div key={idx} style={{ marginBottom: idx === quotas.length - 1 ? 0 : 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <Text strong style={{ fontSize: 13 }}>{q.name}</Text>
+                  <Text strong style={{ fontSize: 13 }}>
+                    {q.name}
+                  </Text>
                   <span style={{ fontSize: 12, color: '#64748b' }}>
                     <b>{q.used}</b> / {q.limit === -1 ? t('Unlimited') : q.limit} {q.unit || ''} ({percent}%)
                   </span>

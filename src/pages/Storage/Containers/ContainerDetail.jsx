@@ -259,7 +259,9 @@ const pasteDescription = (target) => {
   const source = first.folder ? `${first.container}/${first.folder}` : first.container || '';
   return (
     <div>
-      <p>{t('Paste File')}: {target || t('Root directory')}</p>
+      <p>
+        {t('Paste File')}: {target || t('Root directory')}
+      </p>
       <p>{t('Source Path: {path}', { path: source })}</p>
       <p>{t('Files: {names}', { names: files.map((f) => f.shortName).join(', ') })}</p>
       <p>{t('The file with the same name will be overwritten.')}</p>
@@ -335,7 +337,9 @@ const deleteObjectAction = () => ({
           (c) => (c.subdir || c.name) !== it.name
         );
         if (children.length) {
-          throw new Error(t('Cannot delete folder "{name}". The folder is not empty.', { name: it.shortName || it.name }));
+          throw new Error(
+            t('Cannot delete folder "{name}". The folder is not empty.', { name: it.shortName || it.name })
+          );
         }
       }
       // eslint-disable-next-line no-await-in-loop
@@ -436,14 +440,17 @@ export default function ContainerDetail() {
             {pathLinks.map((it, idx) => (
               <span key={it.key}>
                 <Link to={it.to}>{it.label}</Link>
-                {idx < pathLinks.length - 1 ? <RightOutlined style={{ fontSize: 10, margin: '0 4px', color: '#94a3b8' }} /> : null}
+                {idx < pathLinks.length - 1 ? (
+                  <RightOutlined style={{ fontSize: 10, margin: '0 4px', color: '#94a3b8' }} />
+                ) : null}
               </span>
             ))}
           </Space>
         </div>
         {clipboardFiles.length ? (
           <div style={{ marginTop: 6, fontSize: 12, color: '#64748b' }}>
-            {useClipboard.getState().isCopy ? t('Copy File') : t('Cut File')}: {clipboardFiles.map((f) => f.shortName).join(', ')}
+            {useClipboard.getState().isCopy ? t('Copy File') : t('Cut File')}:{' '}
+            {clipboardFiles.map((f) => f.shortName).join(', ')}
           </div>
         ) : null}
       </div>
@@ -454,7 +461,9 @@ export default function ContainerDetail() {
         fetch={() => fetchObjects(container, prefix)}
         // legacy ableAutoFresh = false and getCheckboxProps: folders cannot be selected
         autoRefreshEnabled={false}
-        getCheckboxProps={(record) => (isFolder(record) ? { disabled: true, name: record.shortName } : { name: record.shortName })}
+        getCheckboxProps={(record) =>
+          isFolder(record) ? { disabled: true, name: record.shortName } : { name: record.shortName }
+        }
         columns={[
           {
             title: t('Name'),
@@ -502,11 +511,7 @@ export default function ContainerDetail() {
             pasteHereAction(container, prefix, pasteDisabled),
           ].filter(Boolean)
         }
-        batchActions={[
-          { ...deleteObjectAction(), allowed: (it) => isFile(it) },
-          clipAction(true),
-          clipAction(false),
-        ]}
+        batchActions={[{ ...deleteObjectAction(), allowed: (it) => isFile(it) }, clipAction(true), clipAction(false)]}
         rowActions={{
           firstAction: deleteObjectAction(),
           moreActions: [

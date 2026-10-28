@@ -25,7 +25,9 @@ export function ProjectEditRoute() {
 }
 
 export function UserEditRoute() {
-  return <LegacyFormRoute list={UserList} listPath="/identity/user-admin" action={editUserAction} load={fetchUserDetail} />;
+  return (
+    <LegacyFormRoute list={UserList} listPath="/identity/user-admin" action={editUserAction} load={fetchUserDetail} />
+  );
 }
 
 export function UserGroupCreateRoute() {

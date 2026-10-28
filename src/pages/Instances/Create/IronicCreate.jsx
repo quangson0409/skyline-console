@@ -10,14 +10,22 @@ import { t } from '@/core/i18n';
 import WizardShell, { listCrumb } from '@/components/Wizard/WizardShell';
 import SelectTable from '@/components/SelectTable';
 import FlavorSelectTable from '@/components/compute/FlavorSelectTable';
-import { formLayout, mobileFormLayout, FormDivider, LabelValue, WrappedSelect, narrowWrapper, selectTableRule, tableWrapper } from '@/components/form/fields';
+import {
+  formLayout,
+  mobileFormLayout,
+  FormDivider,
+  LabelValue,
+  WrappedSelect,
+  narrowWrapper,
+  selectTableRule,
+  tableWrapper,
+} from '@/components/form/fields';
 import { fetchAvailableZones, fetchImagesForCreate, getImageColumns } from './steps/BaseStep';
 import NetworkStep from './steps/NetworkStep';
 import SystemStep, { getSystemDefaults } from './steps/SystemStep';
 import { IronicConfirmStep } from './steps/ConfirmStep';
 import { buildIronicBody, getImageOS, getImageSystemTabs, getInstanceNames, tt } from './utils';
 import { isQuotaExceeded, notifyError, useCurrentProjectName, usePresets } from './InstanceCreate';
-
 
 /** Port of legacy CreateIronic/BaseStep */
 function IronicBaseStep({ form, updateContext, presets, hasAdminRole, projectName }) {
@@ -56,7 +64,10 @@ function IronicBaseStep({ form, updateContext, presets, hasAdminRole, projectNam
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const data = useMemo(() => (imageTab ? images.filter((it) => getImageOS(it) === imageTab) : images), [images, imageTab]);
+  const data = useMemo(
+    () => (imageTab ? images.filter((it) => getImageOS(it) === imageTab) : images),
+    [images, imageTab]
+  );
 
   return (
     <>
@@ -68,7 +79,14 @@ function IronicBaseStep({ form, updateContext, presets, hasAdminRole, projectNam
         label={t('Availability Zone')}
         required
         wrapperCol={narrowWrapper}
-        rules={[{ validator: (_, v) => (v ? Promise.resolve() : Promise.reject(new Error(t('Please select {label}!', { label: t('Availability Zone') })))) }]}
+        rules={[
+          {
+            validator: (_, v) =>
+              v
+                ? Promise.resolve()
+                : Promise.reject(new Error(t('Please select {label}!', { label: t('Availability Zone') }))),
+          },
+        ]}
         tooltip={t(
           'Availability zone refers to a physical area where power and network are independent of each other in the same area. In the same region, the availability zone and the availability zone can communicate with each other in the intranet, and the available zones can achieve fault isolation.'
         )}
@@ -76,10 +94,22 @@ function IronicBaseStep({ form, updateContext, presets, hasAdminRole, projectNam
         <WrappedSelect options={zones} placeholder={t('Please select')} />
       </Form.Item>
       <FormDivider />
-      <Form.Item name="flavor" label={t('Flavor')} required rules={[selectTableRule(t('Flavor'))]} wrapperCol={tableWrapper}>
+      <Form.Item
+        name="flavor"
+        label={t('Flavor')}
+        required
+        rules={[selectTableRule(t('Flavor'))]}
+        wrapperCol={tableWrapper}
+      >
         <FlavorSelectTable isIronic />
       </Form.Item>
-      <Form.Item name="image" label={t('Operating System')} required rules={[selectTableRule(t('Operating System'))]} wrapperCol={tableWrapper}>
+      <Form.Item
+        name="image"
+        label={t('Operating System')}
+        required
+        rules={[selectTableRule(t('Operating System'))]}
+        wrapperCol={tableWrapper}
+      >
         <SelectTable
           id="ironic-create-image"
           data={data}
@@ -148,7 +178,12 @@ export default function IronicCreate() {
       )
     : '';
 
-  const steps = [{ title: t('Base Config') }, { title: t('Network Config') }, { title: t('System Config') }, { title: t('Confirm Config') }];
+  const steps = [
+    { title: t('Base Config') },
+    { title: t('Network Config') },
+    { title: t('System Config') },
+    { title: t('Confirm Config') },
+  ];
   const listUrl = presets.listUrl;
   const collect = (index) => forms[index].getFieldsValue(true);
 
@@ -194,7 +229,11 @@ export default function IronicCreate() {
       navigate(listUrl);
     } catch (err) {
       if (isQuotaExceeded(err)) notification.error({ message: t('Quota exceeded') });
-      else notifyError(err, t('The creation instruction has been issued, please refresh to see the actual situation in the list.'));
+      else
+        notifyError(
+          err,
+          t('The creation instruction has been issued, please refresh to see the actual situation in the list.')
+        );
     } finally {
       setSubmitting(false);
     }
@@ -241,19 +280,37 @@ export default function IronicCreate() {
     switch (current) {
       case 0:
         return (
-          <Form key="base" form={baseForm} {...layout} initialValues={{ project: projectName }} onValuesChange={onValuesChange}>
+          <Form
+            key="base"
+            form={baseForm}
+            {...layout}
+            initialValues={{ project: projectName }}
+            onValuesChange={onValuesChange}
+          >
             <IronicBaseStep form={baseForm} {...stepProps} />
           </Form>
         );
       case 1:
         return (
-          <Form key="network" form={networkForm} {...layout} initialValues={{ networks: [] }} onValuesChange={onValuesChange}>
+          <Form
+            key="network"
+            form={networkForm}
+            {...layout}
+            initialValues={{ networks: [] }}
+            onValuesChange={onValuesChange}
+          >
             <NetworkStep form={networkForm} {...stepProps} />
           </Form>
         );
       case 2:
         return (
-          <Form key="system" form={systemForm} {...layout} initialValues={systemDefaults} onValuesChange={onValuesChange}>
+          <Form
+            key="system"
+            form={systemForm}
+            {...layout}
+            initialValues={systemDefaults}
+            onValuesChange={onValuesChange}
+          >
             <SystemStep form={systemForm} {...stepProps} />
           </Form>
         );
@@ -269,7 +326,11 @@ export default function IronicCreate() {
   return (
     <WizardShell
       title={t('Create Ironic Instance')}
-      breadcrumb={[{ title: t('Compute') }, listCrumb('/compute/instance', t('Instances')), { title: t('Create Ironic Instance') }]}
+      breadcrumb={[
+        { title: t('Compute') },
+        listCrumb('/compute/instance', t('Instances')),
+        { title: t('Create Ironic Instance') },
+      ]}
       steps={steps}
       current={current}
       footerLeft={footerLeft}

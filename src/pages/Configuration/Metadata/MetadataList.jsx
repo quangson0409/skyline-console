@@ -18,8 +18,7 @@ export const metadefApi = {
   createNamespace: (body) => apiClient.post(ns(), body),
   updateNamespace: (namespace, body) => apiClient.put(`${ns()}/${encodeURIComponent(namespace)}`, body),
   deleteNamespace: (namespace) => apiClient.delete(`${ns()}/${encodeURIComponent(namespace)}`),
-  addResourceType: (namespace, body) =>
-    apiClient.post(`${ns()}/${encodeURIComponent(namespace)}/resource_types`, body),
+  addResourceType: (namespace, body) => apiClient.post(`${ns()}/${encodeURIComponent(namespace)}/resource_types`, body),
   removeResourceType: (namespace, name) =>
     apiClient.delete(`${ns()}/${encodeURIComponent(namespace)}/resource_types/${encodeURIComponent(name)}`),
 };
@@ -76,7 +75,9 @@ export const createMetadataAction = () => ({
       label: t('Metadata'),
       required: true,
       rules: [jsonRule()],
-      render: () => <TextareaFromFile rows={10} accept=".json,application/json" placeholder={t('Please input metadata')} />,
+      render: () => (
+        <TextareaFromFile rows={10} accept=".json,application/json" placeholder={t('Please input metadata')} />
+      ),
     },
     optionsField(),
   ],
@@ -127,7 +128,13 @@ function ResourceTypeSelect({ value, onChange, data = [] }) {
   );
   return (
     <div>
-      <Input.Search allowClear placeholder={t('Name')} style={{ marginBottom: 8 }} onSearch={setKeyword} onChange={(e) => setKeyword(e.target.value)} />
+      <Input.Search
+        allowClear
+        placeholder={t('Name')}
+        style={{ marginBottom: 8 }}
+        onSearch={setKeyword}
+        onChange={(e) => setKeyword(e.target.value)}
+      />
       <Table
         size="small"
         rowKey="name"
@@ -195,7 +202,9 @@ export const manageResourceTypesAction = () => ({
     const adds = newItems.filter((it) => !(it.name in oldMap) || oldMap[it.name] !== it.prefix);
     if (!dels.length && !adds.length) return undefined;
     await Promise.all(dels.map((it) => metadefApi.removeResourceType(item.namespace, it.name)));
-    return Promise.all(adds.map((it) => metadefApi.addResourceType(item.namespace, { name: it.name, prefix: it.prefix })));
+    return Promise.all(
+      adds.map((it) => metadefApi.addResourceType(item.namespace, { name: it.name, prefix: it.prefix }))
+    );
   },
 });
 
@@ -242,7 +251,10 @@ export default function MetadataList() {
           render: (v, r) =>
             v ? (
               <div>
-                <Link to={`/configuration-admin/metadata/detail/${encodeURIComponent(r.namespace)}`} style={{ fontWeight: 600 }}>
+                <Link
+                  to={`/configuration-admin/metadata/detail/${encodeURIComponent(r.namespace)}`}
+                  style={{ fontWeight: 600 }}
+                >
                   {v}
                 </Link>
                 <div style={{ fontSize: 11, color: '#94a3b8' }}>{r.namespace}</div>

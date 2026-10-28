@@ -139,7 +139,8 @@ function TemplateInfoTab({ d, isAdmin }) {
             },
             !isAdmin && {
               label: t('Keypair'),
-              render: () => (d.original_keypair_id ? refLink({ original: d.original_keypair_id }) : keypairLink(d.keypair_id)),
+              render: () =>
+                d.original_keypair_id ? refLink({ original: d.original_keypair_id }) : keypairLink(d.keypair_id),
             },
             {
               label: t('Node Flavor'),
@@ -167,7 +168,11 @@ function TemplateInfoTab({ d, isAdmin }) {
             { label: t('Insecure Registry'), value: d.insecure_registry },
           ].filter(Boolean)}
         />
-        <DetailCard title={t('Additional Labels')} column={one} items={[{ label: t('labels'), render: () => renderKeyValueList(d.labels) }]} />
+        <DetailCard
+          title={t('Additional Labels')}
+          column={one}
+          items={[{ label: t('labels'), render: () => renderKeyValueList(d.labels) }]}
+        />
       </Col>
     </Row>
   );
@@ -179,7 +184,9 @@ export default function TemplateDetail() {
     <ResourceDetail
       policy="clustertemplate:detail"
       breadcrumb={[t('Container Infra'), { title: t('Cluster Templates'), path: '/container-infra/cluster-template' }]}
-      backPath={({ isAdmin }) => (isAdmin ? '/container-infra/cluster-template-admin' : '/container-infra/cluster-template')}
+      backPath={({ isAdmin }) =>
+        isAdmin ? '/container-infra/cluster-template-admin' : '/container-infra/cluster-template'
+      }
       fetch={fetchTemplateDetail}
       info={(d, { isAdmin }) =>
         [

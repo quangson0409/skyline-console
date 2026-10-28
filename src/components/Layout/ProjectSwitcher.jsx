@@ -51,9 +51,7 @@ export default function ProjectSwitcher() {
 
   const data = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    return projects.filter(
-      (p) => !q || p.name?.toLowerCase().includes(q) || p.id?.toLowerCase().includes(q)
-    );
+    return projects.filter((p) => !q || p.name?.toLowerCase().includes(q) || p.id?.toLowerCase().includes(q));
   }, [projects, keyword]);
 
   const handleOk = async () => {

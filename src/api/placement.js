@@ -5,7 +5,10 @@ import { serviceBase, versionHeaders } from './endpoints';
  * OpenStack Placement API - port of legacy src/client/placement
  */
 const base = () => serviceBase('placement');
-const conf = (extra = {}) => ({ ...extra, headers: { ...versionHeaders('placement').headers, ...(extra.headers || {}) } });
+const conf = (extra = {}) => ({
+  ...extra,
+  headers: { ...versionHeaders('placement').headers, ...(extra.headers || {}) },
+});
 
 export const placementApi = {
   listResourceProviders: (params) => apiClient.get(`${base()}/resource_providers`, conf({ params })),

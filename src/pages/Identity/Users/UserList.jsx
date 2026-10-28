@@ -3,7 +3,19 @@ import { useNavigate } from 'react-router-dom';
 import { keystoneApi } from '@/api/keystone';
 import ResourcePage, { nameColumn, textColumn, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { detailPath, enabledColumn, domainColumn, yesNoFilterOptions, IdNameLink, listDomains, listRoles, listAllProjects, safeList, emailRule, withPagePolicy } from '../common';
+import {
+  detailPath,
+  enabledColumn,
+  domainColumn,
+  yesNoFilterOptions,
+  IdNameLink,
+  listDomains,
+  listRoles,
+  listAllProjects,
+  safeList,
+  emailRule,
+  withPagePolicy,
+} from '../common';
 import { PhoneInput, phoneNumberRule, normalizePhone } from '../phone';
 import { passwordRule, confirmPasswordRule } from '@/components/form/rules';
 
@@ -21,7 +33,10 @@ export const updateUser = (user, projectAssigns, systemAssigns, roles, projects,
     if (ra?.user?.id === user.id && roleId && projectId) {
       const roleItem = roles.find((it) => it.id === roleId);
       if (!projectMap[projectId]) {
-        projectMap[projectId] = { project: projects.find((it) => it.id === projectId) || { id: projectId }, roles: [roleItem] };
+        projectMap[projectId] = {
+          project: projects.find((it) => it.id === projectId) || { id: projectId },
+          roles: [roleItem],
+        };
       } else {
         projectMap[projectId].roles = [...projectMap[projectId].roles, roleItem];
       }
@@ -101,13 +116,14 @@ export const fetchUserDetail = async (id) => {
 
 /** mode: 'list' | 'group' | 'domain' | 'project' | 'role' (legacy getColumns variants) */
 export const userColumns = ({ mode = 'list' } = {}) => {
-  const hide = {
-    list: ['projectRoles', 'projects'],
-    group: ['projectRoles', 'projects'],
-    domain: ['domainName', 'projects', 'projectRoles'],
-    role: ['projectRoles'],
-    project: ['projects'],
-  }[mode] || [];
+  const hide =
+    {
+      list: ['projectRoles', 'projects'],
+      group: ['projectRoles', 'projects'],
+      domain: ['domainName', 'projects', 'projectRoles'],
+      role: ['projectRoles'],
+      project: ['projects'],
+    }[mode] || [];
   return [
     nameColumn({ title: t('User ID/Name'), linkTo: (r) => detailPath.user(r.id) }),
     textColumn(t('Real Name'), 'real_name'),
@@ -342,7 +358,11 @@ export default function UserList() {
         {
           id: 'user-create',
           type: 'custom',
-          aliasPolicy: ['keystone:identity:create_user', 'keystone:identity:update_user', 'keystone:identity:list_roles'],
+          aliasPolicy: [
+            'keystone:identity:create_user',
+            'keystone:identity:update_user',
+            'keystone:identity:list_roles',
+          ],
           title: t('Create User'),
           onExecute: () => navigate('/identity/user-admin/create'),
         },

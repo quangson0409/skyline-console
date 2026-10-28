@@ -93,42 +93,44 @@ export default function NetworkDetail() {
           { label: t('Description'), value: d.description },
         ].filter(Boolean)
       }
-      tabs={(d, { isAdmin }) => policyTabs([
-        {
-          key: 'detail',
-          label: t('Detail'),
-          render: () => (
-            <DetailCard
-              title={t('Base Info')}
-              items={[
-                { label: t('Availability Zone'), value: listText(d.availability_zones) },
-                { label: t('Availability Zone Hints'), value: listText(d.availability_zone_hints) },
-                { label: t('MTU'), value: d.mtu },
-                { label: t('Router External'), value: yesNoText(d['router:external']) },
-                { label: t('Provider Network Type'), value: d['provider:network_type'] },
-                { label: t('Provider Physical Network'), value: d['provider:physical_network'] || '-' },
-                { label: t('Segmentation ID'), value: d['provider:segmentation_id'] },
-                { label: t('Port Security'), value: yesNoText(d.port_security_enabled) },
-                // legacy Network/Detail/Detail.jsx: only with the neutron_qos endpoint
-                hasEndpoint('neutron_qos') && { label: t('QoS Policy'), value: d.qos_policy_id || '-' },
-              ].filter(Boolean)}
-            />
-          ),
-        },
-        {
-          key: 'subnets',
-          label: t('Subnets'),
-          policy: 'get_subnet', // legacy Subnet container
-          render: () => <SubnetsEmbedded network={d} />,
-        },
-        {
-          key: 'ports',
-          label: t('Ports'),
-          policy: 'get_port', // legacy Port container
-          // legacy Port container in a project detail page: actionConfigs.noActions (admin keeps adminActions)
-          render: () => <PortsEmbedded filters={{ network_id: d.id }} networkId={d.id} readOnly={!isAdmin} />,
-        },
-      ])}
+      tabs={(d, { isAdmin }) =>
+        policyTabs([
+          {
+            key: 'detail',
+            label: t('Detail'),
+            render: () => (
+              <DetailCard
+                title={t('Base Info')}
+                items={[
+                  { label: t('Availability Zone'), value: listText(d.availability_zones) },
+                  { label: t('Availability Zone Hints'), value: listText(d.availability_zone_hints) },
+                  { label: t('MTU'), value: d.mtu },
+                  { label: t('Router External'), value: yesNoText(d['router:external']) },
+                  { label: t('Provider Network Type'), value: d['provider:network_type'] },
+                  { label: t('Provider Physical Network'), value: d['provider:physical_network'] || '-' },
+                  { label: t('Segmentation ID'), value: d['provider:segmentation_id'] },
+                  { label: t('Port Security'), value: yesNoText(d.port_security_enabled) },
+                  // legacy Network/Detail/Detail.jsx: only with the neutron_qos endpoint
+                  hasEndpoint('neutron_qos') && { label: t('QoS Policy'), value: d.qos_policy_id || '-' },
+                ].filter(Boolean)}
+              />
+            ),
+          },
+          {
+            key: 'subnets',
+            label: t('Subnets'),
+            policy: 'get_subnet', // legacy Subnet container
+            render: () => <SubnetsEmbedded network={d} />,
+          },
+          {
+            key: 'ports',
+            label: t('Ports'),
+            policy: 'get_port', // legacy Port container
+            // legacy Port container in a project detail page: actionConfigs.noActions (admin keeps adminActions)
+            render: () => <PortsEmbedded filters={{ network_id: d.id }} networkId={d.id} readOnly={!isAdmin} />,
+          },
+        ])
+      }
       actions={(ctx) => networkActions(ctx)}
     />
   );

@@ -107,7 +107,9 @@ function clamp(val, min, max) {
 }
 
 function ipToNum(ip) {
-  const parts = String(ip || '').split('.').map(Number);
+  const parts = String(ip || '')
+    .split('.')
+    .map(Number);
   if (parts.length !== 4) return 0;
   return (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
 }
@@ -118,7 +120,7 @@ function countSubnetCapacity(subnet) {
     subnet.allocation_pools.forEach((pool) => {
       const s = ipToNum(pool.start);
       const e = ipToNum(pool.end);
-      if (e >= s && s > 0) count += (e - s + 1);
+      if (e >= s && s > 0) count += e - s + 1;
     });
     if (count > 0) return count;
   }
@@ -223,9 +225,7 @@ export default function TopologyGraphView({
   /* ---------------- Build Graph Model & Layout with IPAM & FinOps ---------------- */
   const layout = useMemo(() => {
     const extNets = model?.extNetworks || [];
-    const allRouters = (model?.allRouters || []).filter(
-      (r) => focusRouterId === 'ALL' || r.id === focusRouterId
-    );
+    const allRouters = (model?.allRouters || []).filter((r) => focusRouterId === 'ALL' || r.id === focusRouterId);
     const vpcGroups = model?.allVpcGroups || [];
     let serverItems = showInstances ? model?.serverItems || [] : [];
     const loadbalancers = showLbs ? model?.loadbalancers || [] : [];
@@ -239,7 +239,9 @@ export default function TopologyGraphView({
     }
 
     // Filter by search query if any
-    const q = String(searchQuery || '').trim().toLowerCase();
+    const q = String(searchQuery || '')
+      .trim()
+      .toLowerCase();
     const isMatched = (text) => !q || (text && String(text).toLowerCase().includes(q));
 
     // Calculate canvas width based on number of networks
@@ -398,14 +400,10 @@ export default function TopologyGraphView({
       const ipStatus = ipPercent >= 85 ? 'critical' : ipPercent >= 70 ? 'warning' : 'normal';
 
       // Attached VMs
-      const attachedVms = serverItems.filter((vm) =>
-        vm.attachedSubnetIds.some((sid) => vpcSubnetIds.has(sid))
-      );
+      const attachedVms = serverItems.filter((vm) => vm.attachedSubnetIds.some((sid) => vpcSubnetIds.has(sid)));
 
       // Connected Routers
-      const connectedRouters = allRouters.filter((r) =>
-        r.connectedSubnetIds.some((sid) => vpcSubnetIds.has(sid))
-      );
+      const connectedRouters = allRouters.filter((r) => r.connectedSubnetIds.some((sid) => vpcSubnetIds.has(sid)));
 
       // Calculate dynamic halo radius based on attached VMs
       const vmCount = attachedVms.length;
@@ -587,8 +585,7 @@ export default function TopologyGraphView({
     // 5. Load Balancers (Octavia)
     loadbalancers.forEach((lb, lbIdx) => {
       const vipSubnetId = lb.vip_subnet_id;
-      const parentVpc =
-        vpcGroups.find((v) => (v.subnets || []).some((s) => s.id === vipSubnetId)) || vpcGroups[0];
+      const parentVpc = vpcGroups.find((v) => (v.subnets || []).some((s) => s.id === vipSubnetId)) || vpcGroups[0];
       const parentNodeId = parentVpc ? `vpc-${parentVpc.id}` : null;
       const parentNode = parentNodeId ? nodeMap[parentNodeId] : null;
 
@@ -667,9 +664,7 @@ export default function TopologyGraphView({
     const tracedEdges = new Set();
 
     // Check if target is a VM
-    const vmNode = layout.nodes.find(
-      (n) => n.kind === 'vm' && (n.rawId === activeTargetId || n.id === activeTargetId)
-    );
+    const vmNode = layout.nodes.find((n) => n.kind === 'vm' && (n.rawId === activeTargetId || n.id === activeTargetId));
 
     if (vmNode) {
       tracedNodes.add(vmNode.id);
@@ -1216,14 +1211,7 @@ export default function TopologyGraphView({
                 }}
               >
                 {/* Invisible wide stroke for easier clicking */}
-                <line
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  stroke="transparent"
-                  strokeWidth={16}
-                />
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={16} />
 
                 {/* Main Visible Line */}
                 <line
@@ -1233,9 +1221,7 @@ export default function TopologyGraphView({
                   y2={y2}
                   className={isTraced ? 'traced-packet-cable' : undefined}
                   stroke={isTraced ? '#0068FF' : isHovered ? '#0068FF' : edge.stroke}
-                  strokeWidth={
-                    isTraced ? 3.4 : isHovered ? edge.strokeWidth + 1.2 : edge.strokeWidth
-                  }
+                  strokeWidth={isTraced ? 3.4 : isHovered ? edge.strokeWidth + 1.2 : edge.strokeWidth}
                   strokeDasharray={isTraced ? '6,3' : edge.dashed ? '5,4' : undefined}
                   strokeLinecap="round"
                   opacity={isDimmed ? 0.15 : 1}
@@ -1246,18 +1232,10 @@ export default function TopologyGraphView({
                   <g>
                     {/* Animated Traveling Packet Pulse along cable */}
                     <circle r={5} fill="#60A5FA" opacity={0.95}>
-                      <animateMotion
-                        path={`M ${x1} ${y1} L ${x2} ${y2}`}
-                        dur="1.3s"
-                        repeatCount="indefinite"
-                      />
+                      <animateMotion path={`M ${x1} ${y1} L ${x2} ${y2}`} dur="1.3s" repeatCount="indefinite" />
                     </circle>
                     <circle r={9} fill="none" stroke="#0068FF" strokeWidth={1.8} opacity={0.65}>
-                      <animateMotion
-                        path={`M ${x1} ${y1} L ${x2} ${y2}`}
-                        dur="1.3s"
-                        repeatCount="indefinite"
-                      />
+                      <animateMotion path={`M ${x1} ${y1} L ${x2} ${y2}`} dur="1.3s" repeatCount="indefinite" />
                     </circle>
 
                     {/* Probe badge: opens the Packet Probe modal */}
@@ -1373,13 +1351,7 @@ export default function TopologyGraphView({
                     )}
 
                     {/* Central Solid Circle */}
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={node.radius}
-                      fill={node.palette.fill}
-                      filter="url(#rassvet-node-shadow)"
-                    />
+                    <circle cx={0} cy={0} r={node.radius} fill={node.palette.fill} filter="url(#rassvet-node-shadow)" />
 
                     {/* Inner Network Icon / Dot */}
                     <circle cx={0} cy={0} r={4.5} fill="#FFFFFF" opacity={0.9} />
@@ -1416,14 +1388,7 @@ export default function TopologyGraphView({
                     {node.ipam && node.ipam.total > 0 && (
                       <g transform={`translate(-38, ${node.radius + 38})`}>
                         {/* Background Bar */}
-                        <rect
-                          x={0}
-                          y={0}
-                          width={76}
-                          height={4}
-                          rx={2}
-                          fill={isDark ? '#334155' : '#E2E8F0'}
-                        />
+                        <rect x={0} y={0} width={76} height={4} rx={2} fill={isDark ? '#334155' : '#E2E8F0'} />
                         {/* Filled Usage Bar */}
                         <rect
                           x={0}
@@ -1435,8 +1400,8 @@ export default function TopologyGraphView({
                             node.ipam.status === 'critical'
                               ? '#EF4444'
                               : node.ipam.status === 'warning'
-                              ? '#F59E0B'
-                              : '#10B981'
+                                ? '#F59E0B'
+                                : '#10B981'
                           }
                         />
                         {/* Usage Counter Pill */}
@@ -1444,13 +1409,7 @@ export default function TopologyGraphView({
                           x={38}
                           y={13}
                           textAnchor="middle"
-                          fill={
-                            node.ipam.status === 'critical'
-                              ? '#EF4444'
-                              : isDark
-                              ? '#94A3B8'
-                              : '#64748B'
-                          }
+                          fill={node.ipam.status === 'critical' ? '#EF4444' : isDark ? '#94A3B8' : '#64748B'}
                           fontSize={9.5}
                           fontWeight={600}
                           fontFamily="'JetBrains Mono', monospace"
@@ -1486,12 +1445,7 @@ export default function TopologyGraphView({
                     />
 
                     {/* Diamond Inner Accent */}
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={3.2}
-                      fill={node.isError ? '#FFFFFF' : '#38BDF8'}
-                    />
+                    <circle cx={0} cy={0} r={3.2} fill={node.isError ? '#FFFFFF' : '#38BDF8'} />
 
                     {/* Router Label placed to the right (Rassvet exact) */}
                     <text
@@ -1534,13 +1488,7 @@ export default function TopologyGraphView({
                       height={node.height}
                       rx={7}
                       fill={isDark ? '#1E293B' : '#FFFFFF'}
-                      stroke={
-                        node.stateCategory === 'error'
-                          ? '#EF4444'
-                          : isDark
-                          ? '#475569'
-                          : '#64748B'
-                      }
+                      stroke={node.stateCategory === 'error' ? '#EF4444' : isDark ? '#475569' : '#64748B'}
                       strokeWidth={1.8}
                       filter="url(#rassvet-node-shadow)"
                     />
@@ -1557,14 +1505,7 @@ export default function TopologyGraphView({
                       strokeWidth={1.5}
                     />
                     {/* Screen Stand */}
-                    <line
-                      x1={0}
-                      y1={3}
-                      x2={0}
-                      y2={6}
-                      stroke={isDark ? '#94A3B8' : '#475569'}
-                      strokeWidth={1.5}
-                    />
+                    <line x1={0} y1={3} x2={0} y2={6} stroke={isDark ? '#94A3B8' : '#475569'} strokeWidth={1.5} />
                     <line
                       x1={-4}
                       y1={6}
@@ -1584,8 +1525,8 @@ export default function TopologyGraphView({
                         node.stateCategory === 'error'
                           ? '#EF4444'
                           : node.stateCategory === 'shutoff'
-                          ? '#64748B'
-                          : '#10B981'
+                            ? '#64748B'
+                            : '#10B981'
                       }
                     />
 
@@ -1876,9 +1817,7 @@ export default function TopologyGraphView({
         {activeTracedPath && (
           <button
             type="button"
-            onClick={() =>
-              setProbeModalNode(activeTracedPath.targetNode || activeTracedPath.vmNode)
-            }
+            onClick={() => setProbeModalNode(activeTracedPath.targetNode || activeTracedPath.vmNode)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',

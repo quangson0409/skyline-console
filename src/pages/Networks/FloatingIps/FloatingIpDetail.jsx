@@ -128,7 +128,10 @@ export default function FloatingIpDetail() {
   return (
     <ResourceDetail
       policy="get_floatingip"
-      breadcrumb={[t('Network'), { title: t('Floating IPs'), path: isAdminPage ? '/network/floatingip-admin' : '/network/floatingip' }]}
+      breadcrumb={[
+        t('Network'),
+        { title: t('Floating IPs'), path: isAdminPage ? '/network/floatingip-admin' : '/network/floatingip' },
+      ]}
       backPath={({ isAdmin }) => (isAdmin ? '/network/floatingip-admin' : '/network/floatingip')}
       fetch={fetchDetail}
       title={(d) => d.floating_ip_address || d.id}
@@ -166,14 +169,20 @@ export default function FloatingIpDetail() {
             value: d.qos_policy_id,
             render: () =>
               d.qos_policy_id ? (
-                <Link to={detailPath('qos-policy', d.qos_policy_id, isAdmin)}>{d.qos_policy_name || d.qos_policy_id}</Link>
+                <Link to={detailPath('qos-policy', d.qos_policy_id, isAdmin)}>
+                  {d.qos_policy_name || d.qos_policy_id}
+                </Link>
               ) : (
                 '-'
               ),
           },
           { label: t('DNS Name'), value: d.dns_name },
           { label: t('DNS Domain'), value: d.dns_domain },
-          { label: t('Port Forwardings'), value: d.port_forwardings?.length, render: () => <PortForwardingPopover record={d} /> },
+          {
+            label: t('Port Forwardings'),
+            value: d.port_forwardings?.length,
+            render: () => <PortForwardingPopover record={d} />,
+          },
         ].filter(Boolean)
       }
       tabs={(d, { isAdmin }) =>

@@ -13,7 +13,19 @@ import SelectTable from '@/components/SelectTable';
 import QuotaPanel from '@/components/Quota/QuotaPanel';
 import { t } from '@/core/i18n';
 import StepWizard, { selectRequired, selection, firstKey } from '@/components/Wizard/StepWizard';
-import { defaultTip, fetchFlavors, fetchKeypairs, findRef, flavorColumns, keypairColumns, networkColumns, subnetColumns, labelsToList, listToLabels, settled } from '../common';
+import {
+  defaultTip,
+  fetchFlavors,
+  fetchKeypairs,
+  findRef,
+  flavorColumns,
+  keypairColumns,
+  networkColumns,
+  subnetColumns,
+  labelsToList,
+  listToLabels,
+  settled,
+} from '../common';
 import KeyValueList from '@/components/form/KeyValueList';
 import { getGiBValue, updateQuotaData, getQuotaMessage } from '@/components/Quota/utils';
 import { templateColumns, fetchTemplates } from '../ClusterTemplates/TemplateList';
@@ -25,7 +37,11 @@ const novaQuotaGiB = (quota = {}) => {
   const { ram: { limit = 0, in_use = 0, reserved = 0 } = {} } = quota;
   return {
     ...quota,
-    ram: { in_use: getGiBValue(in_use), limit: limit === -1 ? limit : getGiBValue(limit), reserved: getGiBValue(reserved) },
+    ram: {
+      in_use: getGiBValue(in_use),
+      limit: limit === -1 ? limit : getGiBValue(limit),
+      reserved: getGiBValue(reserved),
+    },
   };
 };
 
@@ -63,7 +79,9 @@ function ClusterCreatePage() {
       setTemplates(templateParam ? tpl.filter((it) => it.uuid === templateParam) : tpl);
       setFlavors(fl.status === 'fulfilled' ? fl.value : []);
       setKeypairs(kp.status === 'fulfilled' ? kp.value : []);
-      setNetworks(nets.status === 'fulfilled' ? (nets.value?.networks || []).map((n) => ({ ...n, name: n.name || n.id })) : []);
+      setNetworks(
+        nets.status === 'fulfilled' ? (nets.value?.networks || []).map((n) => ({ ...n, name: n.name || n.id })) : []
+      );
       setSubnets(subs.status === 'fulfilled' ? subs.value?.subnets || [] : []);
       setLoading(false);
     })();
@@ -82,7 +100,10 @@ function ClusterCreatePage() {
         enableCinder ? quotaApi.getCinderQuota(projectId) : null,
       ]);
       if (!alive) return;
-      const novaQuota = nova.status === 'fulfilled' && nova.value?.quota_set ? updateQuotaData(novaQuotaGiB(nova.value.quota_set)) : null;
+      const novaQuota =
+        nova.status === 'fulfilled' && nova.value?.quota_set
+          ? updateQuotaData(novaQuotaGiB(nova.value.quota_set))
+          : null;
       const magnumQuota =
         magnum.status === 'fulfilled'
           ? updateQuotaData({
@@ -92,7 +113,8 @@ function ClusterCreatePage() {
               },
             })
           : null;
-      const cinderQuota = cinder.status === 'fulfilled' && cinder.value?.quota_set ? updateQuotaData(cinder.value.quota_set) : null;
+      const cinderQuota =
+        cinder.status === 'fulfilled' && cinder.value?.quota_set ? updateQuotaData(cinder.value.quota_set) : null;
       setQuota({ nova: novaQuota, magnum: magnumQuota, cinder: cinderQuota });
       setQuotaLoading(false);
     })();
@@ -117,7 +139,12 @@ function ClusterCreatePage() {
     const worker = findRef(flavors, tpl.flavor_id);
     const keypair = findRef(keypairs, tpl.keypair_id || tpl.original_keypair_id);
     const net = findRef(networks, tpl.fixed_network);
-    const sub = net ? findRef(subnets.filter((s) => s.network_id === net.id), tpl.fixed_subnet) : undefined;
+    const sub = net
+      ? findRef(
+          subnets.filter((s) => s.network_id === net.id),
+          tpl.fixed_subnet
+        )
+      : undefined;
     form.setFieldsValue({
       masterFlavor: selection(master),
       flavor: selection(worker),
@@ -170,7 +197,8 @@ function ClusterCreatePage() {
       list.push({ ...quota.nova.cores, add: add(flavorInput.newCPU), name: 'cpu', title: t('CPU') });
       list.push({ ...quota.nova.ram, add: add(flavorInput.newRam), name: 'ram', title: t('Memory (GiB)') });
     }
-    if (quota.cinder?.volumes) list.push({ ...quota.cinder.volumes, add: add(newNodes), name: 'volume', title: t('Volume') });
+    if (quota.cinder?.volumes)
+      list.push({ ...quota.cinder.volumes, add: add(newNodes), name: 'volume', title: t('Volume') });
     return list;
   }, [quota, quotaLoading, errorMsg, newNodes, flavorInput]);
 
@@ -239,7 +267,12 @@ function ClusterCreatePage() {
           >
             <Input placeholder={t('Please input cluster name')} style={{ maxWidth: 520 }} />
           </Form.Item>
-          <Form.Item name="clusterTemplate" label={t('Cluster Template')} required rules={[selectRequired(t('Cluster Template'))]}>
+          <Form.Item
+            name="clusterTemplate"
+            label={t('Cluster Template')}
+            required
+            rules={[selectRequired(t('Cluster Template'))]}
+          >
             <SelectTable
               data={templates}
               rowKey="uuid"
@@ -288,15 +321,37 @@ function ClusterCreatePage() {
           <Form.Item name="master_count" label={t('Number of Master Nodes')} rules={[{ required: true }]}>
             <InputNumber min={1} precision={0} style={{ width: 160 }} />
           </Form.Item>
-          <Form.Item name="masterFlavor" label={t('Flavor of Master Nodes')} required rules={[selectRequired(t('Flavor of Master Nodes'))]} extra={defaultTip()}>
-            <SelectTable data={flavors} isLoading={loading} columns={flavorColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+          <Form.Item
+            name="masterFlavor"
+            label={t('Flavor of Master Nodes')}
+            required
+            rules={[selectRequired(t('Flavor of Master Nodes'))]}
+            extra={defaultTip()}
+          >
+            <SelectTable
+              data={flavors}
+              isLoading={loading}
+              columns={flavorColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
           <Divider />
           <Form.Item name="node_count" label={t('Number of Nodes')} rules={[{ required: true }]}>
             <InputNumber min={1} precision={0} style={{ width: 160 }} />
           </Form.Item>
-          <Form.Item name="flavor" label={t('Flavor of Nodes')} required rules={[selectRequired(t('Flavor of Nodes'))]} extra={defaultTip()}>
-            <SelectTable data={flavors} isLoading={loading} columns={flavorColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+          <Form.Item
+            name="flavor"
+            label={t('Flavor of Nodes')}
+            required
+            rules={[selectRequired(t('Flavor of Nodes'))]}
+            extra={defaultTip()}
+          >
+            <SelectTable
+              data={flavors}
+              isLoading={loading}
+              columns={flavorColumns()}
+              filterParams={[{ label: t('Name'), name: 'name' }]}
+            />
           </Form.Item>
         </>
       ),
@@ -306,7 +361,12 @@ function ClusterCreatePage() {
       fields: [],
       content: (
         <>
-          <Form.Item name="master_lb_enabled" label={t('Enable Load Balancer')} valuePropName="checked" extra={defaultTip()}>
+          <Form.Item
+            name="master_lb_enabled"
+            label={t('Enable Load Balancer')}
+            valuePropName="checked"
+            extra={defaultTip()}
+          >
             <Checkbox>{t('Enabled Load Balancer for Master Nodes')}</Checkbox>
           </Form.Item>
           <Form.Item name="newNetwork" label={t('Enabled Network')} valuePropName="checked">
@@ -332,12 +392,21 @@ function ClusterCreatePage() {
                 />
               </Form.Item>
               <Form.Item name="fixedSubnet" label={t('Fixed Subnet')}>
-                <SelectTable data={subnetList} columns={subnetColumns()} filterParams={[{ label: t('Name'), name: 'name' }]} />
+                <SelectTable
+                  data={subnetList}
+                  columns={subnetColumns()}
+                  filterParams={[{ label: t('Name'), name: 'name' }]}
+                />
               </Form.Item>
             </>
           ) : null}
           <Divider />
-          <Form.Item name="floating_ip_enabled" label={t('Enable Floating IP')} valuePropName="checked" extra={defaultTip()}>
+          <Form.Item
+            name="floating_ip_enabled"
+            label={t('Enable Floating IP')}
+            valuePropName="checked"
+            extra={defaultTip()}
+          >
             <Checkbox />
           </Form.Item>
         </>
@@ -356,7 +425,11 @@ function ClusterCreatePage() {
             <Checkbox>{t('Auto scaling feature will be enabled')}</Checkbox>
           </Form.Item>
           <Divider />
-          <Form.Item name="create_timeout" label={t('Timeout (Minute)')} extra={t('The timeout for cluster creation in minutes.')}>
+          <Form.Item
+            name="create_timeout"
+            label={t('Timeout (Minute)')}
+            extra={t('The timeout for cluster creation in minutes.')}
+          >
             <InputNumber min={1} precision={0} style={{ width: 160 }} />
           </Form.Item>
         </>
@@ -395,7 +468,12 @@ export default function ClusterCreate(props) {
   usePagePolicyStore((st) => st.rules);
   const policy = { policy: 'cluster:create' };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Cluster') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create Cluster') })}
+      />
+    );
   }
   return <ClusterCreatePage {...props} />;
 }

@@ -51,7 +51,9 @@ export function FipSelectTable({ value, onChange, form, depName = 'fixed_ip', fi
       tagKey="floating_ip_address"
       secondTagKey="network_name"
       disabledFunc={(r) => (r.port_forwardings || []).length > 0}
-      header={fixedIp ? null : <div style={{ color: '#94a3b8', marginBottom: 8 }}>{t('Please select fixed IP first')}</div>}
+      header={
+        fixedIp ? null : <div style={{ color: '#94a3b8', marginBottom: 8 }}>{t('Please select fixed IP first')}</div>
+      }
       filterParams={[
         { name: 'floating_ip_address', label: t('Floating IP') },
         { name: 'network_name', label: t('Network') },

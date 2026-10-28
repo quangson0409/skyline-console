@@ -12,13 +12,7 @@ import { t } from '@/core/i18n';
  * - action.confirmText or default template
  * - action.onSubmit(item)
  */
-export function executeConfirmAction({
-  action,
-  item,
-  items = [],
-  onSuccess,
-  onError,
-}) {
+export function executeConfirmAction({ action, item, items = [], onSuccess, onError }) {
   const isMultiple = items && items.length > 0;
   const targetItems = isMultiple ? items : item ? [item] : [];
   const targetNames = targetItems.map((it) => it.name || it.id).join(', ');
@@ -66,7 +60,16 @@ export function executeConfirmAction({
             lineHeight: 1.5,
           }}
         >
-          <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              color: '#0f172a',
+              marginBottom: 4,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
             <span>ℹ️ {t('Vendor action description (OpenStack)')}:</span>
           </div>
           <div>{description}</div>

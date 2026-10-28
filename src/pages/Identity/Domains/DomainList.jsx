@@ -23,7 +23,15 @@ export const fetchDomains = async () => {
     const u = users.filter((x) => x.domain_id === it.id);
     const p = projects.filter((x) => x.domain_id === it.id);
     const g = groups.filter((x) => x.domain_id === it.id);
-    return { ...it, users: u, userCount: u.length, projects: p, projectCount: p.length, groups: g, groupCount: g.length };
+    return {
+      ...it,
+      users: u,
+      userCount: u.length,
+      projects: p,
+      projectCount: p.length,
+      groups: g,
+      groupCount: g.length,
+    };
   });
 };
 

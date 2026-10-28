@@ -54,21 +54,21 @@ export default function ModulePlaceholder({ title, service, description }) {
 
         <Paragraph style={{ color: '#64748b', maxWidth: 560, margin: '0 auto 16px' }}>
           {description ||
-            t('This module is linked in the Skyline Console navigation. OpenStack service API endpoint path: {path}', { path: location.pathname })}
+            t('This module is linked in the Skyline Console navigation. OpenStack service API endpoint path: {path}', {
+              path: location.pathname,
+            })}
         </Paragraph>
 
         <Space style={{ marginBottom: 24 }}>
           <Tag color="blue">OpenStack {service || t('Core Service')}</Tag>
-          <Tag color="processing">{t('Route')}: {location.pathname}</Tag>
+          <Tag color="processing">
+            {t('Route')}: {location.pathname}
+          </Tag>
           <Tag color="success">{t('Menu Status: Mapped & Active')}</Tag>
         </Space>
 
         <div>
-          <Button
-            icon={<ArrowLeftOutlined />}
-            onClick={() => navigate(-1)}
-            style={{ borderRadius: 6 }}
-          >
+          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} style={{ borderRadius: 6 }}>
             {t('Back to previous page')}
           </Button>
         </div>

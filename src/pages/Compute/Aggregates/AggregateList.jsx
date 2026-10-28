@@ -67,9 +67,7 @@ const yesNoOptions = () => [
 ];
 
 const azTip = () =>
-  t(
-    'It is suggested to use the marked AZ directly, too much AZ will lead to the fragmentation of available resources'
-  );
+  t('It is suggested to use the marked AZ directly, too much AZ will lead to the fragmentation of available resources');
 const azNewTip = () =>
   t(
     'A host aggregate can be associated with at most one AZ. Once the association is established, the AZ cannot be disassociated.'
@@ -90,7 +88,14 @@ export const createAggregateAction = () => ({
   getFormItems: async () => {
     const zones = await fetchZoneNames();
     return [
-      { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Name'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input name'),
+        rules: [nameRule()],
+      },
       { name: 'isCreate', label: t('Create new AZ'), tip: azTip(), type: 'radio', options: yesNoOptions() },
       {
         name: 'availabilityZone',
@@ -139,7 +144,14 @@ export const editAggregateAction = () => ({
       options.push({ value: item.availability_zone, label: item.availability_zone });
     }
     return [
-      { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Name'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input name'),
+        rules: [nameRule()],
+      },
       !hasHost && { name: 'isCreate', label: t('Create new AZ'), tip: azTip(), type: 'radio', options: yesNoOptions() },
       !hasHost && {
         name: 'availabilityZone',
@@ -347,10 +359,7 @@ export function AggregateTab() {
             return (
               <Space direction="vertical" size={2}>
                 {hosts.map((h) => (
-                  <Tag
-                    key={h}
-                    style={{ borderRadius: 6, fontSize: 11 }}
-                  >
+                  <Tag key={h} style={{ borderRadius: 6, fontSize: 11 }}>
                     {h}
                   </Tag>
                 ))}
@@ -454,8 +463,16 @@ export default function AggregateList() {
   const [searchParams, setSearchParams] = useSearchParams();
   usePolicyStore((st) => st.rules);
   const tabItems = [
-    canSeeTab(AGGREGATE_LIST_POLICY) && { key: 'hostAggregate', label: t('Host Aggregate'), children: <AggregateTab /> },
-    canSeeTab(AZ_LIST_POLICY) && { key: 'availabilityZone', label: t('Availability Zones'), children: <AvailabilityZoneTab /> },
+    canSeeTab(AGGREGATE_LIST_POLICY) && {
+      key: 'hostAggregate',
+      label: t('Host Aggregate'),
+      children: <AggregateTab />,
+    },
+    canSeeTab(AZ_LIST_POLICY) && {
+      key: 'availabilityZone',
+      label: t('Availability Zones'),
+      children: <AvailabilityZoneTab />,
+    },
   ].filter(Boolean);
   const requested = searchParams.get('tab');
   const tab = tabItems.some((it) => it.key === requested) ? requested : tabItems[0]?.key;
@@ -484,7 +501,11 @@ export default function AggregateList() {
         activeKey={tab}
         onChange={setTab}
         destroyOnHidden
-        items={tabItems.length ? tabItems : [{ key: 'hostAggregate', label: t('Host Aggregate'), children: <AggregateTab /> }]}
+        items={
+          tabItems.length
+            ? tabItems
+            : [{ key: 'hostAggregate', label: t('Host Aggregate'), children: <AggregateTab /> }]
+        }
       />
     </div>
   );

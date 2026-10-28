@@ -12,7 +12,11 @@ import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { sortParams, pageParams } from '@/api/paging';
 import { withQuota } from '@/components/Quota/utils';
-import { fetchCinderQuota as fetchCinderQuotaData, volumeQuotaItems, backupQuotaItems } from '@/components/Quota/services';
+import {
+  fetchCinderQuota as fetchCinderQuotaData,
+  volumeQuotaItems,
+  backupQuotaItems,
+} from '@/components/Quota/services';
 import { novaApi } from '@/api/nova';
 import { useIsAdminPage } from '@/components/ResourcePage/helpers';
 import { nameRule } from '@/pages/Compute/_shared/nameRules';
@@ -114,14 +118,19 @@ export const createBackupAction = ({ volumeId } = {}) => {
           ),
         },
         volumeId
-          ? { name: 'volumeLabel', label: t('Volume'), render: () => <div style={{ padding: '6px 0', fontWeight: 600 }}>{volumeLabelText}</div> }
+          ? {
+              name: 'volumeLabel',
+              label: t('Volume'),
+              render: () => <div style={{ padding: '6px 0', fontWeight: 600 }}>{volumeLabelText}</div>,
+            }
           : pagedSelectTableField({
               name: 'volume_id',
               label: t('Volume'),
               required: true,
               columns: backupVolumeColumns(),
               disabledFunc: disabledVolume,
-              fetchPage: ({ limit, marker, filters }) => fetchVolumesPage({ ctx: {}, limit, marker, filters, sortKey: 'created_at', sortDir: 'desc' }),
+              fetchPage: ({ limit, marker, filters }) =>
+                fetchVolumesPage({ ctx: {}, limit, marker, filters, sortKey: 'created_at', sortDir: 'desc' }),
               onRowsChange: (rows) =>
                 rows.forEach((r) => {
                   seen[r.id] = r;
@@ -159,7 +168,9 @@ const volumeStatusText = (status) => volumeStatus()[status] || status || '-';
 
 /** read-only form value (Form.Item injects `value`) */
 function LabelValue({ value }) {
-  return <div style={{ padding: '6px 0', fontWeight: 600, color: '#0f172a', wordBreak: 'break-all' }}>{value || '-'}</div>;
+  return (
+    <div style={{ padding: '6px 0', fontWeight: 600, color: '#0f172a', wordBreak: 'break-all' }}>{value || '-'}</div>
+  );
 }
 
 /**
@@ -200,7 +211,9 @@ export const loadRestoreState = async (item = {}) => {
 
 const restoreTip = () => (
   <div>
-    <div style={{ fontWeight: 600 }}>{t('When you restore a backup, you need to meet one of the following conditions:')}</div>
+    <div style={{ fontWeight: 600 }}>
+      {t('When you restore a backup, you need to meet one of the following conditions:')}
+    </div>
     <div>{t('1. The volume associated with the backup is available.')}</div>
     <div>{t('2. The volume associated with the backup has been mounted, and the instance is shut down.')}</div>
   </div>
@@ -288,8 +301,9 @@ export const createVolumeFromBackupAction = () => ({
   allowed: (item) => item.status === 'available',
   getDefaultValues: (item) => ({ backupName: item.name || item.id, size: item.size, availability_zone: 'noSelect' }),
   // legacy Backup/actions/CreateVolume showQuota: volume / capacity / volume-type quota
-  quota: withQuota(() => fetchCinderQuotaData(), (quota, values) =>
-    volumeQuotaItems(quota, { count: 1, size: values.size, typeName: values.volume_type })
+  quota: withQuota(
+    () => fetchCinderQuotaData(),
+    (quota, values) => volumeQuotaItems(quota, { count: 1, size: values.size, typeName: values.volume_type })
   ),
   getFormItems: async (item) => {
     const [types, zones] = await Promise.all([
@@ -398,8 +412,21 @@ export const fetchBackups = async ({ isAdmin, params = {} } = {}) => {
  * MagicInput filters as query params. Cinder returns no count -> "has next" paging (backups_links).
  * Volume names of the page are resolved with one skyline /extension/volumes?uuid=... call.
  */
-export const fetchBackupsPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
-  const params = { ...pageParams({ limit, marker }), ...filters, ...extraParams, ...sortParams('cinder', sortKey, sortDir) };
+export const fetchBackupsPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...filters,
+    ...extraParams,
+    ...sortParams('cinder', sortKey, sortDir),
+  };
   if (ctx.isAdmin) params.all_tenants = true;
   const res = await cinderApi.listBackupsPage(params);
   const ids = [...new Set(res.items.map((b) => b.volume_id).filter(Boolean))];
@@ -432,7 +459,11 @@ export const backupServerSide = { defaultSortKey: 'created_at', fetchPage: fetch
 export const backupFilters = ({ isAdmin } = {}) =>
   [
     { name: 'name', label: t('Name') },
-    { name: 'status', label: t('Status'), options: Object.entries(backupStatus()).map(([key, label]) => ({ key, label })) },
+    {
+      name: 'status',
+      label: t('Status'),
+      options: Object.entries(backupStatus()).map(([key, label]) => ({ key, label })),
+    },
     isAdmin && { name: 'project_id', label: t('Project ID') },
   ].filter(Boolean);
 

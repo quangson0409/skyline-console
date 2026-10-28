@@ -17,10 +17,7 @@ export const METRICDICT = {
     alertInfo: {
       url: ['node_cpu_seconds_total', 'node_memory_MemAvailable_bytes /  node_memory_MemTotal_bytes'],
       baseParams: [{ mode: 'idle', node: '' }, {}],
-      finalFormatFunc: [
-        (url) => `1 - (avg by(instance) (irate(${url}[5m]))) > 0.8`,
-        (url) => `1 - (${url}) > 0.8`,
-      ],
+      finalFormatFunc: [(url) => `1 - (avg by(instance) (irate(${url}[5m]))) > 0.8`, (url) => `1 - (${url}) > 0.8`],
     },
     // openstack-exporter no longer exports the nova hypervisor metrics (openstack_nova_vcpus_* / memory_*_bytes);
     // the placement collector reports the same physical capacity per compute node (MEMORY_MB is in MiB)
@@ -83,7 +80,9 @@ export const METRICDICT = {
       finalFormatFunc: [(url) => `avg by (mode)(irate(${url}[30m])) * 100`],
       baseParams: [{ mode: ['idle', 'system', 'user', 'iowait'] }],
     },
-    memUsage: { url: ['node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes', 'node_memory_MemAvailable_bytes'] },
+    memUsage: {
+      url: ['node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes', 'node_memory_MemAvailable_bytes'],
+    },
     diskIOPS: {
       url: ['node_disk_reads_completed_total', 'node_disk_writes_completed_total'],
       finalFormatFunc: [(url) => `irate(${url}[5m])`, (url) => `irate(${url}[5m])`],
@@ -188,7 +187,11 @@ export const METRICDICT = {
     slowQuery: { url: ['mysql_global_status_slow_queries'] },
     threadsActivityTrends_connected: { url: ['mysql_global_status_threads_connected'] },
     mysqlActions: {
-      url: ['mysql_global_status_commands_total', 'mysql_global_status_commands_total', 'mysql_global_status_commands_total'],
+      url: [
+        'mysql_global_status_commands_total',
+        'mysql_global_status_commands_total',
+        'mysql_global_status_commands_total',
+      ],
       baseParams: [{ command: 'delete' }, { command: 'insert' }, { command: 'update' }],
     },
     slowQueryChart: { url: ['mysql_global_status_slow_queries'] },
@@ -209,8 +212,14 @@ export const METRICDICT = {
     totalQueues: { url: ['rabbitmq_queues_created_total'] },
     totalExchanges: { url: ['erlang_mnesia_tablewise_size'] },
     totalConsumers: { url: ['rabbitmq_queue_consumers'] },
-    publishedOut: { url: ['rabbitmq_channel_messages_published_total'], finalFormatFunc: [(url) => `sum(irate(${url}[20m]))`] },
-    publishedIn: { url: ['rabbitmq_channel_messages_confirmed_total'], finalFormatFunc: [(url) => `sum(irate(${url}[20m]))`] },
+    publishedOut: {
+      url: ['rabbitmq_channel_messages_published_total'],
+      finalFormatFunc: [(url) => `sum(irate(${url}[20m]))`],
+    },
+    publishedIn: {
+      url: ['rabbitmq_channel_messages_confirmed_total'],
+      finalFormatFunc: [(url) => `sum(irate(${url}[20m]))`],
+    },
     channel: { url: ['rabbitmq_channels'] },
   },
 };
@@ -294,7 +303,9 @@ export function handleResponses(responses = [], typeKey, deviceKey, modifyKeys =
 
 /** distinct devices of handled data (legacy DataSet partition by device) */
 export const devicesOf = (data) =>
-  Array.isArray(data) ? [...new Set(data.map((d) => d.device).filter((d) => d !== undefined && d !== null && d !== ''))] : [];
+  Array.isArray(data)
+    ? [...new Set(data.map((d) => d.device).filter((d) => d !== undefined && d !== null && d !== ''))]
+    : [];
 
 /* ------------------------------------------------------------------ */
 /* Units (legacy resources/prometheus/monitoring.js)                   */
@@ -302,11 +313,21 @@ export const devicesOf = (data) =>
 const UnitTypes = {
   memory: { conditions: [1024 ** 4, 1024 ** 3, 1024 ** 2, 1024, 0], units: ['TiB', 'GiB', 'MiB', 'KiB', 'Bytes'] },
   disk: { conditions: [1024 ** 4, 1024 ** 3, 1024 ** 2, 1024, 0], units: ['TiB', 'GiB', 'MiB', 'KiB', 'Bytes'] },
-  traffic: { conditions: [1024 ** 4, 1024 ** 3, 1024 ** 2, 1024, 0], units: ['TiB/s', 'GiB/s', 'MiB/s', 'KiB/s', 'B/s'] },
+  traffic: {
+    conditions: [1024 ** 4, 1024 ** 3, 1024 ** 2, 1024, 0],
+    units: ['TiB/s', 'GiB/s', 'MiB/s', 'KiB/s', 'B/s'],
+  },
   bandwidth: { conditions: [1024 ** 2 / 8, 1024 / 8, 0], units: ['Mibps', 'Kibps', 'bps'] },
 };
 const UNIT_DIVISOR = {
-  KiB: 1024, 'KiB/s': 1024, MiB: 1024 ** 2, 'MiB/s': 1024 ** 2, GiB: 1024 ** 3, 'GiB/s': 1024 ** 3, TiB: 1024 ** 4, 'TiB/s': 1024 ** 4,
+  KiB: 1024,
+  'KiB/s': 1024,
+  MiB: 1024 ** 2,
+  'MiB/s': 1024 ** 2,
+  GiB: 1024 ** 3,
+  'GiB/s': 1024 ** 3,
+  TiB: 1024 ** 4,
+  'TiB/s': 1024 ** 4,
 };
 
 export const getSuitableValue = (value, unitType = 'default', defaultValue = 0) => {
@@ -403,7 +424,8 @@ const pad = (n) => String(n).padStart(2, '0');
 /** x axis label for a unix-seconds timestamp, depending on the range span (legacy getXScale) */
 export const formatTick = (sec, spanMs) => {
   const d = new Date(Number(sec) * 1000);
-  if (spanMs > 24 * HOUR) return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (spanMs > 24 * HOUR)
+    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 

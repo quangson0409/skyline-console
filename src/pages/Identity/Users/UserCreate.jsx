@@ -3,12 +3,38 @@ import { t as tPolicy } from '@/core/i18n';
 import { useParams as usePolicyParams } from 'react-router-dom';
 import { checkActionPolicy as checkPagePolicy, usePolicyStore as usePagePolicyStore } from '@/core/policy';
 import { Result as PolicyResult } from 'antd';
-import { Breadcrumb, Button, Card, Checkbox, Col, Divider, Form, Input, Radio, Row, Select, Space, Switch, message } from 'antd';
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Divider,
+  Form,
+  Input,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Switch,
+  message,
+} from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
 import { keystoneApi } from '@/api/keystone';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
-import { statusTypes, fetchDomainOptions, listDomains, listRoles, listAllProjects, listAllGroups, withDomainName, MemberRoleSelector, DomainSelect, emailRule } from '../common';
+import {
+  statusTypes,
+  fetchDomainOptions,
+  listDomains,
+  listRoles,
+  listAllProjects,
+  listAllGroups,
+  withDomainName,
+  MemberRoleSelector,
+  DomainSelect,
+  emailRule,
+} from '../common';
 import { PhoneInput, phoneNumberRule } from '../phone';
 import { passwordRule, confirmPasswordRule } from '@/components/form/rules';
 import { userNameRule } from './UserList';
@@ -71,7 +97,11 @@ function UserCreatePage() {
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
       <Breadcrumb
-        items={[{ title: t('Identity') }, { title: <Link to={listUrl}>{t('Users')}</Link> }, { title: t('Create User') }]}
+        items={[
+          { title: t('Identity') },
+          { title: <Link to={listUrl}>{t('Users')}</Link> },
+          { title: t('Create User') },
+        ]}
         style={{ marginBottom: 16, fontSize: 13 }}
       />
       <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: '0 0 20px' }}>
@@ -102,7 +132,11 @@ function UserCreatePage() {
               </Form.Item>
             </Col>
             <Col {...col}>
-              <Form.Item name="email" label={t('Email')} rules={[{ required: true, message: t('Please input') }, emailRule()]}>
+              <Form.Item
+                name="email"
+                label={t('Email')}
+                rules={[{ required: true, message: t('Please input') }, emailRule()]}
+              >
                 <Input />
               </Form.Item>
             </Col>
@@ -116,7 +150,11 @@ function UserCreatePage() {
               </Form.Item>
             </Col>
             <Col {...col}>
-              <Form.Item name="phone" label={t('Phone')} rules={[{ required: true, message: t('Please input') }, phoneNumberRule()]}>
+              <Form.Item
+                name="phone"
+                label={t('Phone')}
+                rules={[{ required: true, message: t('Please input') }, phoneNumberRule()]}
+              >
                 <PhoneInput />
               </Form.Item>
             </Col>
@@ -149,7 +187,11 @@ function UserCreatePage() {
               </Form.Item>
             </Col>
             <Col {...col}>
-              <Form.Item name="real_name" label={t('Real Name')} rules={[{ required: true, message: t('Please input') }]}>
+              <Form.Item
+                name="real_name"
+                label={t('Real Name')}
+                rules={[{ required: true, message: t('Please input') }]}
+              >
                 <Input maxLength={30} />
               </Form.Item>
             </Col>
@@ -194,9 +236,16 @@ function UserCreatePage() {
 export default function UserCreate(props) {
   const params = usePolicyParams();
   usePagePolicyStore((st) => st.rules);
-  const policy = { aliasPolicy: ['keystone:identity:create_user', 'keystone:identity:update_user', 'keystone:identity:list_roles'] };
+  const policy = {
+    aliasPolicy: ['keystone:identity:create_user', 'keystone:identity:update_user', 'keystone:identity:list_roles'],
+  };
   if (!checkPagePolicy(policy, { item: params })) {
-    return <PolicyResult status="403" title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create User') })} />;
+    return (
+      <PolicyResult
+        status="403"
+        title={tPolicy("You don't have access to get {name}.", { name: tPolicy('Create User') })}
+      />
+    );
   }
   return <UserCreatePage {...props} />;
 }

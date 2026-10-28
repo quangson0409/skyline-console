@@ -44,7 +44,9 @@ export function IpDistributor({ value, onChange, subnets = [], maxNumber = 10 })
                 onChange={(sid) => setEntry({ subnet: sid, ip_address: { type: 'auto' } })}
               />
               {subnet ? (
-                <div style={{ marginTop: 4, fontSize: 12, color: '#64748b' }}>{`${t('CIDR')}: ${subnet.cidr || '-'}`}</div>
+                <div
+                  style={{ marginTop: 4, fontSize: 12, color: '#64748b' }}
+                >{`${t('CIDR')}: ${subnet.cidr || '-'}`}</div>
               ) : null}
             </Col>
             {subnet ? (

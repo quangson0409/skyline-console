@@ -13,7 +13,11 @@ function HostInfoTab({ d }) {
   return (
     <Row gutter={16}>
       <Col xs={24} xl={12}>
-        <DetailCard title={t('Containers Info')} column={one} items={[{ label: t('Total Containers'), value: d.total_containers }]} />
+        <DetailCard
+          title={t('Containers Info')}
+          column={one}
+          items={[{ label: t('Total Containers'), value: d.total_containers }]}
+        />
         <DetailCard
           title={t('System Info')}
           column={one}
@@ -30,10 +34,19 @@ function HostInfoTab({ d }) {
           title={t('Resources')}
           column={one}
           items={[
-            { label: t('Memory (MiB)'), value: d.mem_total !== undefined ? `${d.mem_used ?? 0} / ${d.mem_total}` : undefined },
-            { label: t('Disk Quota Supported'), value: d.disk_quota_supported === undefined ? undefined : d.disk_quota_supported ? t('Yes') : t('No') },
+            {
+              label: t('Memory (MiB)'),
+              value: d.mem_total !== undefined ? `${d.mem_used ?? 0} / ${d.mem_total}` : undefined,
+            },
+            {
+              label: t('Disk Quota Supported'),
+              value: d.disk_quota_supported === undefined ? undefined : d.disk_quota_supported ? t('Yes') : t('No'),
+            },
             { label: t('Runtimes'), render: () => stringifyContent(d.runtimes) },
-            { label: t('Enable CPU Pinning'), value: d.enable_cpu_pinning === undefined ? undefined : d.enable_cpu_pinning ? t('Yes') : t('No') },
+            {
+              label: t('Enable CPU Pinning'),
+              value: d.enable_cpu_pinning === undefined ? undefined : d.enable_cpu_pinning ? t('Yes') : t('No'),
+            },
             { label: t('Labels'), render: () => stringifyContent(d.labels) },
           ]}
         />

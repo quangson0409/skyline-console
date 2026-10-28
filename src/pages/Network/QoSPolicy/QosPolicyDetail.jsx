@@ -77,7 +77,10 @@ export default function QosPolicyDetail() {
     <ResourceDetail
       policy="get_policy"
       aliasPolicy="neutron:get_policy"
-      breadcrumb={[t('Network'), { title: t('QoS Policies'), path: isAdminPage ? '/network/qos-policy-admin' : '/network/qos-policy' }]}
+      breadcrumb={[
+        t('Network'),
+        { title: t('QoS Policies'), path: isAdminPage ? '/network/qos-policy-admin' : '/network/qos-policy' },
+      ]}
       backPath={({ isAdmin }) => (isAdmin ? '/network/qos-policy-admin' : '/network/qos-policy')}
       fetch={(id, ctx) => fetchQosPolicyDetail(id, ctx)}
       info={(d, { isAdmin }) =>

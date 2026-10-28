@@ -92,15 +92,15 @@ export const certificateColumns = ({ withDomain = true, isAdmin = false } = {}) 
 export function CertificateSelect({ value, onChange, data, loading, isMulti = false, withDomain = true }) {
   return (
     <NoFormStyle status override>
-    <SelectTable
-      value={value}
-      onChange={onChange}
-      data={data || []}
-      isLoading={loading}
-      isMulti={isMulti}
-      columns={certificateColumns({ withDomain })}
-      filterParams={[{ label: t('Name'), name: 'name' }]}
-    />
+      <SelectTable
+        value={value}
+        onChange={onChange}
+        data={data || []}
+        isLoading={loading}
+        isMulti={isMulti}
+        columns={certificateColumns({ withDomain })}
+        filterParams={[{ label: t('Name'), name: 'name' }]}
+      />
     </NoFormStyle>
   );
 }
@@ -144,7 +144,11 @@ export const memberAllocatorRule = (existingMembers = []) => ({
 });
 
 function PortIpSelect({ port, selected, onSelect }) {
-  const options = (port.fixed_ips || []).map((i) => ({ label: i.ip_address, value: i.ip_address, subnet_id: i.subnet_id }));
+  const options = (port.fixed_ips || []).map((i) => ({
+    label: i.ip_address,
+    value: i.ip_address,
+    subnet_id: i.subnet_id,
+  }));
   if (!options.length) return '-';
   return (
     <Select
@@ -166,11 +170,20 @@ const memberFilterParams = () => [
   {
     label: t('IP'),
     name: 'fixed_ips',
-    filterFunc: (fixedIps, val) => (fixedIps || []).some((item) => String(item?.ip_address || '').includes(String(val))),
+    filterFunc: (fixedIps, val) =>
+      (fixedIps || []).some((item) => String(item?.ip_address || '').includes(String(val))),
   },
 ];
 
-export function MemberAllocator({ value, onChange, ports = [], loading = false, lbSubnetId, maxNumber = 10, isAdmin = false }) {
+export function MemberAllocator({
+  value,
+  onChange,
+  ports = [],
+  loading = false,
+  lbSubnetId,
+  maxNumber = 10,
+  isAdmin = false,
+}) {
   const list = Array.isArray(value) ? value : [];
   const [q, setQ] = useState('');
   const [sameSubnet, setSameSubnet] = useState(false);
@@ -219,141 +232,145 @@ export function MemberAllocator({ value, onChange, ports = [], loading = false, 
 
   return (
     <NoFormStyle status override>
-    <div>
-      <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('Select An Existing Port')}</div>
-      {/* legacy MemberAllocator SelectTable filters: ID / Name / Binding Instance / IP */}
-      <MagicInput
-        filterParams={memberFilterParams()}
-        value={filters}
-        onChange={(next) => setFilters(next || {})}
-        style={{ marginBottom: 8 }}
-      />
-      <Space wrap style={{ marginBottom: 8 }}>
-        <Input
-          allowClear
-          size="small"
-          prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-          placeholder={t('Search')}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          style={{ width: 240 }}
+      <div>
+        <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('Select An Existing Port')}</div>
+        {/* legacy MemberAllocator SelectTable filters: ID / Name / Binding Instance / IP */}
+        <MagicInput
+          filterParams={memberFilterParams()}
+          value={filters}
+          onChange={(next) => setFilters(next || {})}
+          style={{ marginBottom: 8 }}
         />
-        <Checkbox checked={sameSubnet} onChange={(e) => setSameSubnet(e.target.checked)}>
-          {t('Same subnet with LB')}
-        </Checkbox>
-      </Space>
-      <div style={{ overflowX: 'auto' }}>
-        <Table
-          size="small"
-          rowKey="id"
-          loading={loading}
-          dataSource={rows}
-          pagination={{ pageSize: 5, size: 'small', hideOnSinglePage: true }}
-          columns={[
-            {
-              title: t('ID/Name'),
-              dataIndex: 'name',
-              key: 'name',
-              render: (v, r) => (
-                <IdNameCell id={r.id} name={v} href={`/network/port${isAdmin ? '-admin' : ''}/detail/${r.id}`} />
-              ),
-            },
-            { title: t('Binding Instance'), dataIndex: 'server_name', key: 'server_name', render: (v) => v || '-' },
-            {
-              title: t('Instance Name'),
-              dataIndex: 'instance_name',
-              key: 'instance_name',
-              render: (v, r) => (v ? <IdNameCell id={r.device_id} name={v} bold={false} /> : '-'),
-            },
-            {
-              title: t('IP'),
-              dataIndex: 'fixed_ips',
-              key: 'fixed_ips',
-              render: (_, r) => (
-                <PortIpSelect port={r} selected={ipChoice[r.id]} onSelect={(c) => setIpChoice((prev) => ({ ...prev, [r.id]: c }))} />
-              ),
-            },
-            {
-              title: t('Action'),
-              key: 'operation',
-              render: (_, r) => (
-                <Button size="small" disabled={!chosen(r) || list.length >= maxNumber} onClick={() => addFromPort(r)}>
-                  {t('Add Member')}
-                </Button>
-              ),
-            },
-          ]}
-        />
-      </div>
-      <Text type="secondary" style={{ fontSize: 12 }}>
-        {t(
-          'If you choose a port which subnet is different from the subnet of LB, please ensure connectivity between the two.'
-        )}
-      </Text>
+        <Space wrap style={{ marginBottom: 8 }}>
+          <Input
+            allowClear
+            size="small"
+            prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+            placeholder={t('Search')}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            style={{ width: 240 }}
+          />
+          <Checkbox checked={sameSubnet} onChange={(e) => setSameSubnet(e.target.checked)}>
+            {t('Same subnet with LB')}
+          </Checkbox>
+        </Space>
+        <div style={{ overflowX: 'auto' }}>
+          <Table
+            size="small"
+            rowKey="id"
+            loading={loading}
+            dataSource={rows}
+            pagination={{ pageSize: 5, size: 'small', hideOnSinglePage: true }}
+            columns={[
+              {
+                title: t('ID/Name'),
+                dataIndex: 'name',
+                key: 'name',
+                render: (v, r) => (
+                  <IdNameCell id={r.id} name={v} href={`/network/port${isAdmin ? '-admin' : ''}/detail/${r.id}`} />
+                ),
+              },
+              { title: t('Binding Instance'), dataIndex: 'server_name', key: 'server_name', render: (v) => v || '-' },
+              {
+                title: t('Instance Name'),
+                dataIndex: 'instance_name',
+                key: 'instance_name',
+                render: (v, r) => (v ? <IdNameCell id={r.device_id} name={v} bold={false} /> : '-'),
+              },
+              {
+                title: t('IP'),
+                dataIndex: 'fixed_ips',
+                key: 'fixed_ips',
+                render: (_, r) => (
+                  <PortIpSelect
+                    port={r}
+                    selected={ipChoice[r.id]}
+                    onSelect={(c) => setIpChoice((prev) => ({ ...prev, [r.id]: c }))}
+                  />
+                ),
+              },
+              {
+                title: t('Action'),
+                key: 'operation',
+                render: (_, r) => (
+                  <Button size="small" disabled={!chosen(r) || list.length >= maxNumber} onClick={() => addFromPort(r)}>
+                    {t('Add Member')}
+                  </Button>
+                ),
+              },
+            ]}
+          />
+        </div>
+        <Text type="secondary" style={{ fontSize: 12 }}>
+          {t(
+            'If you choose a port which subnet is different from the subnet of LB, please ensure connectivity between the two.'
+          )}
+        </Text>
 
-      <div style={{ fontWeight: 600, margin: '16px 0 6px' }}>{t('Selected Members')}</div>
-      {list.length === 0 ? (
-        <Text type="secondary">{t('Not yet selected')}</Text>
-      ) : (
-        <div>
-          <Row gutter={12} style={{ marginBottom: 4, color: '#64748b', fontSize: 12 }}>
-            <Col span={11}>{t('IP Address')}</Col>
-            <Col span={6}>{t('Port')}</Col>
-            <Col span={5}>{t('Weight')}</Col>
-          </Row>
-          {list.map((entry, idx) => {
-            const ipa = entry?.ip_address || {};
-            return (
-              // eslint-disable-next-line react/no-array-index-key
-              <Row key={idx} gutter={12} style={{ marginBottom: 8 }} align="middle">
-                <Col span={11}>
-                  <Input
-                    value={ipa.ip}
-                    disabled={!entry.canEdit}
-                    placeholder="192.168.0.10"
-                    onChange={(e) => setEntry(idx, { ip: e.target.value })}
-                  />
-                </Col>
-                <Col span={6}>
-                  <InputNumber
-                    min={1}
-                    max={65535}
-                    style={{ width: '100%' }}
-                    value={ipa.protocol_port}
-                    onChange={(v) => setEntry(idx, { protocol_port: v ?? undefined })}
-                  />
-                </Col>
-                <Col span={5}>
-                  <InputNumber
-                    min={1}
-                    max={256}
-                    style={{ width: '100%' }}
-                    value={ipa.weight}
-                    onChange={(v) => setEntry(idx, { weight: v ?? undefined })}
-                  />
-                </Col>
-                <Col span={2}>
-                  <MinusCircleOutlined
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => update(list.filter((_, i) => i !== idx))}
-                  />
-                </Col>
-              </Row>
-            );
-          })}
-        </div>
-      )}
-      {list.length < maxNumber ? (
-        <div style={{ marginTop: 12 }}>
-          <Button type="dashed" block icon={<PlusOutlined />} onClick={() => update([...list, emptyMember()])}>
-            {t('Add External Members')}
-          </Button>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            {t('The IP of external members can be any, including the public network IP.')}
-          </Text>
-        </div>
-      ) : null}
-    </div>
+        <div style={{ fontWeight: 600, margin: '16px 0 6px' }}>{t('Selected Members')}</div>
+        {list.length === 0 ? (
+          <Text type="secondary">{t('Not yet selected')}</Text>
+        ) : (
+          <div>
+            <Row gutter={12} style={{ marginBottom: 4, color: '#64748b', fontSize: 12 }}>
+              <Col span={11}>{t('IP Address')}</Col>
+              <Col span={6}>{t('Port')}</Col>
+              <Col span={5}>{t('Weight')}</Col>
+            </Row>
+            {list.map((entry, idx) => {
+              const ipa = entry?.ip_address || {};
+              return (
+                // eslint-disable-next-line react/no-array-index-key
+                <Row key={idx} gutter={12} style={{ marginBottom: 8 }} align="middle">
+                  <Col span={11}>
+                    <Input
+                      value={ipa.ip}
+                      disabled={!entry.canEdit}
+                      placeholder="192.168.0.10"
+                      onChange={(e) => setEntry(idx, { ip: e.target.value })}
+                    />
+                  </Col>
+                  <Col span={6}>
+                    <InputNumber
+                      min={1}
+                      max={65535}
+                      style={{ width: '100%' }}
+                      value={ipa.protocol_port}
+                      onChange={(v) => setEntry(idx, { protocol_port: v ?? undefined })}
+                    />
+                  </Col>
+                  <Col span={5}>
+                    <InputNumber
+                      min={1}
+                      max={256}
+                      style={{ width: '100%' }}
+                      value={ipa.weight}
+                      onChange={(v) => setEntry(idx, { weight: v ?? undefined })}
+                    />
+                  </Col>
+                  <Col span={2}>
+                    <MinusCircleOutlined
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => update(list.filter((_, i) => i !== idx))}
+                    />
+                  </Col>
+                </Row>
+              );
+            })}
+          </div>
+        )}
+        {list.length < maxNumber ? (
+          <div style={{ marginTop: 12 }}>
+            <Button type="dashed" block icon={<PlusOutlined />} onClick={() => update([...list, emptyMember()])}>
+              {t('Add External Members')}
+            </Button>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t('The IP of external members can be any, including the public network IP.')}
+            </Text>
+          </div>
+        ) : null}
+      </div>
     </NoFormStyle>
   );
 }

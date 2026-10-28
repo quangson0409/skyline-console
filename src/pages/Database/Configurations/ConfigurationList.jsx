@@ -32,7 +32,13 @@ export const createConfigurationAction = () => ({
     return [
       { name: 'name', label: t('Group Name'), type: 'input', required: true },
       { name: 'description', label: t('Description'), type: 'input' },
-      { name: 'datastore_type', label: t('Datastore Type'), type: 'select', required: true, options: datastoreOptions(datastores) },
+      {
+        name: 'datastore_type',
+        label: t('Datastore Type'),
+        type: 'select',
+        required: true,
+        options: datastoreOptions(datastores),
+      },
       {
         name: 'datastore_version',
         label: t('Datastore Version'),
@@ -82,7 +88,10 @@ export default function ConfigurationList() {
       description={t('Parameter groups that can be attached to database instances.')}
       fetch={async () => (await troveApi.listConfigurations())?.configurations || []}
       columns={[
-        nameColumn({ title: t('Configuration Group ID/Name'), linkTo: (r) => `/database/configurations/detail/${r.id}` }),
+        nameColumn({
+          title: t('Configuration Group ID/Name'),
+          linkTo: (r) => `/database/configurations/detail/${r.id}`,
+        }),
         textColumn(t('Description'), 'description'),
         { title: t('Datastore'), key: 'datastore', render: (_, r) => r.datastore_name || r.datastore || '-' },
         {

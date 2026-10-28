@@ -23,7 +23,10 @@ export const afterPolicies = async (policy) => {
 };
 
 /** run `fn` only when the legacy page policy allows it (else an empty list) */
-export const withPagePolicy = (policy, fn) => async (...args) => ((await afterPolicies(policy)) ? fn(...args) : []);
+export const withPagePolicy =
+  (policy, fn) =>
+  async (...args) =>
+    (await afterPolicies(policy)) ? fn(...args) : [];
 
 /* ------------------------------------------------------------------ */
 /* Shared helpers for the Identity module (port of resources/keystone) */
@@ -68,7 +71,9 @@ export const descriptionColumn = () => ({
 /** Related-resource id/name cell (copyable short id link + name below) */
 export const IdNameLink = ({ id, name, to }) => {
   if (!id && !name) return '-';
-  return <IdNameCell id={id} name={name && name !== id ? name : undefined} href={to && id ? to : undefined} bold={false} />;
+  return (
+    <IdNameCell id={id} name={name && name !== id ? name : undefined} href={to && id ? to : undefined} bold={false} />
+  );
 };
 
 export const domainColumn = () => ({
@@ -151,7 +156,10 @@ export const safeList = async (promise, key) => {
     return res?.[key] || [];
   } catch (err) {
     // surface the failure instead of silently presenting an empty list
-    message.error({ key: `safe-list-${key}`, content: getErrorMessage(err, t('Failed to load {name}', { name: key })) });
+    message.error({
+      key: `safe-list-${key}`,
+      content: getErrorMessage(err, t('Failed to load {name}', { name: key })),
+    });
     return [];
   }
 };
@@ -262,8 +270,7 @@ export const TagsExtra = () => (
     <div>1. {t('Tags are not case sensitive')}</div>
     <div>2. {t('Forward Slash ‘/’ is not allowed to be in a tag name')}</div>
     <div>
-      3.{' '}
-      {t('Commas ‘,’ are not allowed to be in a tag name in order to simplify requests that specify lists of tags')}
+      3. {t('Commas ‘,’ are not allowed to be in a tag name in order to simplify requests that specify lists of tags')}
     </div>
   </div>
 );
@@ -352,9 +359,7 @@ export function MemberRoleSelector({
                 value={value[id] || []}
                 status={(value[id] || []).length ? undefined : 'warning'}
                 onChange={(roleIds) => emit({ ...value, [id]: roleIds })}
-                filterOption={(input, opt) =>
-                  (opt?.label || '').toLowerCase().includes((input || '').toLowerCase())
-                }
+                filterOption={(input, opt) => (opt?.label || '').toLowerCase().includes((input || '').toLowerCase())}
               />
             ),
           },

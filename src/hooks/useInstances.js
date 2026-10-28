@@ -70,9 +70,12 @@ export const normalizeExtensionServer = (ext = {}, { imageMap = {} } = {}) => {
     };
   }
   const item = normalizeServer(srv, { imageMap });
-  const fixed = Array.isArray(ext.fixed_addresses) && ext.fixed_addresses.length ? ext.fixed_addresses : item.fixed_addresses;
+  const fixed =
+    Array.isArray(ext.fixed_addresses) && ext.fixed_addresses.length ? ext.fixed_addresses : item.fixed_addresses;
   const floating =
-    Array.isArray(ext.floating_addresses) && ext.floating_addresses.length ? ext.floating_addresses : item.floating_addresses;
+    Array.isArray(ext.floating_addresses) && ext.floating_addresses.length
+      ? ext.floating_addresses
+      : item.floating_addresses;
   return {
     ...item,
     project_name: ext.project_name || item.project_name,
@@ -89,7 +92,9 @@ export const normalizeExtensionServer = (ext = {}, { imageMap = {} } = {}) => {
 
 /** new-console "Flavor" filter (name or id) -> skyline flavor_id */
 const resolveFlavorId = async (value) => {
-  const q = String(value || '').trim().toLowerCase();
+  const q = String(value || '')
+    .trim()
+    .toLowerCase();
   const res = await novaApi.listFlavorsV({ is_public: 'None' }).catch(() => novaApi.listFlavorsV().catch(() => null));
   const flavors = res?.flavors || [];
   const found =
@@ -106,9 +111,22 @@ const resolveFlavorId = async (value) => {
  * The extension returns no count -> "has next" paging. Like legacy listDidFetch, ISO-booted servers
  * are flagged from the glance iso image list.
  */
-export const fetchServersPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir, extraParams = {} } = {}) => {
+export const fetchServersPage = async ({
+  ctx = {},
+  limit,
+  marker,
+  filters = {},
+  sortKey,
+  sortDir,
+  extraParams = {},
+} = {}) => {
   const { flavor, ...rest } = filters;
-  const params = { ...pageParams({ limit, marker }), ...rest, ...extraParams, ...sortParams('skyline', sortKey, sortDir) };
+  const params = {
+    ...pageParams({ limit, marker }),
+    ...rest,
+    ...extraParams,
+    ...sortParams('skyline', sortKey, sortDir),
+  };
   if (ctx.isAdmin) params.all_projects = true;
   if (flavor && !params.flavor_id) {
     const flavorId = await resolveFlavorId(flavor);
@@ -172,63 +190,69 @@ export function useInstances({ allProjects = false, remote = false, enabled = tr
   const [remoteCounts, setRemoteCounts] = useState(null);
 
   // Fetch servers from Live OpenStack Nova API
-  const fetchServers = useCallback(async ({ quiet = false } = {}) => {
-    // embedded instance lists (flavor / hypervisor / server group tabs) need no KPI counts
-    if (!enabled) return;
-    if (remote) {
-      const scope = allProjects ? { all_tenants: 1 } : {};
-      try {
-        const [total, active, building, shutoff] = await Promise.all([
-          countServers(scope),
-          countServers({ ...scope, status: 'ACTIVE' }),
-          countServers({ ...scope, status: 'BUILD' }),
-          countServers({ ...scope, status: 'SHUTOFF' }),
-        ]);
-        setRemoteCounts({ total, active, building, shutoff });
-        setIsLiveApi(true);
-      } catch {
-        setRemoteCounts(null);
-      }
-      return;
-    }
-    if (!quiet) setLoading(true);
-    try {
-      // microversion 2.79 (legacy apiVersionMaps): embedded flavor with original_name / vcpus / ram / extra_specs
-      const [servers, flavorRes, isoRes] = await Promise.all([
-        listAllServers(allProjects ? { all_tenants: 1 } : {}),
-        novaApi.listFlavorsV().catch(() => null),
-        // legacy listDidFetch: servers booted from an ISO image are flagged (iso_server)
-        glanceApi.listImages({ disk_format: 'iso' }).catch(() => null),
-      ]);
-      const flavorNames = Object.fromEntries((flavorRes?.flavors || []).map((f) => [f.id, f]));
-      const imageMap = Object.fromEntries((isoRes?.images || []).map((img) => [img.id, img]));
-      (servers || []).forEach((srv) => {
-        // older clouds return only { id } -> resolve the name/specs from the flavor list
-        if (srv.flavor && !srv.flavor.original_name && flavorNames[srv.flavor.id]) {
-          const f = flavorNames[srv.flavor.id];
-          srv.flavor = { ...srv.flavor, original_name: f.name, vcpus: f.vcpus, ram: f.ram, disk: f.disk };
+  const fetchServers = useCallback(
+    async ({ quiet = false } = {}) => {
+      // embedded instance lists (flavor / hypervisor / server group tabs) need no KPI counts
+      if (!enabled) return;
+      if (remote) {
+        const scope = allProjects ? { all_tenants: 1 } : {};
+        try {
+          const [total, active, building, shutoff] = await Promise.all([
+            countServers(scope),
+            countServers({ ...scope, status: 'ACTIVE' }),
+            countServers({ ...scope, status: 'BUILD' }),
+            countServers({ ...scope, status: 'SHUTOFF' }),
+          ]);
+          setRemoteCounts({ total, active, building, shutoff });
+          setIsLiveApi(true);
+        } catch {
+          setRemoteCounts(null);
         }
-      });
-      if (Array.isArray(servers)) {
-        setInstances(servers.map((srv) => normalizeServer(srv, { imageMap })));
-        setIsLiveApi(true);
-      } else {
-        setIsLiveApi(false);
+        return;
       }
-    } catch {
-      setIsLiveApi(false);
-    } finally {
-      if (!quiet) setLoading(false);
-    }
-  }, [allProjects, remote, enabled]);
+      if (!quiet) setLoading(true);
+      try {
+        // microversion 2.79 (legacy apiVersionMaps): embedded flavor with original_name / vcpus / ram / extra_specs
+        const [servers, flavorRes, isoRes] = await Promise.all([
+          listAllServers(allProjects ? { all_tenants: 1 } : {}),
+          novaApi.listFlavorsV().catch(() => null),
+          // legacy listDidFetch: servers booted from an ISO image are flagged (iso_server)
+          glanceApi.listImages({ disk_format: 'iso' }).catch(() => null),
+        ]);
+        const flavorNames = Object.fromEntries((flavorRes?.flavors || []).map((f) => [f.id, f]));
+        const imageMap = Object.fromEntries((isoRes?.images || []).map((img) => [img.id, img]));
+        (servers || []).forEach((srv) => {
+          // older clouds return only { id } -> resolve the name/specs from the flavor list
+          if (srv.flavor && !srv.flavor.original_name && flavorNames[srv.flavor.id]) {
+            const f = flavorNames[srv.flavor.id];
+            srv.flavor = { ...srv.flavor, original_name: f.name, vcpus: f.vcpus, ram: f.ram, disk: f.disk };
+          }
+        });
+        if (Array.isArray(servers)) {
+          setInstances(servers.map((srv) => normalizeServer(srv, { imageMap })));
+          setIsLiveApi(true);
+        } else {
+          setIsLiveApi(false);
+        }
+      } catch {
+        setIsLiveApi(false);
+      } finally {
+        if (!quiet) setLoading(false);
+      }
+    },
+    [allProjects, remote, enabled]
+  );
 
   useEffect(() => {
     fetchServers();
   }, [fetchServers]);
 
-  const refetch = useCallback((opts) => {
-    fetchServers(opts && typeof opts === 'object' && 'quiet' in opts ? opts : undefined);
-  }, [fetchServers]);
+  const refetch = useCallback(
+    (opts) => {
+      fetchServers(opts && typeof opts === 'object' && 'quiet' in opts ? opts : undefined);
+    },
+    [fetchServers]
+  );
 
   // Filtered & Memoized instances
   const filteredInstances = useMemo(() => {
@@ -236,12 +260,18 @@ export function useInstances({ allProjects = false, remote = false, enabled = tr
       const q = searchText.toLowerCase().trim();
       const matchSearch =
         !q ||
-        String(item.name || '').toLowerCase().includes(q) ||
+        String(item.name || '')
+          .toLowerCase()
+          .includes(q) ||
         (item.ip || '').includes(q) ||
         (item.floatingIp && item.floatingIp.includes(q)) ||
-        String(item.flavor || '').toLowerCase().includes(q) ||
+        String(item.flavor || '')
+          .toLowerCase()
+          .includes(q) ||
         item.id.toLowerCase().includes(q) ||
-        String(item.host || '').toLowerCase().includes(q);
+        String(item.host || '')
+          .toLowerCase()
+          .includes(q);
 
       const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
       return matchSearch && matchStatus;
@@ -331,7 +361,9 @@ export function useInstances({ allProjects = false, remote = false, enabled = tr
       setActionLoading(true);
       try {
         await novaApi.rebootServer(id, type);
-        message.success(type === 'HARD' ? t('Hard reboot instance request sent!') : t('Soft reboot instance request sent!'));
+        message.success(
+          type === 'HARD' ? t('Hard reboot instance request sent!') : t('Soft reboot instance request sent!')
+        );
         await fetchServers();
         return { success: true };
       } catch (err) {
@@ -421,24 +453,21 @@ export function useInstances({ allProjects = false, remote = false, enabled = tr
     [fetchServers]
   );
 
-  const openConsole = useCallback(
-    async (id) => {
-      try {
-        const res = await novaApi.getVncConsole(id);
-        const url = res?.console?.url;
-        if (url) {
-          window.open(url, '_blank', 'noopener,noreferrer');
-          message.success(t('VNC console window opened!'));
-        } else {
-          message.warning(t('Could not get the console URL from the server'));
-        }
-      } catch (err) {
-        const msg = err.response?.data?.badRequest?.message || err.message || t('Failed to open console');
-        message.error(t('Unable to open VNC console: {msg}', { msg }));
+  const openConsole = useCallback(async (id) => {
+    try {
+      const res = await novaApi.getVncConsole(id);
+      const url = res?.console?.url;
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        message.success(t('VNC console window opened!'));
+      } else {
+        message.warning(t('Could not get the console URL from the server'));
       }
-    },
-    []
-  );
+    } catch (err) {
+      const msg = err.response?.data?.badRequest?.message || err.message || t('Failed to open console');
+      message.error(t('Unable to open VNC console: {msg}', { msg }));
+    }
+  }, []);
 
   // Admin Actions
   const migrateInstance = useCallback(

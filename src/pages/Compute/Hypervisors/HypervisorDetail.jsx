@@ -94,15 +94,17 @@ export default function HypervisorDetail() {
           d.running_vms !== undefined ? { label: t('Instances'), value: String(d.running_vms) } : null,
         ].filter(Boolean)
       }
-      tabs={(d) => filterTabsByPolicy([
-        {
-          key: 'members',
-          label: t('Instances'),
-          // legacy Instance list (inHostDetailPage): backend paging with host = service host, row actions
-          policy: 'os_compute_api:servers:index:get_all_tenants',
-          render: () => <InstanceTable host={d.service_host || ''} />,
-        },
-      ])}
+      tabs={(d) =>
+        filterTabsByPolicy([
+          {
+            key: 'members',
+            label: t('Instances'),
+            // legacy Instance list (inHostDetailPage): backend paging with host = service host, row actions
+            policy: 'os_compute_api:servers:index:get_all_tenants',
+            render: () => <InstanceTable host={d.service_host || ''} />,
+          },
+        ])
+      }
       actions={() => ({
         firstAction: null,
         moreActions: [

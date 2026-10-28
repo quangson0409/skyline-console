@@ -7,13 +7,7 @@ import { useTranslation } from '@/core/i18n';
  * OpenStack Skyline MagicInput Filter
  * Recreates the signature tag-based multi-criteria search bar from legacy skyline-console.
  */
-export default function MagicInput({
-  filterParams = [],
-  value = {},
-  onChange,
-  placeholder,
-  style = {},
-}) {
+export default function MagicInput({ filterParams = [], value = {}, onChange, placeholder, style = {} }) {
   const { t } = useTranslation();
   const [activeTags, setActiveTags] = useState([]);
   const [currentFilter, setCurrentFilter] = useState(null);
@@ -55,9 +49,7 @@ export default function MagicInput({
     const existingIndex = activeTags.findIndex((t) => t.filter.name === filter.name);
     let nextTags = [];
     if (existingIndex >= 0) {
-      nextTags = activeTags.map((t, idx) =>
-        idx === existingIndex ? { filter, value: val.trim() } : t
-      );
+      nextTags = activeTags.map((t, idx) => (idx === existingIndex ? { filter, value: val.trim() } : t));
     } else {
       nextTags = [...activeTags, { filter, value: val.trim() }];
     }
@@ -124,9 +116,7 @@ export default function MagicInput({
     }
 
     // Stage 1: Showing available criteria
-    const unusedParams = filterParams.filter(
-      (p) => !activeTags.some((tag) => tag.filter.name === p.name)
-    );
+    const unusedParams = filterParams.filter((p) => !activeTags.some((tag) => tag.filter.name === p.name));
 
     return unusedParams.map((param) => ({
       key: param.name,
@@ -189,9 +179,7 @@ export default function MagicInput({
             alignItems: 'center',
           }}
         >
-          <span style={{ fontWeight: 600, color: '#334155', marginRight: 4 }}>
-            {item.filter.label}:
-          </span>
+          <span style={{ fontWeight: 600, color: '#334155', marginRight: 4 }}>{item.filter.label}:</span>
           <span>{item.value}</span>
         </Tag>
       ))}
@@ -241,10 +229,10 @@ export default function MagicInput({
             activeTags.length === 0 && !currentFilter
               ? placeholder || t('Click here for filters (or search by Name, IP)...')
               : currentFilter
-              ? currentFilter.options
-                ? t('Select option...')
-                : `${t('Type')} ${currentFilter.label} & Enter...`
-              : ''
+                ? currentFilter.options
+                  ? t('Select option...')
+                  : `${t('Type')} ${currentFilter.label} & Enter...`
+                : ''
           }
           variant="borderless"
           style={{

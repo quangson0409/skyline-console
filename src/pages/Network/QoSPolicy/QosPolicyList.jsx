@@ -61,7 +61,13 @@ export default function QosPolicyList() {
 
   // legacy checkEndpoint: the page requires the neutron_qos endpoint
   if (!hasEndpoint('neutron_qos')) {
-    return <Result status="warning" title={t('QoS Policies')} subTitle={t('The service is not available (no endpoint found).')} />;
+    return (
+      <Result
+        status="warning"
+        title={t('QoS Policies')}
+        subTitle={t('The service is not available (no endpoint found).')}
+      />
+    );
   }
 
   if (isAdmin) {
@@ -78,7 +84,10 @@ export default function QosPolicyList() {
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>
-      <Breadcrumb items={[{ title: t('Network') }, { title: t('QoS Policies') }]} style={{ marginBottom: 16, fontSize: 13 }} />
+      <Breadcrumb
+        items={[{ title: t('Network') }, { title: t('QoS Policies') }]}
+        style={{ marginBottom: 16, fontSize: 13 }}
+      />
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('QoS Policies')}

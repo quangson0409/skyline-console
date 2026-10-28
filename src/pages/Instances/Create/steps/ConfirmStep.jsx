@@ -80,7 +80,9 @@ export default function ConfirmStep({ context, goStep, enableCinder }) {
     if (!bootFromVolume) return null;
     const { size, typeOption, deleteTypeLabel } = diskInfo || {};
     return (
-      <span style={{ whiteSpace: 'pre-line' }}>{`${typeOption?.label || ''} ${size}GiB\n(${deleteTypeLabel || ''})`}</span>
+      <span
+        style={{ whiteSpace: 'pre-line' }}
+      >{`${typeOption?.label || ''} ${size}GiB\n(${deleteTypeLabel || ''})`}</span>
     );
   };
 
@@ -137,7 +139,11 @@ export default function ConfirmStep({ context, goStep, enableCinder }) {
   let baseItems = [
     { label: t('Start Source'), value: context.source?.label },
     { label: t('System Disk'), value: getSystemDisk(), key: 'systemDisk' },
-    { label: t('Delete Volume on Instance Delete'), value: context.deleteVolumeInstance ? t('Yes') : t('No'), key: 'deleteVolume' },
+    {
+      label: t('Delete Volume on Instance Delete'),
+      value: context.deleteVolumeInstance ? t('Yes') : t('No'),
+      key: 'deleteVolume',
+    },
     { label: t('Availability Zone'), value: context.availableZone?.label },
     { label: t('Start Source Name'), value: getSourceValue() },
     { label: t('Data Disk'), value: getDataDisk(), key: 'dataDisk' },
@@ -145,7 +151,8 @@ export default function ConfirmStep({ context, goStep, enableCinder }) {
     { label: t('Flavor'), value: getFlavorText(context.flavor) },
   ];
   if (!enableCinder) baseItems = baseItems.filter((it) => !['systemDisk', 'dataDisk'].includes(it.key));
-  if (String(context.source?.value || '').toUpperCase() !== 'BOOTABLEVOLUME') baseItems = baseItems.filter((it) => it.key !== 'deleteVolume');
+  if (String(context.source?.value || '').toUpperCase() !== 'BOOTABLEVOLUME')
+    baseItems = baseItems.filter((it) => it.key !== 'deleteVolume');
 
   return (
     <>
@@ -166,7 +173,11 @@ export default function ConfirmStep({ context, goStep, enableCinder }) {
               value: lines((context.ports?.selectedRows || []).map((it) => it.name || it.id)),
               span: 1,
             },
-            { label: t('Security Group'), value: lines((context.securityGroup?.selectedRows || []).map((it) => it.name)), span: 1 },
+            {
+              label: t('Security Group'),
+              value: lines((context.securityGroup?.selectedRows || []).map((it) => it.name)),
+              span: 1,
+            },
           ]}
         />
         <Divider style={{ margin: '16px 0' }} />
@@ -212,7 +223,11 @@ export function IronicConfirmStep({ context, goStep }) {
           onClick={() => goStep(1)}
           items={[
             { label: t('Virtual LAN'), value: lines(getVirtualLANs(context.networks, false)), span: 1 },
-            { label: t('Security Group'), value: lines((context.securityGroup?.selectedRows || []).map((it) => it.name)), span: 1 },
+            {
+              label: t('Security Group'),
+              value: lines((context.securityGroup?.selectedRows || []).map((it) => it.name)),
+              span: 1,
+            },
           ]}
         />
         <Divider style={{ margin: '16px 0' }} />

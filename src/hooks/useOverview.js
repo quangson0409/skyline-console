@@ -72,19 +72,18 @@ export const getProjectServices = () => {
 /** Port of legacy projectStore.fetchProjectQuota({ project_id, withKeyPair: true }) + volumeTypeStore.fetchList() */
 export async function fetchProjectQuota(projectId) {
   const svc = getProjectServices();
-  const [nova, neutron, cinder, share, zun, magnum, magnumClusters, trove, keypairs, volumeTypes] =
-    await Promise.all([
-      settled(quotaApi.getNovaQuota(projectId)),
-      settled(quotaApi.getNeutronQuota(projectId)),
-      svc.cinder ? settled(quotaApi.getCinderQuota(projectId)) : null,
-      svc.share ? settled(quotaApi.getShareQuota(projectId)) : null,
-      svc.zun ? settled(quotaApi.getZunQuota(projectId)) : null,
-      svc.magnum ? settled(quotaApi.getMagnumQuota(projectId)) : null,
-      svc.magnum ? settled(quotaApi.listMagnumClusters()) : null,
-      svc.trove ? settled(quotaApi.getTroveQuota(projectId)) : null,
-      settled(novaApi.listKeypairsV()),
-      svc.cinder ? settled(quotaApi.listVolumeTypes({})) : null,
-    ]);
+  const [nova, neutron, cinder, share, zun, magnum, magnumClusters, trove, keypairs, volumeTypes] = await Promise.all([
+    settled(quotaApi.getNovaQuota(projectId)),
+    settled(quotaApi.getNeutronQuota(projectId)),
+    svc.cinder ? settled(quotaApi.getCinderQuota(projectId)) : null,
+    svc.share ? settled(quotaApi.getShareQuota(projectId)) : null,
+    svc.zun ? settled(quotaApi.getZunQuota(projectId)) : null,
+    svc.magnum ? settled(quotaApi.getMagnumQuota(projectId)) : null,
+    svc.magnum ? settled(quotaApi.listMagnumClusters()) : null,
+    svc.trove ? settled(quotaApi.getTroveQuota(projectId)) : null,
+    settled(novaApi.listKeypairsV()),
+    svc.cinder ? settled(quotaApi.listVolumeTypes({})) : null,
+  ]);
 
   const novaQuota = { ...(nova?.quota_set || {}) };
   // legacy updateNovaQuota: RAM shown in GiB
@@ -285,9 +284,7 @@ async function fetchVirtualResourceOverview() {
       neutronCount('floatingips', 'floatingips'),
     ]);
   const other = (total, parts) =>
-    total === undefined || parts.some((p) => p === undefined)
-      ? undefined
-      : total - parts.reduce((a, b) => a + b, 0);
+    total === undefined || parts.some((p) => p === undefined) ? undefined : total - parts.reduce((a, b) => a + b, 0);
 
   const result = {
     serviceNum: { all, active, error, shutoff, other: other(all, [active, error, shutoff]) },

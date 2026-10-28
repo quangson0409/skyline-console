@@ -88,7 +88,15 @@ export const editImageAction = ({ isAdmin } = {}) => ({
         required: true,
         tip: zeroTip,
       },
-      { name: 'min_ram', label: t('Min. Memory (GiB)'), type: 'number', min: 0, max: 500, required: true, tip: zeroTip },
+      {
+        name: 'min_ram',
+        label: t('Min. Memory (GiB)'),
+        type: 'number',
+        min: 0,
+        max: 500,
+        required: true,
+        tip: zeroTip,
+      },
       isAdmin && { name: 'visibility', label: `${t('Visibility')} - ${t('Public')}`, type: 'switch' },
       { name: 'protected', label: `${t('Protection')} - ${t('Protected')}`, type: 'switch' },
       { name: 'description', label: t('Description'), type: 'textarea', rows: 3, rules: [{ max: 255 }] },
@@ -214,7 +222,14 @@ export const createVolumeFromImageAction = ({ isAdmin } = {}) => ({
     const types = await fetchVolumeTypeOptions();
     return [
       { name: 'image', label: t('Image'), type: 'label' },
-      { name: 'name', label: t('Volume Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Volume Name'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input name'),
+        rules: [nameRule()],
+      },
       {
         name: 'volume_type',
         label: t('Volume Type'),

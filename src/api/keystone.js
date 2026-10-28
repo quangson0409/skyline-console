@@ -20,8 +20,7 @@ export const keystoneApi = {
   deleteProject: (id) => apiClient.delete(`${base()}/projects/${id}`),
   listProjectTags: (id) => apiClient.get(`${base()}/projects/${id}/tags`),
   updateProjectTags: (id, tags) => apiClient.put(`${base()}/projects/${id}/tags`, { tags }),
-  listProjectUserRoles: (projectId, userId) =>
-    apiClient.get(`${base()}/projects/${projectId}/users/${userId}/roles`),
+  listProjectUserRoles: (projectId, userId) => apiClient.get(`${base()}/projects/${projectId}/users/${userId}/roles`),
   assignProjectUserRole: (projectId, userId, roleId) =>
     apiClient.put(`${base()}/projects/${projectId}/users/${userId}/roles/${roleId}`),
   removeProjectUserRole: (projectId, userId, roleId) =>
@@ -78,8 +77,7 @@ export const keystoneApi = {
   removeSystemUserRole: (userId, roleId) => apiClient.delete(`${base()}/system/users/${userId}/roles/${roleId}`),
   listSystemGroupRoles: (groupId) => apiClient.get(`${base()}/system/groups/${groupId}/roles`),
   assignSystemGroupRole: (groupId, roleId) => apiClient.put(`${base()}/system/groups/${groupId}/roles/${roleId}`),
-  removeSystemGroupRole: (groupId, roleId) =>
-    apiClient.delete(`${base()}/system/groups/${groupId}/roles/${roleId}`),
+  removeSystemGroupRole: (groupId, roleId) => apiClient.delete(`${base()}/system/groups/${groupId}/roles/${roleId}`),
 
   // Domain role grants
   listDomainGroupRoles: (domainId, groupId) => apiClient.get(`${base()}/domains/${domainId}/groups/${groupId}/roles`),

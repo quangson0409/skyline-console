@@ -2,12 +2,7 @@ import React from 'react';
 import { Tag } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { novaApi } from '@/api/nova';
-import ResourcePage, {
-  nameColumn,
-  projectColumn,
-  deleteAction,
-  useIsAdminPage,
-} from '@/components/ResourcePage';
+import ResourcePage, { nameColumn, projectColumn, deleteAction, useIsAdminPage } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';
@@ -93,7 +88,14 @@ export const createServerGroupAction = ({ projectId } = {}) => ({
   ),
   getFormItems: async () => {
     return [
-      { name: 'name', label: t('Name'), type: 'input', required: true, placeholder: t('Please input name'), rules: [nameRule()] },
+      {
+        name: 'name',
+        label: t('Name'),
+        type: 'input',
+        required: true,
+        placeholder: t('Please input name'),
+        rules: [nameRule()],
+      },
       {
         name: 'policy',
         label: t('Policy'),
@@ -183,7 +185,11 @@ export default function ServerGroupList() {
               value: data.filter((g) => g.policy === 'anti-affinity').length,
               color: '#f97316',
             },
-            { title: t('Affinity Groups'), value: data.filter((g) => g.policy === 'affinity').length, color: '#3b82f6' },
+            {
+              title: t('Affinity Groups'),
+              value: data.filter((g) => g.policy === 'affinity').length,
+              color: '#3b82f6',
+            },
           ]}
         />
       )}

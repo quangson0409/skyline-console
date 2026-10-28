@@ -34,7 +34,12 @@ const fetchScheduleDetail = async (id, { isAdmin } = {}) => {
 export const runColumns = ({ isAdmin }) => [
   { title: t('Started At'), dataIndex: 'started_at', key: 'started_at', render: (v) => formatTime(v) },
   { title: t('Finished At'), dataIndex: 'finished_at', key: 'finished_at', render: (v) => formatTime(v) },
-  { title: t('Trigger'), dataIndex: 'trigger', key: 'trigger', render: (v) => (v === 'manual' ? t('Manual') : t('Scheduled')) },
+  {
+    title: t('Trigger'),
+    dataIndex: 'trigger',
+    key: 'trigger',
+    render: (v) => (v === 'manual' ? t('Manual') : t('Scheduled')),
+  },
   { title: t('Status'), dataIndex: 'status', key: 'status', render: (v) => runStatusTag(v) },
   {
     title: t('Volumes'),
@@ -47,8 +52,18 @@ export const runColumns = ({ isAdmin }) => [
       return (
         <span>
           {n('success')} {t('OK')}
-          {n('error') ? <Text type="danger"> · {n('error')} {t('failed')}</Text> : null}
-          {n('skipped') ? <Text type="secondary"> · {n('skipped')} {t('skipped')}</Text> : null}
+          {n('error') ? (
+            <Text type="danger">
+              {' '}
+              · {n('error')} {t('failed')}
+            </Text>
+          ) : null}
+          {n('skipped') ? (
+            <Text type="secondary">
+              {' '}
+              · {n('skipped')} {t('skipped')}
+            </Text>
+          ) : null}
         </span>
       );
     },
@@ -109,7 +124,9 @@ function RunDetailsTab({ id, isAdmin }) {
     let alive = true;
     const load = async () => {
       try {
-        const list = (await schedulerApi.listRuns(id, { allProjects: isAdmin })).filter((r) => r && typeof r === 'object');
+        const list = (await schedulerApi.listRuns(id, { allProjects: isAdmin })).filter(
+          (r) => r && typeof r === 'object'
+        );
         if (!alive) return;
         setRuns(list);
         setRunId((cur) => cur || list[0]?.id || null);
@@ -149,21 +166,38 @@ function RunDetailsTab({ id, isAdmin }) {
         pagination={{ pageSize: 20, hideOnSinglePage: true }}
         locale={{ emptyText: t('No per-volume results for this run') }}
         columns={[
-          { title: t('Instance'), dataIndex: 'vm_name', key: 'vm', render: (v, r) => v || (r.vm_id ? String(r.vm_id).slice(0, 8) : '-') },
+          {
+            title: t('Instance'),
+            dataIndex: 'vm_name',
+            key: 'vm',
+            render: (v, r) => v || (r.vm_id ? String(r.vm_id).slice(0, 8) : '-'),
+          },
           {
             title: t('Volume'),
             dataIndex: 'volume_name',
             key: 'volume',
             render: (v, r) =>
               r.volume_id ? (
-                <Link to={`/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${r.volume_id}`}>{v || String(r.volume_id).slice(0, 8)}</Link>
+                <Link to={`/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${r.volume_id}`}>
+                  {v || String(r.volume_id).slice(0, 8)}
+                </Link>
               ) : (
                 '-'
               ),
           },
           { title: t('Status'), dataIndex: 'status', key: 'status', render: (v) => itemStatusTag(v) },
-          { title: t('Backup'), dataIndex: 'backup_id', key: 'backup', render: (v, r) => (v ? <BackupLink id={v} isAdmin={isAdmin} /> : '-') },
-          { title: t('Deleted by retention'), dataIndex: 'deleted_backups', key: 'deleted', render: (v) => (Array.isArray(v) ? v.length : 0) },
+          {
+            title: t('Backup'),
+            dataIndex: 'backup_id',
+            key: 'backup',
+            render: (v, r) => (v ? <BackupLink id={v} isAdmin={isAdmin} /> : '-'),
+          },
+          {
+            title: t('Deleted by retention'),
+            dataIndex: 'deleted_backups',
+            key: 'deleted',
+            render: (v) => (Array.isArray(v) ? v.length : 0),
+          },
           {
             title: t('Error'),
             dataIndex: 'error',
@@ -181,7 +215,9 @@ function RunsTab({ id, isAdmin }) {
     <ResourcePage
       embedded
       title={t('Runs')}
-      fetch={async () => (await schedulerApi.listRuns(id, { allProjects: isAdmin })).filter((r) => r && typeof r === 'object')}
+      fetch={async () =>
+        (await schedulerApi.listRuns(id, { allProjects: isAdmin })).filter((r) => r && typeof r === 'object')
+      }
       deps={[id, isAdmin]}
       columns={() => runColumns({ isAdmin })}
       interval={10000}
@@ -220,7 +256,9 @@ export default function BackupScheduleDetail() {
                   <div>
                     {d.vms.map((x) => (
                       <div key={x.id}>
-                        <Link to={`/compute/instance${isAdmin ? '-admin' : ''}/detail/${x.id}`}>{x.name || String(x.id).slice(0, 8)}</Link>
+                        <Link to={`/compute/instance${isAdmin ? '-admin' : ''}/detail/${x.id}`}>
+                          {x.name || String(x.id).slice(0, 8)}
+                        </Link>
                       </div>
                     ))}
                   </div>
@@ -246,13 +284,25 @@ export default function BackupScheduleDetail() {
             ),
           },
           { label: t('Retention'), value: describeRetention(d.retention) },
-          { label: t('Timeout (minutes)'), value: d.timeout_minutes ? String(d.timeout_minutes) : `${DEFAULT_TIMEOUT_MINUTES} (${t('default')})` },
-          { label: t('Enabled'), value: d.enabled ? t('Enabled') : t('Disabled'), render: () => <Tag color={d.enabled ? 'green' : 'default'}>{d.enabled ? t('Enabled') : t('Disabled')}</Tag> },
+          {
+            label: t('Timeout (minutes)'),
+            value: d.timeout_minutes ? String(d.timeout_minutes) : `${DEFAULT_TIMEOUT_MINUTES} (${t('default')})`,
+          },
+          {
+            label: t('Enabled'),
+            value: d.enabled ? t('Enabled') : t('Disabled'),
+            render: () => <Tag color={d.enabled ? 'green' : 'default'}>{d.enabled ? t('Enabled') : t('Disabled')}</Tag>,
+          },
           !d.vms?.length && { label: t('Back up attached volumes'), value: d.force_in_use ? t('Yes') : t('No') },
           {
             label: t('Application Credential'),
             value: d.application_credential_id,
-            render: () => (d.application_credential_id ? <CopyText value={d.application_credential_id}>{d.application_credential_id}</CopyText> : '-'),
+            render: () =>
+              d.application_credential_id ? (
+                <CopyText value={d.application_credential_id}>{d.application_credential_id}</CopyText>
+              ) : (
+                '-'
+              ),
           },
           {
             label: t('Last Run'),
@@ -260,8 +310,14 @@ export default function BackupScheduleDetail() {
             render: () => (
               <div>
                 {runStatusTag(d.last_run?.status)}
-                {describeCounts(d.last_run?.counts) ? <span style={{ marginLeft: 8, color: '#64748b' }}>{describeCounts(d.last_run?.counts)}</span> : null}
-                {d.last_run?.error ? <div><Text type="danger">{d.last_run.error}</Text></div> : null}
+                {describeCounts(d.last_run?.counts) ? (
+                  <span style={{ marginLeft: 8, color: '#64748b' }}>{describeCounts(d.last_run?.counts)}</span>
+                ) : null}
+                {d.last_run?.error ? (
+                  <div>
+                    <Text type="danger">{d.last_run.error}</Text>
+                  </div>
+                ) : null}
               </div>
             ),
           },

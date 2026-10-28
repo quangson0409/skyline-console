@@ -318,26 +318,28 @@ export const instanceNameValidator = (_, value) => {
 };
 
 /** getPasswordOtherRule('password' | 'confirmPassword', 'instance') */
-export const instancePasswordRule = (name) => ({ getFieldValue }) => ({
-  validator(_, value) {
-    if (name === 'password') {
-      if (!value) return Promise.resolve();
-      if (!instancePasswordRegex.test(value)) {
-        return Promise.reject(
-          new Error(
-            `${t('Invalid: ')}${t('8 to 16 characters, at least one uppercase letter, one lowercase letter, one number.')}`
-          )
-        );
+export const instancePasswordRule =
+  (name) =>
+  ({ getFieldValue }) => ({
+    validator(_, value) {
+      if (name === 'password') {
+        if (!value) return Promise.resolve();
+        if (!instancePasswordRegex.test(value)) {
+          return Promise.reject(
+            new Error(
+              `${t('Invalid: ')}${t('8 to 16 characters, at least one uppercase letter, one lowercase letter, one number.')}`
+            )
+          );
+        }
+        return Promise.resolve();
+      }
+      const password = getFieldValue('password');
+      if (password && value !== password) {
+        return Promise.reject(new Error(`${t('Invalid: ')}${t('Password must be the same with confirm password.')}`));
       }
       return Promise.resolve();
-    }
-    const password = getFieldValue('password');
-    if (password && value !== password) {
-      return Promise.reject(new Error(`${t('Invalid: ')}${t('Password must be the same with confirm password.')}`));
-    }
-    return Promise.resolve();
-  },
-});
+    },
+  });
 
 export const asciiValidator = (_, value) => {
   if (asciiRegex.test(value || '')) return Promise.resolve();
@@ -564,8 +566,19 @@ export const buildServerBody = (values, { enableCinder = true } = {}) => {
 
 /** CreateIronic.getSubmitData */
 export const buildIronicBody = (values) => {
-  const { availableZone, image, keypair, loginType, networks = [], password, securityGroup, flavor, userData = '', name, count = 1 } =
-    values;
+  const {
+    availableZone,
+    image,
+    keypair,
+    loginType,
+    networks = [],
+    password,
+    securityGroup,
+    flavor,
+    userData = '',
+    name,
+    count = 1,
+  } = values;
   const imageRef = image.selectedRowKeys[0];
   let hasIp = false;
   const { selectedRows: securityGroupSelectedRows = [] } = securityGroup || {};

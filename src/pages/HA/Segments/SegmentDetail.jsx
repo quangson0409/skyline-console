@@ -28,7 +28,11 @@ export default function SegmentDetail() {
             <DetailCard
               title={t('Capsule Type')}
               items={[
-                { label: t('Recovery Method'), value: d.recovery_method, render: () => recoveryMethodText(d.recovery_method) },
+                {
+                  label: t('Recovery Method'),
+                  value: d.recovery_method,
+                  render: () => recoveryMethodText(d.recovery_method),
+                },
                 { label: t('Service Type'), value: d.service_type },
                 { label: t('Enabled'), value: d.enabled, render: () => yesNo(d.enabled !== false) },
                 { label: t('Created At'), value: formatTime(d.created_at) },

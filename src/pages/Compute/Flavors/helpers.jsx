@@ -213,7 +213,8 @@ export const getSettingOptions = (settings, key) => {
   const item = (settings || []).find((it) => it?.key === key);
   if (!item) return [];
   if (Array.isArray(item.value)) return item.value.map((it) => ({ value: it, label: it }));
-  if (item.value && typeof item.value === 'object') return Object.keys(item.value).map((it) => ({ value: it, label: it }));
+  if (item.value && typeof item.value === 'object')
+    return Object.keys(item.value).map((it) => ({ value: it, label: it }));
   return [];
 };
 
@@ -301,7 +302,13 @@ export const fetchFlavorMetadefs = async () => {
     const detail = details[index] || {};
     const title = ns.display_name || ns.namespace;
     if (Array.isArray(detail.objects) && detail.objects.length) {
-      detail.objects.forEach((ob) => result.push({ id: `${ns.namespace}:${ob.name}`, title: `${title} / ${ob.name}`, properties: ob.properties || {} }));
+      detail.objects.forEach((ob) =>
+        result.push({
+          id: `${ns.namespace}:${ob.name}`,
+          title: `${title} / ${ob.name}`,
+          properties: ob.properties || {},
+        })
+      );
     } else {
       result.push({ id: ns.namespace, title, properties: detail.properties || {} });
     }
@@ -324,7 +331,11 @@ export const projectSelectColumns = () => [
     dataIndex: 'domainName',
     render: (v, r) => <IdNameCell id={r.domain_id} name={v} bold={false} />,
   },
-  { title: t('Enabled'), dataIndex: 'enabled', render: (v) => (v ? <Tag color="green">{t('Yes')}</Tag> : <Tag>{t('No')}</Tag>) },
+  {
+    title: t('Enabled'),
+    dataIndex: 'enabled',
+    render: (v) => (v ? <Tag color="green">{t('Yes')}</Tag> : <Tag>{t('No')}</Tag>),
+  },
   { title: t('Description'), dataIndex: 'description', render: (v) => v || '-' },
 ];
 
@@ -348,7 +359,11 @@ export function ProjectSelectTable({ value, onChange, projects }) {
     const s = q.trim().toLowerCase();
     if (!s) return list;
     return list.filter((it) =>
-      ['name', 'id', 'domainName', 'domain_id'].some((k) => String(it[k] ?? '').toLowerCase().includes(s))
+      ['name', 'id', 'domainName', 'domain_id'].some((k) =>
+        String(it[k] ?? '')
+          .toLowerCase()
+          .includes(s)
+      )
     );
   }, [list, q]);
   return (
@@ -369,7 +384,12 @@ export function ProjectSelectTable({ value, onChange, projects }) {
         columns={projectSelectColumns()}
         dataSource={filtered}
         pagination={{ pageSize: 5, size: 'small', hideOnSinglePage: true }}
-        rowSelection={{ type: 'checkbox', selectedRowKeys: keys, preserveSelectedRowKeys: true, onChange: (k) => onChange?.(k) }}
+        rowSelection={{
+          type: 'checkbox',
+          selectedRowKeys: keys,
+          preserveSelectedRowKeys: true,
+          onChange: (k) => onChange?.(k),
+        }}
         scroll={{ x: true }}
       />
       <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
@@ -398,9 +418,19 @@ export function KeyValueList({ value, onChange, addText, readonlyKeys = [], minC
               style={{ width: 240 }}
             />
             <span>=</span>
-            <Input placeholder={t('Value')} value={it.value} onChange={(e) => update(idx, { value: e.target.value })} style={{ width: 240 }} />
+            <Input
+              placeholder={t('Value')}
+              value={it.value}
+              onChange={(e) => update(idx, { value: e.target.value })}
+              style={{ width: 240 }}
+            />
             {idx >= Math.max(minCount, 0) ? (
-              <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+              />
             ) : null}
           </Space>
         );
@@ -426,7 +456,12 @@ export function StringList({ value, onChange, addText, placeholder }) {
             onChange={(e) => onChange?.(list.map((v, i) => (i === idx ? e.target.value : v)))}
             style={{ width: 360 }}
           />
-          <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+          />
         </Space>
       ))}
       <Button type="dashed" icon={<PlusOutlined />} onClick={() => onChange?.([...list, ''])}>
@@ -451,7 +486,12 @@ export function NumaNodesInput({ value, onChange, maxCount = 8, minCount = 1 }) 
           <span>{t('Memory (MiB)')}</span>
           <InputNumber min={1} value={it.ram} onChange={(v) => update(idx, { ram: v })} />
           {list.length > minCount ? (
-            <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, i) => i !== idx))} />
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => onChange?.(list.filter((_, i) => i !== idx))}
+            />
           ) : null}
         </Space>
       ))}
@@ -483,8 +523,20 @@ export const getBaseColumns = ({ isAdmin } = {}) => [
   valueMapColumn(t('Category'), 'category', flavorCategoryList),
   { ...textColumn(t('Disk (GiB)'), 'disk'), sorter: (a, b) => (a.disk || 0) - (b.disk || 0) },
   { ...textColumn(t('vCPU'), 'vcpus'), sorter: (a, b) => (a.vcpus || 0) - (b.vcpus || 0) },
-  { title: t('Memory'), dataIndex: 'ram', key: 'ram', sorter: (a, b) => (a.ram || 0) - (b.ram || 0), render: (v) => formatRam(v) },
-  { title: t('Internal Network Bandwidth (Gbps)'), dataIndex: 'quota:vif_outbound_average', key: 'bandwidth', width: 120, render: bandwidthRender },
+  {
+    title: t('Memory'),
+    dataIndex: 'ram',
+    key: 'ram',
+    sorter: (a, b) => (a.ram || 0) - (b.ram || 0),
+    render: (v) => formatRam(v),
+  },
+  {
+    title: t('Internal Network Bandwidth (Gbps)'),
+    dataIndex: 'quota:vif_outbound_average',
+    key: 'bandwidth',
+    width: 120,
+    render: bandwidthRender,
+  },
   textColumn(t('Ephemeral Disk (GiB)'), 'OS-FLV-EXT-DATA:ephemeral'),
   { title: t('Storage IOPS'), dataIndex: 'quota:disk_total_iops_sec', key: 'iops', render: (v) => v || '-' },
 ];
@@ -531,7 +583,12 @@ export const getColumnsByTab = (tab, ctx) => {
     case 'all':
       return [
         base[0],
-        { title: t('Architecture'), dataIndex: 'architecture', key: 'architecture', render: (_, r) => getFlavorArchInfo(r) },
+        {
+          title: t('Architecture'),
+          dataIndex: 'architecture',
+          key: 'architecture',
+          render: (_, r) => getFlavorArchInfo(r),
+        },
         ...base.slice(2),
         ...extraColumns(),
       ];
@@ -615,7 +672,9 @@ export const manageAccessAction = () => ({
         rules: [
           {
             validator: (_, v) =>
-              Array.isArray(v) && v.length ? Promise.resolve() : Promise.reject(new Error(`${t('Please select')} ${t('Access Control')}`)),
+              Array.isArray(v) && v.length
+                ? Promise.resolve()
+                : Promise.reject(new Error(`${t('Please select')} ${t('Access Control')}`)),
           },
         ],
         render: () => <ProjectSelectTable projects={projects} />,
@@ -731,4 +790,3 @@ export const flavorRowActions = () => ({
   firstAction: deleteFlavorAction(),
   moreActions: [{ action: manageAccessAction() }, { action: manageMetadataAction() }, { action: editFlavorAction() }],
 });
-

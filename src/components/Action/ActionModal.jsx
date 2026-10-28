@@ -1,17 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  Modal,
-  Form,
-  Input,
-  InputNumber,
-  Select,
-  Radio,
-  Checkbox,
-  Switch,
-  Slider,
-  Alert,
-  message,
-} from 'antd';
+import { Modal, Form, Input, InputNumber, Select, Radio, Checkbox, Switch, Slider, Alert, message } from 'antd';
 import { useTranslation } from '@/core/i18n';
 import { getErrorMessage } from '@/hooks/useResource';
 import ModalQuota from '@/components/Quota/ModalQuota';
@@ -147,14 +135,7 @@ export default function ActionModal({
         );
 
       case 'textarea':
-        return (
-          <Input.TextArea
-            rows={rows || 4}
-            placeholder={placeholder}
-            disabled={disabled}
-            variant="outlined"
-          />
-        );
+        return <Input.TextArea rows={rows || 4} placeholder={placeholder} disabled={disabled} variant="outlined" />;
 
       case 'number':
       case 'input-number':
@@ -178,14 +159,14 @@ export default function ActionModal({
             mode={mode}
             allowClear
             showSearch
-            filterOption={(input, opt) =>
-              (opt?.label ?? '').toLowerCase().includes(input.toLowerCase())
-            }
+            filterOption={(input, opt) => (opt?.label ?? '').toLowerCase().includes(input.toLowerCase())}
           />
         );
 
       case 'tags':
-        return <Select mode="tags" placeholder={placeholder} options={options} disabled={disabled} tokenSeparators={[',']} />;
+        return (
+          <Select mode="tags" placeholder={placeholder} options={options} disabled={disabled} tokenSeparators={[',']} />
+        );
 
       case 'radio':
         return <Radio.Group options={options} disabled={disabled} />;
@@ -272,12 +253,7 @@ export default function ActionModal({
         </div>
       ) : null}
 
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={initialValues}
-        style={{ marginTop: description ? 8 : 16 }}
-      >
+      <Form form={form} layout="vertical" initialValues={initialValues} style={{ marginTop: description ? 8 : 16 }}>
         {formItems.map((field) => {
           if (!field) return null;
 
@@ -295,7 +271,9 @@ export default function ActionModal({
             if (typeof field.visible === 'function') {
               return (
                 <Form.Item key={`${field.name || 'alert'}-cond`} noStyle shouldUpdate>
-                  {({ getFieldsValue }) => (field.visible({ ...initialValues, ...getFieldsValue(true) }) ? alertNode : null)}
+                  {({ getFieldsValue }) =>
+                    field.visible({ ...initialValues, ...getFieldsValue(true) }) ? alertNode : null
+                  }
                 </Form.Item>
               );
             }

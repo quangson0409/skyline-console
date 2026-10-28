@@ -144,7 +144,6 @@ const quotaLeft = (q) => {
   return Math.max(0, q.limit - (q.used || 0) - (q.reserved || 0));
 };
 
-
 const fetchQuota = async () => {
   try {
     return (await quotaApi.getNeutronQuota(currentProjectId()))?.quota || {};
@@ -239,8 +238,7 @@ export const deleteSecurityGroupAction = ({ isAdmin } = {}) => ({
   buttonText: t('Delete'),
   actionName: t('Delete Security Group'),
   isDanger: true,
-  allowed: (item) =>
-    (isAdmin && (!item.project_name || item.project_name === '-')) || item.name !== 'default',
+  allowed: (item) => (isAdmin && (!item.project_name || item.project_name === '-')) || item.name !== 'default',
   onSubmit: async (target) => {
     const list = Array.isArray(target) ? target : [target];
     for (const it of list) {
@@ -271,7 +269,9 @@ const portRangeRule = () => ({
       return Promise.reject(new Error(`${t('Invalid: ')}${t('Enter an integer value between 1 and 65535.')}`));
     }
     if (parts.length === 2 && Number(parts[0]) > Number(parts[1])) {
-      return Promise.reject(new Error(`${t('Invalid: ')}${t('The starting number must be less than the ending number')}`));
+      return Promise.reject(
+        new Error(`${t('Invalid: ')}${t('The starting number must be less than the ending number')}`)
+      );
     }
     return Promise.resolve();
   },
@@ -290,7 +290,11 @@ const IpProtocolInput = ({ value, onChange }) => (
     value={value}
     onChange={onChange}
     options={ipProtocols()}
-    filterOption={(input, opt) => String(opt?.value || '').toLowerCase().includes(String(input).toLowerCase())}
+    filterOption={(input, opt) =>
+      String(opt?.value || '')
+        .toLowerCase()
+        .includes(String(input).toLowerCase())
+    }
     placeholder={t('Please select')}
     allowClear
   />
@@ -441,8 +445,17 @@ export const createRuleAction = ({ securityGroupId } = {}) => ({
   onSubmit: async (values, item) => {
     const quota = await fetchQuota();
     if (quotaLeft(quota.security_group_rule) === 0) throw new Error(t('Quota exceeded'));
-    const { _quota, sourcePort = '', protocol, ipProtocol, icmpType, icmpCode, portOrRange, remoteType, ...rawRest } =
-      values;
+    const {
+      _quota,
+      sourcePort = '',
+      protocol,
+      ipProtocol,
+      icmpType,
+      icmpCode,
+      portOrRange,
+      remoteType,
+      ...rawRest
+    } = values;
     const rest = Object.fromEntries(Object.entries(rawRest).filter(([, v]) => v !== undefined));
     const range = ['custom_udp', 'custom_tcp'].includes(protocol) && portOrRange === 'range';
     const ports = String(sourcePort || '').split(':');

@@ -77,7 +77,11 @@ export default function InstanceList({
   );
 
   // KPI counts + quota only; the list is paged on the backend like legacy (isFilterByBackend)
-  const { actionLoading, quotaMetrics, refetch: refetchCounts } = useInstances({
+  const {
+    actionLoading,
+    quotaMetrics,
+    refetch: refetchCounts,
+  } = useInstances({
     allProjects: isAdminPage,
     remote: true,
     enabled: !embedded && canView,
@@ -89,13 +93,19 @@ export default function InstanceList({
     { initial: [] }
   );
   const currentProjectId = useAuthStore((st) => st.currentProject?.id);
-  const pagingCtx = useMemo(() => ({ isAdmin: isAdminPage, projectId: currentProjectId }), [isAdminPage, currentProjectId]);
+  const pagingCtx = useMemo(
+    () => ({ isAdmin: isAdminPage, projectId: currentProjectId }),
+    [isAdminPage, currentProjectId]
+  );
   const extraKey = JSON.stringify(extraParams || {});
   const serverSide = useMemo(
     () =>
       extraKey === '{}'
         ? instanceServerSide
-        : { ...instanceServerSide, fetchPage: (args) => fetchServersPage({ ...args, extraParams: JSON.parse(extraKey) }) },
+        : {
+            ...instanceServerSide,
+            fetchPage: (args) => fetchServersPage({ ...args, extraParams: JSON.parse(extraKey) }),
+          },
     [extraKey]
   );
   const paging = useServerPaging({ serverSide, ctx: pagingCtx, deps: [extraKey], enabled: canView && !memberMode });
@@ -199,7 +209,8 @@ export default function InstanceList({
           sorter: (a, b) => String(a.project_id || '').localeCompare(String(b.project_id || '')),
           render: (v, r) => <IdNameCell id={r.project_id} name={v || projectMap[r.project_id]} bold={false} />,
         },
-        isAdminPage && !inHost && { title: t('Host'), dataIndex: 'host', key: 'host', sortKey: 'host', render: (v) => v || '-' },
+        isAdminPage &&
+          !inHost && { title: t('Host'), dataIndex: 'host', key: 'host', sortKey: 'host', render: (v) => v || '-' },
         // Image column hidden on the list page (SHOW_IMAGE_COLUMN); the embedded tabs keep it
         showImageColumn && {
           title: t('Image'),
@@ -269,7 +280,10 @@ export default function InstanceList({
   );
 
   // legacy batchActions getter (ironic aware); every button acts on the allowed selected rows
-  const selectedRows = useMemo(() => instances.filter((it) => selectedRowKeys.includes(it.id)), [instances, selectedRowKeys]);
+  const selectedRows = useMemo(
+    () => instances.filter((it) => selectedRowKeys.includes(it.id)),
+    [instances, selectedRowKeys]
+  );
   const batchButtons = actions.getBatchActions(selectedRows).map((action) => ({
     id: action.id,
     title: action.buttonText || action.title,
@@ -368,7 +382,10 @@ export default function InstanceList({
     return (
       <div style={embedded ? undefined : { maxWidth: 1400, margin: '0 auto' }}>
         {!embedded && (
-          <Breadcrumb items={[{ title: t('Compute') }, { title: t('Instances') }]} style={{ marginBottom: 6, fontSize: 12 }} />
+          <Breadcrumb
+            items={[{ title: t('Compute') }, { title: t('Instances') }]}
+            style={{ marginBottom: 6, fontSize: 12 }}
+          />
         )}
         <Result status="403" title={t("You don't have access to get {name}.", { name: t('Instances') })} />
       </div>
@@ -422,8 +439,13 @@ export default function InstanceList({
     <div style={{ maxWidth: 1400, margin: '0 auto' }}>
       {/* Top Breadcrumb & Header */}
       <div style={{ marginBottom: 16 }}>
-        <Breadcrumb items={[{ title: t('Compute') }, { title: t('Instances') }]} style={{ marginBottom: 6, fontSize: 12 }} />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <Breadcrumb
+          items={[{ title: t('Compute') }, { title: t('Instances') }]}
+          style={{ marginBottom: 6, fontSize: 12 }}
+        />
+        <div
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}
+        >
           <div>
             <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
               {t('Instances')}

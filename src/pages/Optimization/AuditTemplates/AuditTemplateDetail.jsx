@@ -22,10 +22,7 @@ export default function AuditTemplateDetail() {
 
   return (
     <ResourceDetail
-      breadcrumb={[
-        t('Optimization'),
-        { title: t('Audit Templates'), path: '/optimization/audit-templates-admin' },
-      ]}
+      breadcrumb={[t('Optimization'), { title: t('Audit Templates'), path: '/optimization/audit-templates-admin' }]}
       backPath="/optimization/audit-templates-admin"
       fetch={() => fetchDetail(id)}
       info={(d) => [

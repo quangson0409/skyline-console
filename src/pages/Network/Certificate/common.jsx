@@ -40,7 +40,12 @@ export const renderListenerCells = (value) =>
   Array.isArray(value) && value.length
     ? value.map((it) => (
         <div key={it.id}>
-          <IdNameCell id={it.id} name={it.name} href={`/network/load-balancers/${it.lb}/listener/${it.id}`} bold={false} />
+          <IdNameCell
+            id={it.id}
+            name={it.name}
+            href={`/network/load-balancers/${it.lb}/listener/${it.id}`}
+            bold={false}
+          />
         </div>
       ))
     : '-';

@@ -28,52 +28,56 @@ export default function SnapshotDetail() {
         { label: t('Created At'), value: formatTime(d.created_at) },
         { label: t('Updated At'), value: formatTime(d.updated_at) },
       ]}
-      tabs={(d, { isAdmin }) => filterTabsByPolicy([
-        {
-          key: 'base',
-          label: t('Detail'),
-          render: () => (
-            <DetailCard
-              title={t('Snapshot Source')}
-              items={[
+      tabs={(d, { isAdmin }) =>
+        filterTabsByPolicy([
+          {
+            key: 'base',
+            label: t('Detail'),
+            render: () => (
+              <DetailCard
+                title={t('Snapshot Source')}
+                items={[
+                  {
+                    label: t('Volume'),
+                    value: d.volume_id,
+                    render: () =>
+                      d.volume_id ? (
+                        <Link to={`/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${d.volume_id}`}>
+                          {d.volume_name || d.volume_id}
+                        </Link>
+                      ) : (
+                        '-'
+                      ),
+                  },
+                ]}
+              />
+            ),
+          },
+          ...(d.child_volumes && d.child_volumes.length
+            ? [
                 {
-                  label: t('Volume'),
-                  value: d.volume_id,
-                  render: () =>
-                    d.volume_id ? (
-                      <Link to={`/storage/${isAdmin ? 'volume-admin' : 'volume'}/detail/${d.volume_id}`}>
-                        {d.volume_name || d.volume_id}
-                      </Link>
-                    ) : (
-                      '-'
-                    ),
+                  key: 'volumes',
+                  label: t('Created Volumes'),
+                  policy: 'volume:get_all',
+                  render: () => (
+                    <ResourcePage
+                      embedded
+                      fetch={(ctx) => {
+                        const ids = d.child_volumes.map((it) => it.volume_id);
+                        return fetchVolumes({ ...ctx, params: { uuid: ids } }).then((list) =>
+                          list.filter((v) => ids.includes(v.id))
+                        );
+                      }}
+                      columns={({ isAdmin: admin }) => volumeColumns({ isAdmin: admin, projectMap })}
+                      filterParams={[{ name: 'name', label: t('Name') }]}
+                      rowActions={({ isAdmin: admin }) => volumeActionConfigs({ isAdmin: admin, navigate }).rowActions}
+                    />
+                  ),
                 },
-              ]}
-            />
-          ),
-        },
-        ...(d.child_volumes && d.child_volumes.length
-          ? [
-              {
-                key: 'volumes',
-                label: t('Created Volumes'),
-                policy: 'volume:get_all',
-                render: () => (
-                  <ResourcePage
-                    embedded
-                    fetch={(ctx) => {
-                      const ids = d.child_volumes.map((it) => it.volume_id);
-                      return fetchVolumes({ ...ctx, params: { uuid: ids } }).then((list) => list.filter((v) => ids.includes(v.id)));
-                    }}
-                    columns={({ isAdmin: admin }) => volumeColumns({ isAdmin: admin, projectMap })}
-                    filterParams={[{ name: 'name', label: t('Name') }]}
-                    rowActions={({ isAdmin: admin }) => volumeActionConfigs({ isAdmin: admin, navigate }).rowActions}
-                  />
-                ),
-              },
-            ]
-          : []),
-      ])}
+              ]
+            : []),
+        ])
+      }
       actions={(ctx) => snapshotActionConfigs(ctx).rowActions}
     />
   );

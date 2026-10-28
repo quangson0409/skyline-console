@@ -39,7 +39,8 @@ export const JsonBlock = ({ value, maxHeight = 480 }) => (
 /** <pre> payload viewer with copy & download (legacy contentCard with copyable) */
 export function PayloadViewer({ value, filename, error }) {
   if (error) return <Typography.Text type="danger">{error}</Typography.Text>;
-  if (value === undefined || value === null || value === '') return <Typography.Text type="secondary">-</Typography.Text>;
+  if (value === undefined || value === null || value === '')
+    return <Typography.Text type="secondary">-</Typography.Text>;
   return (
     <div>
       <Space style={{ marginBottom: 8 }}>

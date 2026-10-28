@@ -56,7 +56,10 @@ export const createShareGroupTypeAction = ({ existingNames = () => [] } = {}) =>
   width: 960,
   getDefaultValues: () => ({ is_public: true, shareTypes: [], accessControl: [], extra: [] }),
   getFormItems: async () => {
-    const [types, projects] = await Promise.all([fetchShareTypes({ all: true }).catch(() => []), fetchProjectsWithDomain()]);
+    const [types, projects] = await Promise.all([
+      fetchShareTypes({ all: true }).catch(() => []),
+      fetchProjectsWithDomain(),
+    ]);
     const names = existingNames();
     return [
       {

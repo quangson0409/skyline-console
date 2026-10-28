@@ -87,8 +87,7 @@ export const fetchRbacPolicyDetail = async (id) => {
 };
 
 /* ---------------- actions (legacy RbacPolicies/actions) ---------------- */
-const projectOptions = (projects) =>
-  [anyProject, ...projects].map((it) => ({ value: it.id, label: it.name || it.id }));
+const projectOptions = (projects) => [anyProject, ...projects].map((it) => ({ value: it.id, label: it.name || it.id }));
 
 export const createRbacPolicyAction = () => ({
   id: 'create-policy',
@@ -158,7 +157,8 @@ export const createRbacPolicyAction = () => ({
       'external-network': values.object_id_external,
       qos_policy: values.object_id_qos,
     }[object_type];
-    const action = object_type === 'network' || object_type === 'qos_policy' ? 'access_as_shared' : 'access_as_external';
+    const action =
+      object_type === 'network' || object_type === 'qos_policy' ? 'access_as_shared' : 'access_as_external';
     const updatedType = object_type === 'external-network' ? 'network' : object_type;
     return neutronApi.createRbacPolicy({
       target_tenant,
@@ -245,8 +245,7 @@ export const rbacPolicyColumns = ({ projectMap = {} } = {}) => [
     title: t('Target Project ID/Name'),
     dataIndex: 'target_tenant_name',
     key: 'target_tenant_name',
-    render: (v, r) =>
-      r.target_tenant_id ? idName(v, r.target_tenant_id, projectDetailPath(r.target_tenant_id)) : '*',
+    render: (v, r) => (r.target_tenant_id ? idName(v, r.target_tenant_id, projectDetailPath(r.target_tenant_id)) : '*'),
   },
 ];
 
