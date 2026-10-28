@@ -117,7 +117,7 @@ export const PortForwardingPopover = ({ record }) => {
     />
   );
   return (
-    <Popover content={content} title={t('Port Forwardings')} destroyTooltipOnHide placement="right">
+    <Popover content={content} title={t('Port Forwardings')} destroyOnHidden placement="right">
       <span style={{ cursor: 'pointer' }}>
         {t('{number} {resource}', { number: data.length, resource: t('Port Forwardings') })}&nbsp;
         <FileTextOutlined />

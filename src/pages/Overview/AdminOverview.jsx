@@ -232,7 +232,8 @@ export default function AdminOverview() {
       render: (v) => (typeof v === 'boolean' ? <StateCell up={v} text={v ? t('Up') : t('Down')} /> : NO_VALUE),
     },
   ];
-  const rowKey = (r, i) => r.id || `${r.binary}-${r.host}-${i}`;
+  // nova services / neutron agents are unique per binary + host
+  const rowKey = (r) => r.id || `${r.binary}-${r.host}`;
 
   return (
     <div style={{ maxWidth: 1600, margin: '0 auto' }}>

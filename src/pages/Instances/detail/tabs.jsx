@@ -40,6 +40,7 @@ import { disassociateAction } from '@/pages/Networks/FloatingIps/actions';
 import { getRemoteConsoleUrl, consoleErrorMessage } from '../actions';
 import { loadServerVolumes } from '../actions/common';
 import { actionMap, actionEvent, isActiveOrRescue, isIronicInstance } from '../resources';
+import { withRowKeys } from '@/components/Tables/rowKeys';
 
 const TabHeader = ({ title, count, description, children }) => (
   <div
@@ -227,7 +228,7 @@ function ActionEventsPopover({ serverId, requestId }) {
     setLoading(true);
     try {
       const res = await novaApi.getInstanceActionV(serverId, requestId);
-      setData((res?.instanceAction?.events || []).slice().reverse());
+      setData(withRowKeys((res?.instanceAction?.events || []).slice().reverse()));
     } catch {
       setData([]);
     } finally {
@@ -237,7 +238,7 @@ function ActionEventsPopover({ serverId, requestId }) {
   const content = (
     <Table
       size="small"
-      rowKey={(r, i) => `${r.event}-${i}`}
+      rowKey="_rowKey"
       loading={loading}
       dataSource={data || []}
       pagination={false}

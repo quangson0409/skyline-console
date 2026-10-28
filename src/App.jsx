@@ -24,7 +24,10 @@ const PageLoader = () => {
   const { t } = useTranslation();
   return (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-      <Spin size="large" tip={t('Loading OpenStack module data...')} />
+      {/* antd shows `tip` only around content */}
+      <Spin size="large" tip={t('Loading OpenStack module data...')}>
+        <div style={{ width: 240, height: 80 }} />
+      </Spin>
     </div>
   );
 };

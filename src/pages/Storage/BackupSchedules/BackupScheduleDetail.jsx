@@ -143,7 +143,7 @@ function RunDetailsTab({ id, isAdmin }) {
       </div>
       <Table
         size="small"
-        rowKey={(r, i) => `${r.vm_id}-${r.volume_id}-${i}`}
+        rowKey={(r) => `${r.vm_id}-${r.volume_id}`}
         loading={loading}
         dataSource={items}
         pagination={{ pageSize: 20, hideOnSinglePage: true }}

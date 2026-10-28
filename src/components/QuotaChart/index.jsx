@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Progress, Row, Col, Space, Typography, Skeleton } from 'antd';
+import { Card, Progress, Row, Col, Typography, Skeleton } from 'antd';
 import { t } from '@/core/i18n';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 
@@ -38,7 +38,7 @@ export default function QuotaChart({
   return (
     <Card
       title={title || t('Quota')}
-      bordered={bordered}
+      variant={bordered ? 'outlined' : 'borderless'}
       style={{
         boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         borderRadius: 8,

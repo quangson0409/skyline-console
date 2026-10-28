@@ -10,18 +10,18 @@ import { useTranslation } from '@/core/i18n';
 const { Sider } = Layout;
 const { Text } = Typography;
 
-export default function SidebarNav({ collapsed }) {
+export default function SidebarNav({ collapsed, onSelect }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentTheme } = useThemeStore();
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
 
   const isDark = currentTheme === THEMES.DARK_OPS;
   const isAdmin = isAdminPath(location.pathname);
 
   const rawMenu = useMemo(() => {
     return filterMenuByEndpoints(isAdmin ? getAdminMenu(t) : getTenantMenu(t), hasEndpoint);
-  }, [isAdmin, t, locale]);
+  }, [isAdmin, t]);
 
   // Transform menu items for Ant Design Menu component
   const menuItems = useMemo(() => {
@@ -147,7 +147,7 @@ export default function SidebarNav({ collapsed }) {
           onClick={({ key }) => {
             if (key.startsWith('/')) {
               navigate(key);
-              if (onSelect) onSelect();
+              if (typeof onSelect === 'function') onSelect();
             }
           }}
           style={{

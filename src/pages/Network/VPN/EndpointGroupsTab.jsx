@@ -198,7 +198,7 @@ export default function EndpointGroupsTab() {
                 <Popover
                   content={<PopUpSubnet record={record} />}
                   title={record.type === 'cidr' ? t('Peer Network') : t('Local Network')}
-                  destroyTooltipOnHide
+                  destroyOnHidden
                 >
                   <FileTextOutlined style={{ cursor: 'pointer', color: '#64748b' }} />
                 </Popover>

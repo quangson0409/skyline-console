@@ -65,7 +65,7 @@ export default function DetailCard({
     <Card
       title={title}
       extra={extra}
-      bordered={bordered}
+      variant={bordered ? 'outlined' : 'borderless'}
       style={{
         boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         borderRadius: 8,

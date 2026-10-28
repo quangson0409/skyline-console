@@ -1,12 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Table, Input, Button, Space, Card, Dropdown, Tooltip, Typography, Switch, Pagination } from 'antd';
+import React, { useState, useMemo, useRef } from 'react';
+import { Table, Input, Button, Space, Card, Tooltip, Typography, Switch, Pagination } from 'antd';
 import {
   SearchOutlined,
   ReloadOutlined,
   PlusOutlined,
-  DeleteOutlined,
-  DownOutlined,
-} from '@ant-design/icons';
+  } from '@ant-design/icons';
 import { t } from '@/core/i18n';
 import ResourceEmptyState from '@/components/Common/ResourceEmptyState';
 import MagicInput from '@/components/MagicInput';
@@ -68,11 +66,19 @@ export default function BaseTable({
   const [hiddenColumns, setHiddenColumns] = useState(() => loadHiddenColumns(storageTableKey, columns));
   const [page, setPage] = useState({ current: 1, pageSize: pagination?.pageSize || 10 });
   const isDark = currentTheme === THEMES.DARK_OPS;
-  // rows lacking the configured key (partial payloads) fall back to id / uuid / name so React keys stay defined
-  const tableRowKey = (record, index) => {
-    if (typeof rowKey === 'function') return rowKey(record, index);
-    const v = record?.[rowKey] ?? record?.id ?? record?.uuid ?? record?.name;
-    return v !== undefined && v !== null && v !== '' ? String(v) : `row-${index}`;
+  // rows lacking the configured key (partial payloads) fall back to id / uuid / name, then to a generated key
+  // remembered per record object (antd's rowKey `index` argument is deprecated)
+  const fallbackKeys = useRef({ map: new WeakMap(), next: 0 });
+  const tableRowKey = (record) => {
+    if (typeof rowKey === 'function') return rowKey(record);
+    const v = record?.[rowKey] ?? record?.id ?? record?.uuid ?? record?.name ?? record?.key;
+    if (v !== undefined && v !== null && v !== '') return String(v);
+    const fb = fallbackKeys.current;
+    if (!fb.map.has(record)) {
+      fb.next += 1;
+      fb.map.set(record, `row-${fb.next}`);
+    }
+    return fb.map.get(record);
   };
 
   // Handle filter change for MagicInput

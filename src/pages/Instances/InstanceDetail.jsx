@@ -33,15 +33,11 @@ import {
   PauseCircleOutlined,
   ReloadOutlined,
   LockOutlined,
-  UnlockOutlined,
   DeleteOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
   CopyOutlined,
   HddOutlined,
   ApartmentOutlined,
   SafetyOutlined,
-  KeyOutlined,
   TagOutlined,
   GlobalOutlined,
   CheckOutlined,
@@ -52,11 +48,7 @@ import {
   DisconnectOutlined,
   PlusOutlined,
   EditOutlined,
-  PoweroffOutlined,
-  CloudDownloadOutlined,
-  CloudUploadOutlined,
   UndoOutlined,
-  ExportOutlined,
   SyncOutlined,
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -78,8 +70,7 @@ import {
   isInstanceTransition,
   isIronicInstance,
   instanceStatusText,
-  renderTags,
-} from '@/pages/Instances/resources';
+  } from '@/pages/Instances/resources';
 import {
   VolumesTab,
   SnapshotsTab,
@@ -422,7 +413,7 @@ export default function InstanceDetail() {
     } finally {
       if (!quiet) setLoading(false);
     }
-  }, [id, t, canView, isRecycleBinDetail, isAdminPage, navigate]);
+  }, [id, t, canView, isRecycleBinDetail, isAdminPage, navigate, currentProject?.id]);
 
   const { handleAction, actionModal } = useActionRunner({ onRefresh: () => fetchServerDetail({ quiet: true }) });
 
@@ -452,48 +443,6 @@ export default function InstanceDetail() {
   useEffect(() => {
     fetchServerDetail();
   }, [fetchServerDetail]);
-
-  // Direct Detach single volume action with modal confirmation
-  const handleDetachSingleVolume = (volume) => {
-    Modal.confirm({
-      title: `${t('Detach Volume')}?`,
-      content: `${t('Are you sure you want to detach volume')} ${volume.name || volume.id} (${volume.device || ''})?`,
-      okText: t('Detach'),
-      okType: 'danger',
-      cancelText: t('Cancel'),
-      onOk: async () => {
-        try {
-          await novaApi.deleteVolumeAttachmentV(id, volume.id);
-          message.success(t('Detached volume successfully'));
-          fetchServerDetail();
-        } catch (err) {
-          message.error(err.message || t('Failed to detach volume'));
-        }
-      },
-    });
-  };
-
-  // Direct Detach single interface action with modal confirmation
-  const handleDetachSinglePort = (record) => {
-    const portId = record.portId;
-    if (!portId || portId === '-') return;
-    Modal.confirm({
-      title: `${t('Detach Interface')}?`,
-      content: `${t('Are you sure you want to detach port')} ${portId} (${record.ip})?`,
-      okText: t('Detach'),
-      okType: 'danger',
-      cancelText: t('Cancel'),
-      onOk: async () => {
-        try {
-          await novaApi.deleteServerInterfaceV(id, portId);
-          message.success(t('Detached interface successfully'));
-          fetchServerDetail();
-        } catch (err) {
-          message.error(err.message || t('Failed to detach interface'));
-        }
-      },
-    });
-  };
 
   // Delete (legacy SoftDelete) then back to the list
   const handleDeleteInstance = () =>
@@ -1078,7 +1027,7 @@ export default function InstanceDetail() {
 
       {/* Main Tabs Container */}
       <Card
-        bordered={false}
+        variant="borderless"
         style={{
           borderRadius: 12,
           border: '1px solid #e2e8f0',
@@ -1893,7 +1842,7 @@ export default function InstanceDetail() {
         okText={t('Attach to Instance')}
         cancelText={t('Cancel')}
         okButtonProps={{ disabled: !selectedSgToAttach, style: { backgroundColor: '#0068ff' } }}
-        destroyOnClose
+        destroyOnHidden
       >
         <div style={{ marginTop: 12 }}>
           <p style={{ color: '#475569', fontSize: 13, marginBottom: 16 }}>
@@ -1953,7 +1902,7 @@ export default function InstanceDetail() {
         cancelText={t('Cancel')}
         okButtonProps={{ style: { backgroundColor: '#0068ff' } }}
         width={600}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={addRuleForm}

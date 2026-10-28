@@ -8,6 +8,7 @@ import { useProjectMap } from '@/hooks/useProjectMap';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import { actionEvent, actionMap } from '../common';
+import { withRowKeys } from '@/components/Tables/rowKeys';
 
 /** Legacy components/Popover/PopActionEvent */
 function ActionEvents({ id, requestId }) {
@@ -20,7 +21,7 @@ function ActionEvents({ id, requestId }) {
     setLoading(true);
     zunApi
       .getContainerAction(id, requestId)
-      .then((res) => alive && setEvents((res?.events || []).slice().reverse()))
+      .then((res) => alive && setEvents(withRowKeys((res?.events || []).slice().reverse())))
       .catch(() => alive && setEvents([]))
       .finally(() => alive && setLoading(false));
     // eslint-disable-next-line consistent-return
@@ -37,7 +38,7 @@ function ActionEvents({ id, requestId }) {
       content={
         <Table
           size="small"
-          rowKey={(r, i) => `${r.event}-${i}`}
+          rowKey="_rowKey"
           loading={loading}
           dataSource={events}
           pagination={false}
