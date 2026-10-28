@@ -26,7 +26,7 @@ const SERIES_DARK = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#00
 
 export const useSeriesColors = () => {
   const { currentTheme } = useThemeStore();
-  return currentTheme === THEMES.DARK_OPS ? SERIES_DARK : SERIES_LIGHT;
+  return currentTheme === THEMES.DARK ? SERIES_DARK : SERIES_LIGHT;
 };
 
 const useWidth = () => {

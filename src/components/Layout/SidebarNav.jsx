@@ -16,7 +16,7 @@ export default function SidebarNav({ collapsed, onSelect }) {
   const { currentTheme } = useThemeStore();
   const { t } = useTranslation();
 
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
   const isAdmin = isAdminPath(location.pathname);
 
   const rawMenu = useMemo(() => {

@@ -17,7 +17,7 @@ export default function DetailCard({
   style = {},
 }) {
   const { currentTheme } = useThemeStore();
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
 
   if (loading) {
     return (

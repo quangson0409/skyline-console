@@ -54,7 +54,7 @@ export default function Topology() {
   usePolicyStore((s) => s.rules);
 
   const { currentTheme } = useThemeStore();
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
 
   const [viewMode, setViewMode] = useState('graph');
 

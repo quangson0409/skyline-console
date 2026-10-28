@@ -61,7 +61,7 @@ export default function BaseTable({
   const storageTableKey = tableKey || pathname.replace(/\/detail\/.*$/, '/detail');
   const [hiddenColumns, setHiddenColumns] = useState(() => loadHiddenColumns(storageTableKey, columns));
   const [page, setPage] = useState({ current: 1, pageSize: pagination?.pageSize || 10 });
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
   // rows lacking the configured key (partial payloads) fall back to id / uuid / name, then to a generated key
   // remembered per record object (antd's rowKey `index` argument is deprecated)
   const fallbackKeys = useRef({ map: new WeakMap(), next: 0 });

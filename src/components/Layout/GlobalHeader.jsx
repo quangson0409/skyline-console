@@ -32,7 +32,7 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
   const { currentRegion, regions, switchRegion, hasAdminPageRole, user, logout } = useAuthStore();
 
   const { currentTheme, setTheme } = useThemeStore();
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
   const isAdmin = isAdminPath(location.pathname);
 
   // Regions list
@@ -150,9 +150,8 @@ export default function GlobalHeader({ onToggleSidebar, isMobile = false }) {
   ];
 
   const themeOptions = [
-    { label: t('Light'), value: THEMES.SKYLINE_LIGHT },
-    { label: t('Tech'), value: THEMES.TECH_BLUE },
-    { label: t('Dark'), value: THEMES.DARK_OPS },
+    { label: t('Light'), value: THEMES.LIGHT },
+    { label: t('Dark'), value: THEMES.DARK },
   ];
 
   return (

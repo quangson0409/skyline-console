@@ -13,7 +13,7 @@ const LANGS = [
 export default function SelectLang({ compact = false }) {
   const { locale, setLocale, t } = useTranslation();
   const { currentTheme } = useThemeStore();
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
 
   const current = LANGS.find((l) => l.key === locale) || LANGS[0];
   // a single enabled language: nothing to choose

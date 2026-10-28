@@ -17,7 +17,7 @@ export default function ProjectSwitcher() {
   const navigate = useNavigate();
   const { user, currentProject, projects: sessionProjects, switchProject } = useAuthStore();
   const { currentTheme } = useThemeStore();
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

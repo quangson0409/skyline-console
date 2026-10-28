@@ -55,7 +55,7 @@ export default function MainLayout() {
   const themeConfig = getAntdThemeConfig();
   const antdLocale = antdLocales[locale] || enUS;
 
-  const isDark = currentTheme === THEMES.DARK_OPS;
+  const isDark = currentTheme === THEMES.DARK;
   const contentBg = isDark ? '#090d16' : '#f8fafc';
 
   // Refresh profile + system roles once per app load (roles may change in keystone)
