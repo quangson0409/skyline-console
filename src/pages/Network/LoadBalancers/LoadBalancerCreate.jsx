@@ -197,7 +197,7 @@ function AlgorithmField({ value, onChange, options }) {
   return (
     <div>
       <Select value={value} onChange={onChange} options={options} placeholder={t('Please select')} />
-      {tip ? <div style={{ marginTop: 4, fontSize: 12, color: '#64748b' }}>{tip}</div> : null}
+      {tip ? <div style={{ marginTop: 4, fontSize: 12, color: 'var(--sk-text-tertiary)' }}>{tip}</div> : null}
     </div>
   );
 }

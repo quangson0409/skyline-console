@@ -439,7 +439,7 @@ export function ExportLocations({ locations = [], showReplica = true }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {locations.map((location, index) => (
-        <div key={location.id || index} style={{ border: '1px solid #e2e8f0', borderRadius: 8, padding: 12 }}>
+        <div key={location.id || index} style={{ border: '1px solid var(--sk-border)', borderRadius: 8, padding: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 4 }}>
             {t('Export Location')} {index + 1}
           </div>

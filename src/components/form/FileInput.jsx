@@ -19,7 +19,7 @@ export default function FileInput({ value, onChange }) {
         <Button icon={<UploadOutlined />}>{t('Select File')}</Button>
       </Upload>
       {value ? (
-        <span style={{ fontSize: 12, color: '#334155' }}>
+        <span style={{ fontSize: 12, color: 'var(--sk-text-3)' }}>
           {value.name} ({formatSize(value.size)})
         </span>
       ) : null}

@@ -46,7 +46,7 @@ export default function TopologyLeftPane({
               style={{
                 fontSize: 11.5,
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--sk-text-secondary)',
                 letterSpacing: '0.04em',
                 marginBottom: 10,
                 display: 'flex',
@@ -143,7 +143,7 @@ export default function TopologyLeftPane({
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--sk-text-secondary)',
                 letterSpacing: '0.04em',
                 marginBottom: 8,
               }}
@@ -180,8 +180,13 @@ export default function TopologyLeftPane({
                     justifyContent: 'space-between',
                   }}
                 >
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>○ {t('Shutoff / Stopped')}</span>
-                  <span className="font-mono" style={{ fontSize: 14, fontWeight: 700, color: '#475569' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--sk-text-secondary)' }}>
+                    ○ {t('Shutoff / Stopped')}
+                  </span>
+                  <span
+                    className="font-mono"
+                    style={{ fontSize: 14, fontWeight: 700, color: 'var(--sk-text-secondary)' }}
+                  >
                     {model.stats.shutoffInstances}
                   </span>
                 </div>
@@ -214,7 +219,7 @@ export default function TopologyLeftPane({
               style={{
                 fontSize: 12,
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--sk-text-secondary)',
                 letterSpacing: '0.04em',
                 marginBottom: 8,
               }}
@@ -299,7 +304,7 @@ export default function TopologyLeftPane({
                         style={{
                           marginLeft: 12,
                           paddingLeft: 10,
-                          borderLeft: '1.5px solid #CBD5E1',
+                          borderLeft: '1.5px solid var(--sk-border-strong)',
                           marginTop: 4,
                           display: 'flex',
                           flexDirection: 'column',

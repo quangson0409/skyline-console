@@ -53,7 +53,7 @@ export const scheduleColumns = ({ isAdmin, projectMap, onToggle }) =>
         r.vms?.length ? (
           <Tooltip title={r.vms.map((x) => x.name || x.id.slice(0, 8)).join(', ')}>
             <span>{t('{n} instances', { n: r.vms.length })}</span>
-            <div style={{ fontSize: 12, color: '#64748b' }}>
+            <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
               {r.vms
                 .slice(0, 2)
                 .map((x) => x.name || x.id.slice(0, 8))
@@ -106,9 +106,9 @@ export const scheduleColumns = ({ isAdmin, projectMap, onToggle }) =>
           <Tooltip title={v.error || ''}>
             <div>
               {runStatusTag(v.status)}
-              <div style={{ fontSize: 12, color: '#64748b' }}>{formatTime(v.started_at)}</div>
+              <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>{formatTime(v.started_at)}</div>
               {describeCounts(v.counts) ? (
-                <div style={{ fontSize: 12, color: '#64748b' }}>{describeCounts(v.counts)}</div>
+                <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>{describeCounts(v.counts)}</div>
               ) : null}
               {v.error ? (
                 <div

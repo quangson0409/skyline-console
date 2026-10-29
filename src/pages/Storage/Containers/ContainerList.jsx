@@ -151,7 +151,7 @@ function ContainerPopContent({ name }) {
     <div style={{ width: 300 }}>
       {rows.map(([label, value]) => (
         <Row key={label} style={{ marginBottom: 4 }}>
-          <Col span={10} style={{ color: '#64748b' }}>
+          <Col span={10} style={{ color: 'var(--sk-text-tertiary)' }}>
             {label}
           </Col>
           <Col span={14}>{value}</Col>

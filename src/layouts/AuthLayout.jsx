@@ -12,7 +12,7 @@ export default function AuthLayout() {
         display: 'flex',
         minHeight: '100vh',
         width: '100%',
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--sk-surface)',
         overflow: 'hidden',
       }}
     >
@@ -27,7 +27,7 @@ export default function AuthLayout() {
           padding: '36px 48px',
           boxSizing: 'border-box',
           position: 'relative',
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--sk-surface)',
           zIndex: 10,
           boxShadow: '4px 0 24px rgba(0,0,0,0.03)',
         }}

@@ -23,7 +23,7 @@ export const mapHost = (data) => {
 const usage = (percent, label) => (
   <div style={{ minWidth: 140 }}>
     <Progress percent={percent} size="small" showInfo={false} status={percent >= 90 ? 'exception' : 'normal'} />
-    <div style={{ fontSize: 12, color: '#64748b' }}>
+    <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
       {label} ({percent}%)
     </div>
   </div>

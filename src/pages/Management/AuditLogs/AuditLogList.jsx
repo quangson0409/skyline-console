@@ -61,7 +61,7 @@ export const auditColumns = ({ isAdmin }) =>
       key: 'ts',
       width: 170,
       exportRender: (v) => formatTime(v),
-      render: (v) => <span style={{ color: '#64748b', fontSize: 12 }}>{formatTime(v)}</span>,
+      render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{formatTime(v)}</span>,
     },
     isAdmin && {
       title: t('User'),

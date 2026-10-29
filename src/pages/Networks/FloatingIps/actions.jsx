@@ -102,7 +102,7 @@ function SubnetSelect({ form, value, onChange }) {
         options={subnets.map((s) => ({ value: s.id, label: s.name || subnetLabel(s) }))}
       />
       {selected ? (
-        <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+        <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 4 }}>
           <span>{t('Allocation Pools')}</span>
           {(selected.allocation_pools || []).map((pool) => (
             <div key={`${pool.start}-${pool.end}`}>
@@ -479,7 +479,7 @@ function ForceReleaseBox() {
       >
         {t('Force release')}
       </Checkbox>
-      <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 4 }}>
         {t('Floating IP has already been associate, Please check Force release.')}
       </div>
     </div>

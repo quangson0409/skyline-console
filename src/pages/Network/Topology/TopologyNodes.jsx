@@ -144,7 +144,7 @@ export const VmQuickPopover = React.memo(({ vm, subnetName }) => (
       </Link>
       <Status status={String(vm.status)} />
     </div>
-    <div style={{ color: '#475569', fontSize: 12, lineHeight: 1.7 }}>
+    <div style={{ color: 'var(--sk-text-secondary)', fontSize: 12, lineHeight: 1.7 }}>
       <div>
         <b>{t('UUID')}:</b> <span className="font-mono">{vm.id.slice(0, 18)}…</span>
       </div>
@@ -153,7 +153,7 @@ export const VmQuickPopover = React.memo(({ vm, subnetName }) => (
       </div>
       <div>
         <b>{t('Fixed IP')}:</b>{' '}
-        <span className="font-mono" style={{ color: '#0F172A', fontWeight: 600 }}>
+        <span className="font-mono" style={{ color: 'var(--sk-text)', fontWeight: 600 }}>
           {vm.fixedAddresses.length ? vm.fixedAddresses.join(', ') : '-'}
         </span>
       </div>
@@ -436,8 +436,8 @@ export const VmCardNode = React.memo(
                     fontWeight: 700,
                     padding: '1px 5px',
                     borderRadius: 4,
-                    background: '#E2E8F0',
-                    color: '#475569',
+                    background: 'var(--sk-surface-strong)',
+                    color: 'var(--sk-text-secondary)',
                     flexShrink: 0,
                   }}
                 >
@@ -497,7 +497,7 @@ export const VmCardNode = React.memo(
                     fontWeight: 700,
                     padding: '0 6px',
                     borderRadius: 4,
-                    background: '#EEF2FF',
+                    background: 'var(--sk-primary-tint)',
                     border: '1px solid #A5B4FC',
                     color: '#4F46E5',
                     cursor: 'pointer',

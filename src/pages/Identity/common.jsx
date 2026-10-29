@@ -371,7 +371,7 @@ export function MemberRoleSelector({
 
 /** Heading inside an ActionModal form (ignores Form.Item injected props) */
 export const SectionTitle = ({ title }) => (
-  <div style={{ textAlign: 'center', fontWeight: 700, padding: '4px 0', borderBottom: '1px solid #e2e8f0' }}>
+  <div style={{ textAlign: 'center', fontWeight: 700, padding: '4px 0', borderBottom: '1px solid var(--sk-border)' }}>
     {title}
   </div>
 );

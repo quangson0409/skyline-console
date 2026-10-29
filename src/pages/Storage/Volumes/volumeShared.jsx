@@ -367,7 +367,7 @@ function CountNamesPreview({ form }) {
   const count = Number(Form.useWatch('count', form)) || 1;
   if (count <= 1 || !name) return null;
   const names = Array.from({ length: Math.min(count, 100) }, (_, idx) => `${name}-${idx + 1}`).join(', ');
-  return <div style={{ padding: '4px 0', color: '#475569', wordBreak: 'break-all' }}>{names}</div>;
+  return <div style={{ padding: '4px 0', color: 'var(--sk-text-secondary)', wordBreak: 'break-all' }}>{names}</div>;
 }
 
 const sourceTypes = () => [

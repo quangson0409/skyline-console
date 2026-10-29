@@ -313,7 +313,7 @@ export function MemberAllocator({
           <Text type="secondary">{t('Not yet selected')}</Text>
         ) : (
           <div>
-            <Row gutter={12} style={{ marginBottom: 4, color: '#64748b', fontSize: 12 }}>
+            <Row gutter={12} style={{ marginBottom: 4, color: 'var(--sk-text-tertiary)', fontSize: 12 }}>
               <Col span={11}>{t('IP Address')}</Col>
               <Col span={6}>{t('Port')}</Col>
               <Col span={5}>{t('Weight')}</Col>

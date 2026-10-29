@@ -45,7 +45,7 @@ export function IpDistributor({ value, onChange, subnets = [], maxNumber = 10 })
               />
               {subnet ? (
                 <div
-                  style={{ marginTop: 4, fontSize: 12, color: '#64748b' }}
+                  style={{ marginTop: 4, fontSize: 12, color: 'var(--sk-text-tertiary)' }}
                 >{`${t('CIDR')}: ${subnet.cidr || '-'}`}</div>
               ) : null}
             </Col>

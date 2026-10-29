@@ -216,7 +216,9 @@ export default function ResourcePage({
             <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
               {title}
             </h1>
-            {description ? <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>{description}</p> : null}
+            {description ? (
+              <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>{description}</p>
+            ) : null}
           </div>
         </>
       )}

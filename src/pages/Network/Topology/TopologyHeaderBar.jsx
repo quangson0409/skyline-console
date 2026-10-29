@@ -100,7 +100,7 @@ export default function TopologyHeaderBar({
               {model.stats.shutoffInstances > 0 && (
                 <>
                   {'  ·  '}
-                  <span style={{ color: '#64748B', fontWeight: 600 }}>
+                  <span style={{ color: 'var(--sk-text-tertiary)', fontWeight: 600 }}>
                     {model.stats.shutoffInstances} {t('Shutoff')}
                   </span>
                 </>
@@ -123,7 +123,7 @@ export default function TopologyHeaderBar({
             allowClear
             name="topologySearch"
             aria-label={t('Search IP, Subnet, Router, VM')}
-            prefix={<SearchOutlined style={{ color: '#64748B' }} />}
+            prefix={<SearchOutlined style={{ color: 'var(--sk-text-tertiary)' }} />}
             placeholder={t('Search IP, Subnet, Router, VM...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -148,7 +148,7 @@ export default function TopologyHeaderBar({
                 fontSize: 13,
                 color: '#0068FF',
                 borderColor: '#93C5FD',
-                background: '#EFF6FF',
+                background: 'var(--sk-primary-tint)',
               }}
             >
               {t('Reset Positions')}

@@ -52,7 +52,7 @@ export default function ModulePlaceholder({ title, service, description }) {
           {title ? t(title) : t('Module: {path}', { path: location.pathname })}
         </Title>
 
-        <Paragraph style={{ color: '#64748b', maxWidth: 560, margin: '0 auto 16px' }}>
+        <Paragraph style={{ color: 'var(--sk-text-tertiary)', maxWidth: 560, margin: '0 auto 16px' }}>
           {description ||
             t('This module is linked in the Skyline Console navigation. OpenStack service API endpoint path: {path}', {
               path: location.pathname,

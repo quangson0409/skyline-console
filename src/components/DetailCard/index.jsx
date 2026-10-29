@@ -45,7 +45,7 @@ export default function DetailCard({
     return (
       <Space>
         <span>
-          {value} {unit ? <span style={{ color: '#64748b', fontSize: 12 }}>{unit}</span> : null}
+          {value} {unit ? <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{unit}</span> : null}
         </span>
         {copyable && (
           <Tooltip title={t('Copy')}>

@@ -402,7 +402,9 @@ const quotaRule = (quota, key) => ({
 /** One quota card rendered as a 2-column grid of nested Form.Items (ignores injected value/onChange) */
 const QuotaCardFields = ({ card, quota }) => (
   <div>
-    <div style={{ textAlign: 'center', fontWeight: 700, margin: '4px 0 12px', borderBottom: '1px solid #e2e8f0' }}>
+    <div
+      style={{ textAlign: 'center', fontWeight: 700, margin: '4px 0 12px', borderBottom: '1px solid var(--sk-border)' }}
+    >
       {card.text}
     </div>
     <Row gutter={16}>

@@ -482,7 +482,7 @@ function SourcePortInput({ form, value, onChange }) {
   return (
     <div>
       <Input value={value} onChange={onChange} placeholder="80 / 80:160" />
-      <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 4 }}>
         {direction === 'egress'
           ? t('Input destination port or port range (example: 80 or 80:160)')
           : t('Input source port or port range (example: 80 or 80:160)')}

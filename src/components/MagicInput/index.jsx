@@ -144,8 +144,8 @@ export default function MagicInput({ filterParams = [], value = {}, onChange, pl
         flexWrap: 'wrap',
         gap: 6,
         padding: '3px 10px',
-        background: '#ffffff',
-        border: '1px solid #cbd5e1',
+        background: 'var(--sk-surface)',
+        border: '1px solid var(--sk-border-strong)',
         borderRadius: 8,
         minWidth: 340,
         maxWidth: 680,
@@ -179,7 +179,7 @@ export default function MagicInput({ filterParams = [], value = {}, onChange, pl
             alignItems: 'center',
           }}
         >
-          <span style={{ fontWeight: 600, color: '#334155', marginRight: 4 }}>{item.filter.label}:</span>
+          <span style={{ fontWeight: 600, color: 'var(--sk-text-3)', marginRight: 4 }}>{item.filter.label}:</span>
           <span>{item.value}</span>
         </Tag>
       ))}
@@ -191,7 +191,7 @@ export default function MagicInput({ filterParams = [], value = {}, onChange, pl
           onClose={() => setCurrentFilter(null)}
           style={{
             margin: 0,
-            background: '#e0f2fe',
+            background: 'var(--sk-primary-tint)',
             border: '1px solid #7dd3fc',
             color: '#0284c7',
             borderRadius: 6,

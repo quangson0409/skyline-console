@@ -67,7 +67,7 @@ function SegIdInput({ value, onChange, form }) {
   return (
     <div>
       <InputNumber value={value} onChange={onChange} min={1} max={segMax(type)} style={{ width: '100%' }} />
-      <div style={{ color: '#64748b', fontSize: 12, marginTop: 4 }}>{segTip(type)}</div>
+      <div style={{ color: 'var(--sk-text-tertiary)', fontSize: 12, marginTop: 4 }}>{segTip(type)}</div>
     </div>
   );
 }

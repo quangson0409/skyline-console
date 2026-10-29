@@ -62,7 +62,7 @@ export default function QuotaChart({
                   format={(p) => <span style={{ fontWeight: 700, fontSize: 13 }}>{p}%</span>}
                 />
                 <div style={{ marginTop: 8, fontWeight: 600, fontSize: 13 }}>{q.name}</div>
-                <div style={{ fontSize: 11, color: '#64748b' }}>
+                <div style={{ fontSize: 11, color: 'var(--sk-text-tertiary)' }}>
                   {q.used} / {q.limit === -1 ? t('Unlimited') : q.limit} {q.unit || ''}
                 </div>
               </Col>
@@ -81,7 +81,7 @@ export default function QuotaChart({
                   <Text strong style={{ fontSize: 13 }}>
                     {q.name}
                   </Text>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
+                  <span style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
                     <b>{q.used}</b> / {q.limit === -1 ? t('Unlimited') : q.limit} {q.unit || ''} ({percent}%)
                   </span>
                 </div>

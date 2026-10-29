@@ -14,8 +14,10 @@ export default function ResourceEmptyState({ title, description, actionText, onA
         image={Empty.PRESENTED_IMAGE_SIMPLE}
         description={
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: '#0f172a', marginBottom: 4 }}>{title}</div>
-            <div style={{ fontSize: 13, color: '#64748b', maxWidth: 440, margin: '0 auto 16px' }}>{description}</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--sk-text)', marginBottom: 4 }}>{title}</div>
+            <div style={{ fontSize: 13, color: 'var(--sk-text-tertiary)', maxWidth: 440, margin: '0 auto 16px' }}>
+              {description}
+            </div>
           </div>
         }
       >

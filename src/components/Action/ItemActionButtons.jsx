@@ -163,7 +163,7 @@ export default function ItemActionButtons({
 
       {hasMore && (
         <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight">
-          <Button type="link" size="small" style={{ padding: 0, color: '#64748b', fontSize: 13 }}>
+          <Button type="link" size="small" style={{ padding: 0, color: 'var(--sk-text-tertiary)', fontSize: 13 }}>
             {t('More')} <DownOutlined style={{ fontSize: 10, marginLeft: 2 }} />
           </Button>
         </Dropdown>

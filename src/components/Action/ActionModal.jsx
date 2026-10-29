@@ -129,7 +129,7 @@ export default function ActionModal({
       case 'label':
       case 'text-display':
         return (
-          <div style={{ padding: '6px 0', fontWeight: 600, color: '#0f172a' }}>
+          <div style={{ padding: '6px 0', fontWeight: 600, color: 'var(--sk-text)' }}>
             {initialValues[name] || item[name] || '-'}
           </div>
         );
@@ -232,7 +232,7 @@ export default function ActionModal({
           message={
             <div>
               <div style={{ fontWeight: 600, marginBottom: 2 }}>{t('Vendor action description (OpenStack)')}</div>
-              <div style={{ fontSize: 12.5, lineHeight: 1.5, color: '#334155' }}>{description}</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--sk-text-3)' }}>{description}</div>
             </div>
           }
           type="info"
@@ -241,7 +241,7 @@ export default function ActionModal({
             marginTop: 12,
             marginBottom: 16,
             borderRadius: 8,
-            backgroundColor: '#f0f9ff',
+            backgroundColor: 'var(--sk-primary-tint)',
             border: '1px solid #bae6fd',
           }}
         />

@@ -390,7 +390,7 @@ function ObjectPopContent({ item }) {
     <div style={{ width: 320 }}>
       {rows.map(([label, value]) => (
         <Row key={label} style={{ marginBottom: 4 }}>
-          <Col span={9} style={{ color: '#64748b' }}>
+          <Col span={9} style={{ color: 'var(--sk-text-tertiary)' }}>
             {label}
           </Col>
           <Col span={15} style={{ wordBreak: 'break-all' }}>
@@ -435,7 +435,7 @@ export default function ContainerDetail() {
           {container}
         </h1>
         <div style={{ marginTop: 8, fontSize: 13 }}>
-          <span style={{ color: '#64748b', marginRight: 8 }}>{t('Current Path:')}</span>
+          <span style={{ color: 'var(--sk-text-tertiary)', marginRight: 8 }}>{t('Current Path:')}</span>
           <Space size={4} wrap>
             {pathLinks.map((it, idx) => (
               <span key={it.key}>
@@ -448,7 +448,7 @@ export default function ContainerDetail() {
           </Space>
         </div>
         {clipboardFiles.length ? (
-          <div style={{ marginTop: 6, fontSize: 12, color: '#64748b' }}>
+          <div style={{ marginTop: 6, fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
             {useClipboard.getState().isCopy ? t('Copy File') : t('Cut File')}:{' '}
             {clipboardFiles.map((f) => f.shortName).join(', ')}
           </div>
@@ -480,7 +480,7 @@ export default function ContainerDetail() {
                 </Space>
               ) : (
                 <Space size={6}>
-                  <FileOutlined style={{ color: '#64748b' }} />
+                  <FileOutlined style={{ color: 'var(--sk-text-tertiary)' }} />
                   <span>{v}</span>
                 </Space>
               ),

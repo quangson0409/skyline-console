@@ -350,7 +350,7 @@ export function CronField({ value, onChange }) {
               {String(value || '')}
             </Text>
             {preview.runs.length ? (
-              <div style={{ color: '#64748b', marginTop: 2 }}>
+              <div style={{ color: 'var(--sk-text-tertiary)', marginTop: 2 }}>
                 {t('Next runs')}
                 {preview.tz ? ` (${preview.tz})` : ''}: {preview.runs.map((r) => formatTime(r)).join(' | ')}
               </div>

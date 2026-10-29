@@ -103,7 +103,9 @@ const SubnetCount = ({ record }) => {
         return (
           <div key={id} style={{ fontSize: 12, padding: '2px 0' }}>
             <span style={{ fontWeight: 600 }}>{s?.name || id}</span>
-            {s?.cidr ? <span style={{ color: '#64748b', fontFamily: 'monospace' }}> {s.cidr}</span> : null}
+            {s?.cidr ? (
+              <span style={{ color: 'var(--sk-text-tertiary)', fontFamily: 'monospace' }}> {s.cidr}</span>
+            ) : null}
           </div>
         );
       })}
@@ -248,7 +250,7 @@ export default function VpcNetworks() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Networks')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
           {t('Software-defined networks (SDN) powered by OpenStack Neutron.')}
         </p>
       </div>

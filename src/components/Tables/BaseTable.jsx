@@ -275,7 +275,7 @@ export default function BaseTable({
 
           {onAutoRefreshChange && (
             <Tooltip title={autoRefresh ? t('Stop auto refreshing data') : t('Start auto refreshing data')}>
-              <Space size={6} style={{ fontSize: 12, color: '#64748b' }}>
+              <Space size={6} style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
                 <Switch size="small" checked={Boolean(autoRefresh)} onChange={onAutoRefreshChange} />
                 <span>{t('Auto Refresh')}</span>
               </Space>

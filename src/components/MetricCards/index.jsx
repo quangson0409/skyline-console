@@ -15,9 +15,9 @@ export function MetricCards({ items }) {
     <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
       {items.map((it) => (
         <Col xs={12} sm={span} key={it.label}>
-          <Card size="small" style={{ borderRadius: 8, borderColor: '#e2e8f0' }}>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{it.label}</div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: it.color || '#0f172a', marginTop: 4 }}>
+          <Card size="small" style={{ borderRadius: 8, borderColor: 'var(--sk-border)' }}>
+            <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>{it.label}</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: it.color || 'var(--sk-text)', marginTop: 4 }}>
               {it.value}
               {it.unit ? <span style={{ fontSize: 14, fontWeight: 500 }}> {it.unit}</span> : null}
             </div>
@@ -35,8 +35,8 @@ export const KpiCards = ({ items = [] }) => {
     <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
       {items.map((it) => (
         <Col xs={24} sm={12} lg={span} key={it.title}>
-          <Card size="small" variant="borderless" style={{ borderRadius: 10, border: '1px solid #e2e8f0' }}>
-            <div style={{ color: '#64748b', fontSize: 11, fontWeight: 700 }}>{it.title}</div>
+          <Card size="small" variant="borderless" style={{ borderRadius: 10, border: '1px solid var(--sk-border)' }}>
+            <div style={{ color: 'var(--sk-text-tertiary)', fontSize: 11, fontWeight: 700 }}>{it.title}</div>
             <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4, color: it.color || '#0068ff' }}>
               {it.value}
               {it.suffix ? <span style={{ fontSize: 13, color: '#94a3b8' }}> {it.suffix}</span> : null}

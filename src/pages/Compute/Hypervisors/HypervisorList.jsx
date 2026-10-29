@@ -355,7 +355,7 @@ export function ComputeHostTab() {
           dataIndex: 'updated_at',
           key: 'updated_at',
           sorter: (a, b) => new Date(a.updated_at || 0) - new Date(b.updated_at || 0),
-          render: (v) => <span style={{ color: '#64748b', fontSize: 12 }}>{sinceTime(v)}</span>,
+          render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{sinceTime(v)}</span>,
         },
       ]}
       filterParams={[
@@ -416,7 +416,7 @@ export default function HypervisorList() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Hypervisors')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
           {t('Physical compute nodes monitoring, hardware allocation, and virtualization hypervisors.')}
         </p>
       </div>

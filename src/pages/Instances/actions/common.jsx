@@ -101,7 +101,7 @@ export function DeleteConfirmContent({ items = [] }) {
   return (
     <div>
       <p style={{ marginBottom: 12 }}>{t('Are you sure to delete instance { name }? ', { name: names })}</p>
-      <p style={{ marginBottom: 12, color: '#64748b', fontSize: 12 }}>
+      <p style={{ marginBottom: 12, color: 'var(--sk-text-tertiary)', fontSize: 12 }}>
         {t(
           'When the computing service starts the recycling instance interval, the instance will be stored in the recycling bin after deletion, and will be retained according to the corresponding time interval. You can choose to restore it within this period. After successful recovery, the status of the instance is running and related resources remain unchanged.'
         )}
@@ -118,7 +118,15 @@ export function DeleteConfirmContent({ items = [] }) {
         {t('Immediately delete')}
       </Checkbox>
       {checked ? (
-        <div style={{ marginTop: 8, padding: '8px 12px', background: '#fef2f2', borderRadius: 6, fontSize: 12 }}>
+        <div
+          style={{
+            marginTop: 8,
+            padding: '8px 12px',
+            background: 'var(--sk-error-tint)',
+            borderRadius: 6,
+            fontSize: 12,
+          }}
+        >
           <b>{t('The instance deleted immediately cannot be restored')}</b>
           <div>
             {t('The associated floating IP, port, volume and other resources will be automatically disassociated.')}

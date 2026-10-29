@@ -152,7 +152,7 @@ export function RouterInspector({
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}
@@ -196,7 +196,7 @@ export function RouterInspector({
           size="small"
           name="routerWorkloadFilter"
           aria-label={t('Filter attached instances by name or IP')}
-          prefix={<SearchOutlined style={{ color: '#64748B' }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--sk-text-tertiary)' }} />}
           placeholder={t('Filter attached instances by name or IP...')}
           value={inspectorSearch}
           onChange={(e) => {
@@ -210,7 +210,7 @@ export function RouterInspector({
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}
@@ -323,7 +323,7 @@ export function VpcInspector({ data, onSelectSubnet, onAction, titleText, subTex
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}
@@ -357,7 +357,7 @@ export function VpcInspector({ data, onSelectSubnet, onAction, titleText, subTex
               style={{
                 fontSize: 11.5,
                 fontWeight: 700,
-                color: '#475569',
+                color: 'var(--sk-text-secondary)',
                 letterSpacing: '0.04em',
                 marginTop: 18,
                 marginBottom: 8,
@@ -542,7 +542,7 @@ export function EdgeInspector({
             background: isDark ? '#1E293B' : '#FFFFFF',
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sk-text-tertiary)', letterSpacing: '0.04em' }}>
             {t('Source Endpoint')}: {srcKind}
           </div>
           <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>{srcName}</div>
@@ -572,7 +572,7 @@ export function EdgeInspector({
             background: isDark ? '#1E293B' : '#FFFFFF',
           }}
         >
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#64748B', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sk-text-tertiary)', letterSpacing: '0.04em' }}>
             {t('Target Endpoint')}: {tgtKind}
           </div>
           <div style={{ fontSize: 14, fontWeight: 700, color: titleText, marginTop: 4 }}>{tgtName}</div>
@@ -591,7 +591,9 @@ export function EdgeInspector({
               justifyContent: 'space-between',
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>{t('Assigned Address')}:</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--sk-text-secondary)' }}>
+              {t('Assigned Address')}:
+            </span>
             <span className="font-mono" style={{ fontSize: 13, fontWeight: 700, color: '#0052CC' }}>
               {edge.pillText}
             </span>
@@ -698,7 +700,7 @@ export function SubnetInspector({
           size="small"
           name="subnetWorkloadFilter"
           aria-label={t('Filter instances in this subnet')}
-          prefix={<SearchOutlined style={{ color: '#64748B' }} />}
+          prefix={<SearchOutlined style={{ color: 'var(--sk-text-tertiary)' }} />}
           placeholder={t('Filter instances in this subnet...')}
           value={inspectorSearch}
           onChange={(e) => {
@@ -712,7 +714,7 @@ export function SubnetInspector({
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}
@@ -818,7 +820,7 @@ export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, s
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}
@@ -831,7 +833,7 @@ export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, s
               style={{
                 padding: '10px 12px',
                 borderRadius: 8,
-                background: '#EEF2FF',
+                background: 'var(--sk-primary-tint)',
                 border: '1px dashed #818CF8',
                 fontSize: 12.5,
                 color: '#4F46E5',
@@ -865,7 +867,7 @@ export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, s
               style={{
                 padding: '8px 10px',
                 borderRadius: 8,
-                background: '#ECFDF5',
+                background: 'var(--sk-success-tint)',
                 border: '1px solid #A7F3D0',
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: 12.5,
@@ -882,7 +884,7 @@ export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, s
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginTop: 18,
             marginBottom: 8,
@@ -899,7 +901,7 @@ export function VmInspector({ data, onSelectSubnet, onOpenSdnModal, titleText, s
                 padding: '8px 10px',
                 borderRadius: 8,
                 border: '1px solid #93C5FD',
-                background: '#EFF6FF',
+                background: 'var(--sk-primary-tint)',
                 cursor: 'pointer',
                 fontSize: 13,
                 fontWeight: 600,
@@ -936,7 +938,7 @@ export function WanInspector({ data, onSelectRouter, titleText, subText, borderC
           style={{
             fontSize: 11.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             letterSpacing: '0.04em',
             marginBottom: 8,
           }}

@@ -392,7 +392,7 @@ export function ProjectSelectTable({ value, onChange, projects }) {
         }}
         scroll={{ x: true }}
       />
-      <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 4 }}>
         {t('Selected')}: {keys.length ? keys.map((k) => list.find((p) => p.id === k)?.name || k).join(', ') : '-'}
       </div>
     </div>

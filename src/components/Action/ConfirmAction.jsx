@@ -46,24 +46,24 @@ export function executeConfirmAction({ action, item, items = [], onSuccess, onEr
   const description = action.description;
   const modalContent = (
     <div>
-      <div style={{ fontSize: 14, color: '#1e293b' }}>{content}</div>
+      <div style={{ fontSize: 14, color: 'var(--sk-text-2)' }}>{content}</div>
       {description && (
         <div
           style={{
             marginTop: 12,
             padding: '10px 14px',
-            backgroundColor: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            backgroundColor: 'var(--sk-surface-subtle)',
+            border: '1px solid var(--sk-border)',
             borderRadius: 8,
             fontSize: 12,
-            color: '#475569',
+            color: 'var(--sk-text-secondary)',
             lineHeight: 1.5,
           }}
         >
           <div
             style={{
               fontWeight: 600,
-              color: '#0f172a',
+              color: 'var(--sk-text)',
               marginBottom: 4,
               display: 'flex',
               alignItems: 'center',

@@ -321,7 +321,9 @@ function StackFormPage() {
       <div style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {title}
-          {isEdit && extra ? <span style={{ fontWeight: 400, color: '#64748b' }}> · {extra.stack_name}</span> : null}
+          {isEdit && extra ? (
+            <span style={{ fontWeight: 400, color: 'var(--sk-text-tertiary)' }}> · {extra.stack_name}</span>
+          ) : null}
         </h1>
       </div>
       <Card variant="borderless" style={{ borderRadius: 8 }}>

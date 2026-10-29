@@ -115,7 +115,7 @@ export const keypairColumns = () => [
     render: (fp) =>
       fp ? (
         <CopyText value={fp}>
-          <span style={{ fontFamily: 'monospace', fontSize: 12, color: '#475569' }}>{fp}</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 12, color: 'var(--sk-text-secondary)' }}>{fp}</span>
         </CopyText>
       ) : (
         '-'

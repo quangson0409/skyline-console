@@ -224,7 +224,7 @@ const HostSelectTable = ({ value = [], onChange, hosts = [] }) => {
           { title: t('Last Updated'), dataIndex: 'updated_at', render: (v) => sinceTime(v) },
         ]}
       />
-      <div style={{ fontSize: 12, color: '#64748b' }}>
+      <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
         {t('Selected')}: {value.length ? value.join(', ') : '-'}
       </div>
     </div>
@@ -397,7 +397,7 @@ export function AggregateTab() {
           dataIndex: 'created_at',
           key: 'created_at',
           sorter: (a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0),
-          render: (v) => <span style={{ color: '#64748b', fontSize: 12 }}>{sinceTime(v)}</span>,
+          render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{sinceTime(v)}</span>,
         },
       ]}
       filterParams={[
@@ -491,7 +491,7 @@ export default function AggregateList() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Host Aggregates')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
           {t(
             'Group physical compute hosts into logical aggregates and availability zones with specific metadata tags.'
           )}

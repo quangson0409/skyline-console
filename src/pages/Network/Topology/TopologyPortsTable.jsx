@@ -169,7 +169,7 @@ export default function TopologyPortsTable({
           </div>
           <div
             className="font-mono"
-            style={{ fontSize: 11, color: '#64748B', display: 'flex', alignItems: 'center', gap: 4 }}
+            style={{ fontSize: 11, color: 'var(--sk-text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}
           >
             <span>{r.id.slice(0, 13)}...</span>
             <Tooltip title={t('Copy ID')}>
@@ -208,7 +208,7 @@ export default function TopologyPortsTable({
                 >
                   {f.ip_address}
                 </Tag>
-                <span style={{ fontSize: 11.5, color: '#64748B' }}>{subnetMap[f.subnet_id] || ''}</span>
+                <span style={{ fontSize: 11.5, color: 'var(--sk-text-tertiary)' }}>{subnetMap[f.subnet_id] || ''}</span>
               </div>
             ))}
 
@@ -306,7 +306,7 @@ export default function TopologyPortsTable({
               </div>
             )}
             {devId && !devName && (
-              <div className="font-mono" style={{ fontSize: 11, color: '#64748B', marginTop: 2 }}>
+              <div className="font-mono" style={{ fontSize: 11, color: 'var(--sk-text-tertiary)', marginTop: 2 }}>
                 Device ID: {devId.slice(0, 12)}...
               </div>
             )}
@@ -325,7 +325,7 @@ export default function TopologyPortsTable({
       render: (mac) => (
         <span
           className="font-mono"
-          style={{ fontSize: 11.5, color: '#64748B', cursor: 'pointer' }}
+          style={{ fontSize: 11.5, color: 'var(--sk-text-tertiary)', cursor: 'pointer' }}
           onClick={() => copyText(mac)}
         >
           {mac}
@@ -360,7 +360,7 @@ export default function TopologyPortsTable({
           {/* Active Filter Tags */}
           {hasActiveFilters && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 11.5, color: '#64748B', fontWeight: 600 }}>
+              <span style={{ fontSize: 11.5, color: 'var(--sk-text-tertiary)', fontWeight: 600 }}>
                 <FilterOutlined style={{ marginRight: 4 }} />
                 {t('Active Filters')}:
               </span>

@@ -77,11 +77,13 @@ export default function GlobalHeader({ onToggleSidebar, onOpenSearch, isMobile =
       disabled: true,
       label: (
         <div style={{ padding: '6px 4px' }}>
-          <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 13 }}>{(user && user.username) || 'admin'}</div>
+          <div style={{ fontWeight: 700, color: 'var(--sk-text)', fontSize: 13 }}>
+            {(user && user.username) || 'admin'}
+          </div>
           <div
             style={{
               fontSize: 11,
-              color: '#64748b',
+              color: 'var(--sk-text-tertiary)',
               marginTop: 2,
               display: 'flex',
               alignItems: 'center',
@@ -339,7 +341,7 @@ export default function GlobalHeader({ onToggleSidebar, onOpenSearch, isMobile =
           <Button
             type="text"
             size="small"
-            icon={<SafetyCertificateOutlined style={{ color: '#475569' }} />}
+            icon={<SafetyCertificateOutlined style={{ color: 'var(--sk-text-secondary)' }} />}
             onClick={() => {
               navigate('/base/overview-admin');
               message.info(t('Switched to Administrator view'));

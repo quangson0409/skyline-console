@@ -197,7 +197,7 @@ export const timeColumn = ({ title, dataIndex = 'created_at' } = {}) => ({
   key: dataIndex,
   sorter: (a, b) => new Date(a[dataIndex] || 0) - new Date(b[dataIndex] || 0),
   exportRender: (value) => formatTime(value),
-  render: (value) => <span style={{ color: '#64748b', fontSize: 12 }}>{formatTime(value)}</span>,
+  render: (value) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{formatTime(value)}</span>,
 });
 
 export const textColumn = (title, dataIndex, extra = {}) => ({

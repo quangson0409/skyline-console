@@ -61,7 +61,7 @@ const lastUpdated = (dataIndex = 'updated_at') => ({
   title: t('Last Updated'),
   dataIndex,
   key: dataIndex,
-  render: (v) => <span style={{ color: '#64748b', fontSize: 12 }}>{sinceTime(v)}</span>,
+  render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{sinceTime(v)}</span>,
 });
 
 /* --------------------------------------------- Catalog --------------------------------------------- */
@@ -393,7 +393,7 @@ export default function SystemInfo() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {tr('System Info')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
           {tr('Service catalog, compute / block storage / orchestration services and network agents of the cloud.')}
         </p>
       </div>

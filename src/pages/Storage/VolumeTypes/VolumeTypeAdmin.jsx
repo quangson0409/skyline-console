@@ -85,7 +85,7 @@ export default function VolumeTypeAdmin() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('Volume Types')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
           {t('Block storage volume types, their extra specs, encryption, access control and QoS specs.')}
         </p>
       </div>

@@ -525,7 +525,7 @@ export function VolumesPreview({ volumes = [] }) {
             gap: 16,
             alignItems: 'center',
             padding: '4px 8px',
-            border: '1px solid #e2e8f0',
+            border: '1px solid var(--sk-border)',
             borderRadius: 6,
           }}
         >

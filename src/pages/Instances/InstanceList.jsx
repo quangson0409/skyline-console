@@ -248,7 +248,7 @@ export default function InstanceList({
           // legacy isDefaultHidden on the administrator page
           defaultHidden: isAdminPage,
           render: (flavor, record) => (
-            <span style={{ fontSize: 12, color: '#475569' }}>
+            <span style={{ fontSize: 12, color: 'var(--sk-text-secondary)' }}>
               {isIronicInstance(record) ? `${flavor}(${t('Ironic Instance')})` : flavor}
             </span>
           ),
@@ -333,8 +333,8 @@ export default function InstanceList({
         ].filter(Boolean);
 
   const kpiCard = (label, value, extra, color) => (
-    <Card size="small" variant="borderless" style={{ borderRadius: 10, border: '1px solid #e2e8f0' }}>
-      <div style={{ color: '#64748b', fontSize: 11, fontWeight: 700 }}>{label}</div>
+    <Card size="small" variant="borderless" style={{ borderRadius: 10, border: '1px solid var(--sk-border)' }}>
+      <div style={{ color: 'var(--sk-text-tertiary)', fontSize: 11, fontWeight: 700 }}>{label}</div>
       <div style={{ fontSize: 22, fontWeight: 800, marginTop: 4, color }}>
         {value} {extra !== undefined ? <span style={{ fontSize: 13, color: '#94a3b8' }}>{extra}</span> : null}
       </div>
@@ -450,7 +450,7 @@ export default function InstanceList({
             <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
               {t('Instances')}
             </h1>
-            <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>
+            <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>
               {t('Manage compute instances, power states, network attachments, and VNC consoles.')}
             </p>
           </div>

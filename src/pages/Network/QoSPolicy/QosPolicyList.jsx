@@ -92,7 +92,7 @@ export default function QosPolicyList() {
         <h1 className="page-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
           {t('QoS Policies')}
         </h1>
-        <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>{t(DESCRIPTION)}</p>
+        <p style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, margin: '4px 0 0' }}>{t(DESCRIPTION)}</p>
       </div>
       <Card variant="borderless" style={{ borderRadius: 8 }}>
         <Tabs

@@ -361,7 +361,7 @@ export default function ImageCreate() {
             <Form.Item label={progress.step}>
               <Progress percent={progress.percent} status={submitting ? 'active' : undefined} />
               {progress.total ? (
-                <div style={{ fontSize: 12, color: '#64748b' }}>
+                <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
                   {formatSize(progress.loaded || 0)} / {formatSize(progress.total)}
                 </div>
               ) : null}

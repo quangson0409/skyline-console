@@ -78,7 +78,7 @@ export default function TopologyRightPane({
             <Button
               type="text"
               size="small"
-              icon={<CloseOutlined style={{ fontSize: 13, color: '#64748B' }} />}
+              icon={<CloseOutlined style={{ fontSize: 13, color: 'var(--sk-text-tertiary)' }} />}
               onClick={() => setRightOpen(false)}
               title={t('Close Inspector')}
             />

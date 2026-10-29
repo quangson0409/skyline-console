@@ -31,7 +31,7 @@ export default function GoalList() {
     <div style={{ padding: '0 4px' }}>
       <div style={{ marginBottom: 16 }}>
         <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{t('Optimization Goals & Strategies')}</h2>
-        <p style={{ margin: '4px 0 0', color: '#64748B' }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--sk-text-tertiary)' }}>
           {t('Explore supported optimization algorithms and target goals provided by the Watcher Decision Engine.')}
         </p>
       </div>

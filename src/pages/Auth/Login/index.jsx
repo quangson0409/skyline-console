@@ -182,16 +182,18 @@ export default function Login() {
             </svg>
           </div>
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', letterSpacing: -0.4 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--sk-text)', letterSpacing: -0.4 }}>
               <span style={{ color: '#0068ff' }}>Skyline</span> Console
             </div>
           </div>
         </div>
 
-        <h2 style={{ fontSize: 20, fontWeight: 700, margin: '0 0 6px', color: '#0f172a' }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, margin: '0 0 6px', color: 'var(--sk-text)' }}>
           {t('Welcome to Skyline Console')}
         </h2>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>{t('Sign in to access your cloud resources')}</p>
+        <p style={{ fontSize: 13, color: 'var(--sk-text-tertiary)', margin: 0 }}>
+          {t('Sign in to access your cloud resources')}
+        </p>
       </div>
 
       {/* Session Expired Notice */}

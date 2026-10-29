@@ -90,7 +90,7 @@ function StackBaseDetail({ stack }) {
     render: () => (
       <div style={breakStyle}>
         <div>{valueToText(it.output_value)}</div>
-        {it.description ? <div style={{ color: '#64748b', fontSize: 12 }}>{it.description}</div> : null}
+        {it.description ? <div style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{it.description}</div> : null}
         {it.output_error ? <div style={{ color: '#ef4444', fontSize: 12 }}>{it.output_error}</div> : null}
       </div>
     ),

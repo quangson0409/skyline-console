@@ -9,6 +9,72 @@
   --color-error: #ef4444;
   --text-main: #0f172a;
   --text-muted: #475569;
+
+  /* Neutral palette that follows the theme. Inline styles use these instead of slate hex
+     values, so a surface or a label written once is right in light and dark. */
+  --sk-surface: #ffffff;
+  --sk-surface-subtle: #f8fafc;
+  --sk-surface-muted: #f1f5f9;
+  --sk-surface-strong: #e2e8f0;
+  --sk-border: #e2e8f0;
+  --sk-border-subtle: #f1f5f9;
+  --sk-border-strong: #cbd5e1;
+  --sk-text: #0f172a;
+  --sk-text-2: #1e293b;
+  --sk-text-3: #334155;
+  --sk-text-secondary: #475569;
+  --sk-text-tertiary: #64748b;
+  --sk-primary-tint: #eff6ff;
+  --sk-success-tint: #ecfdf5;
+  --sk-warning-tint: #fffbeb;
+  --sk-error-tint: #fef2f2;
+}
+
+body.dark-mode {
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --sk-surface: #111827;
+  --sk-surface-subtle: #0c1220;
+  --sk-surface-muted: #1a2332;
+  --sk-surface-strong: #273244;
+  --sk-border: #243044;
+  --sk-border-subtle: #1c2636;
+  --sk-border-strong: #334155;
+  --sk-text: #f1f5f9;
+  --sk-text-2: #e2e8f0;
+  --sk-text-3: #cbd5e1;
+  --sk-text-secondary: #94a3b8;
+  --sk-text-tertiary: #8796ab;
+  --sk-primary-tint: rgba(56, 139, 253, 0.14);
+  --sk-success-tint: rgba(16, 185, 129, 0.14);
+  --sk-warning-tint: rgba(245, 158, 11, 0.14);
+  --sk-error-tint: rgba(239, 68, 68, 0.14);
+}
+
+/* Theme switch: the View Transitions API cross-fades the old and new theme (themeStore.setTheme) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Browsers without View Transitions: colours ease for the length of the switch only,
+   so normal interaction keeps its own (faster) transitions */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 320ms ease,
+    border-color 320ms ease,
+    color 320ms ease,
+    fill 320ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 * {

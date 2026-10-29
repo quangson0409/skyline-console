@@ -43,14 +43,23 @@ const TabHeader = ({ title, count, description, children }) => (
       flexWrap: 'wrap',
       gap: 12,
       marginBottom: 16,
-      background: '#f8fafc',
+      background: 'var(--sk-surface-subtle)',
       padding: '12px 16px',
       borderRadius: 8,
-      border: '1px solid #e2e8f0',
+      border: '1px solid var(--sk-border)',
     }}
   >
     <div>
-      <div style={{ fontWeight: 600, fontSize: 14, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div
+        style={{
+          fontWeight: 600,
+          fontSize: 14,
+          color: 'var(--sk-text)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
         <span>{title}</span>
         {count !== undefined ? (
           <Tag color="blue" style={{ margin: 0, fontWeight: 600 }}>
@@ -58,7 +67,9 @@ const TabHeader = ({ title, count, description, children }) => (
           </Tag>
         ) : null}
       </div>
-      {description ? <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{description}</div> : null}
+      {description ? (
+        <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 2 }}>{description}</div>
+      ) : null}
     </div>
     <Space wrap>{children}</Space>
   </div>
@@ -535,7 +546,13 @@ export function ConsoleTab({ item }) {
             <iframe
               title="instance-console"
               src={state.url}
-              style={{ width: '100%', height: 620, border: '1px solid #e2e8f0', borderRadius: 8, background: '#000' }}
+              style={{
+                width: '100%',
+                height: 620,
+                border: '1px solid var(--sk-border)',
+                borderRadius: 8,
+                background: '#000',
+              }}
             />
           )
         ) : !state.loading && canConnect && !state.error ? (

@@ -307,12 +307,15 @@ export default function PacketProbeModal({
           height: '100%',
         }}
       >
-        <div style={{ fontSize: 11, fontWeight: 600, color: '#64748B' }}>{label}</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--sk-text-tertiary)' }}>{label}</div>
         <div className="font-mono" style={{ fontSize: 20, fontWeight: 800, color, marginTop: 4 }}>
           {value}
         </div>
         {[].concat(footer).map((line, i) => (
-          <div key={i} style={{ fontSize: 11, color: '#64748B', marginTop: i ? 2 : 6, fontWeight: 500 }}>
+          <div
+            key={i}
+            style={{ fontSize: 11, color: 'var(--sk-text-tertiary)', marginTop: i ? 2 : 6, fontWeight: 500 }}
+          >
             {line}
           </div>
         ))}
@@ -357,7 +360,7 @@ export default function PacketProbeModal({
               <div style={{ fontSize: 16, fontWeight: 700, color: textTitle }}>
                 {t('Packet Path Tracing & Bandwidth Probe')}
               </div>
-              <div style={{ fontSize: 12, fontWeight: 500, color: '#64748B' }}>
+              <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--sk-text-tertiary)' }}>
                 {t('Target')}: <span style={{ fontWeight: 600 }}>{vmName}</span> ({fixedIp || '—'})
                 {fip && (
                   <Tag color="orange" style={{ marginLeft: 8, fontWeight: 700 }}>
@@ -389,7 +392,7 @@ export default function PacketProbeModal({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <DashboardOutlined style={{ color: '#0068FF', fontSize: 16 }} />
               <span style={{ fontSize: 14, fontWeight: 700, color: textTitle }}>{t('Interface Telemetry')}</span>
-              <span className="font-mono" style={{ fontSize: 11, color: '#64748B', marginLeft: 6 }}>
+              <span className="font-mono" style={{ fontSize: 11, color: 'var(--sk-text-tertiary)', marginLeft: 6 }}>
                 seq={probeSeq} · {lastProbeTime}
               </span>
             </div>
@@ -462,7 +465,7 @@ export default function PacketProbeModal({
 
             <HopCard
               index={2}
-              icon={<CompassOutlined style={{ color: '#0F172A' }} />}
+              icon={<CompassOutlined style={{ color: 'var(--sk-text)' }} />}
               title={t('Virtual Router (L3)')}
               desc={routerName ? t('Router: {name}', { name: routerName }) : t('L3 forwarding and SNAT/DNAT')}
               tag="ROUTED"
@@ -558,7 +561,7 @@ export default function PacketProbeModal({
             <SafetyCertificateOutlined style={{ color: '#0068FF', marginRight: 8 }} />
             {t('Interactive Port Reachability & Security Group Checker')}
           </div>
-          <div style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>
+          <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginBottom: 12 }}>
             {t('Static check of the security group rules on the instance port. No packet is sent.')}
           </div>
 
@@ -758,7 +761,7 @@ function HopCard({
           >
             {title}
           </div>
-          <div style={{ fontSize: 11.5, color: '#64748B' }}>{desc}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--sk-text-tertiary)' }}>{desc}</div>
         </div>
       </div>
 

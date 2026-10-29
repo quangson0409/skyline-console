@@ -75,7 +75,7 @@ export const runColumns = ({ isAdmin }) => [
     render: (v, r) => (
       <div>
         <BackupLink id={v} isAdmin={isAdmin} />
-        {r.backup_name ? <div style={{ fontSize: 12, color: '#64748b' }}>{r.backup_name}</div> : null}
+        {r.backup_name ? <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>{r.backup_name}</div> : null}
       </div>
     ),
   },
@@ -311,7 +311,9 @@ export default function BackupScheduleDetail() {
               <div>
                 {runStatusTag(d.last_run?.status)}
                 {describeCounts(d.last_run?.counts) ? (
-                  <span style={{ marginLeft: 8, color: '#64748b' }}>{describeCounts(d.last_run?.counts)}</span>
+                  <span style={{ marginLeft: 8, color: 'var(--sk-text-tertiary)' }}>
+                    {describeCounts(d.last_run?.counts)}
+                  </span>
                 ) : null}
                 {d.last_run?.error ? (
                   <div>

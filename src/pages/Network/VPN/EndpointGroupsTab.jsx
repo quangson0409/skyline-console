@@ -212,7 +212,7 @@ export default function EndpointGroupsTab() {
                   title={record.type === 'cidr' ? t('Peer Network') : t('Local Network')}
                   destroyOnHidden
                 >
-                  <FileTextOutlined style={{ cursor: 'pointer', color: '#64748b' }} />
+                  <FileTextOutlined style={{ cursor: 'pointer', color: 'var(--sk-text-tertiary)' }} />
                 </Popover>
               </>
             ),

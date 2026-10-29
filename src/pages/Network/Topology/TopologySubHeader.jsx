@@ -99,7 +99,7 @@ export default function TopologySubHeader({
             style={{
               fontSize: 12,
               fontWeight: 700,
-              color: '#64748B',
+              color: 'var(--sk-text-tertiary)',
               letterSpacing: '0.04em',
               textTransform: 'uppercase',
               marginRight: 4,
@@ -196,13 +196,13 @@ export default function TopologySubHeader({
               borderRadius: 6,
               fontWeight: 600,
               fontSize: 12.5,
-              color: showLbs ? '#4F46E5' : '#94A3B8',
-              borderColor: showLbs ? '#C7D2FE' : '#CBD5E1',
+              color: showLbs ? (isDark ? '#A5B4FC' : '#4F46E5') : '#94A3B8',
+              borderColor: showLbs ? (isDark ? '#4338CA' : '#C7D2FE') : 'var(--sk-border-strong)',
             }}
           >
             {showLbs ? t('LBs Shown') : t('LBs Hidden')}
           </Button>
-          <span style={{ fontSize: 12, color: '#64748B', marginRight: 4 }}>
+          <span style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginRight: 4 }}>
             <DragOutlined style={{ marginRight: 4, color: '#0068FF' }} />
             {t('Drag items to move · Scroll wheel to Zoom · Drag SDN port to connect')}
           </span>
@@ -215,7 +215,7 @@ export default function TopologySubHeader({
               borderRadius: 6,
               fontWeight: 600,
               fontSize: 12.5,
-              color: '#0052CC',
+              color: isDark ? '#93C5FD' : '#0052CC',
               borderColor: '#93C5FD',
               background: isDark ? 'rgba(0, 104, 255, 0.18)' : '#EFF6FF',
             }}

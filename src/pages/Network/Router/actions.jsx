@@ -410,7 +410,7 @@ function SubnetPicker({ value, onChange, form, excludeSubnetIds }) {
         disabled: !(s.allocation_pools || []).length || excludeSubnetIds.includes(s.id),
         label: (
           <span>
-            {s.name || s.id} <span style={{ color: '#64748b' }}>({s.cidr})</span>{' '}
+            {s.name || s.id} <span style={{ color: 'var(--sk-text-tertiary)' }}>({s.cidr})</span>{' '}
             <span style={{ color: '#94a3b8', fontSize: 12 }}>{allocationPoolText(s.allocation_pools)}</span>
           </span>
         ),
@@ -518,7 +518,7 @@ export const disconnectSubnetAction = (bound) => ({
         search: `${s.name} ${s.cidr}`,
         label: (
           <span>
-            {s.name || s.id} <span style={{ color: '#64748b' }}>({s.cidr})</span>{' '}
+            {s.name || s.id} <span style={{ color: 'var(--sk-text-tertiary)' }}>({s.cidr})</span>{' '}
             <span style={{ color: '#94a3b8', fontSize: 12 }}>
               {t('Network')}: {network?.name || '-'} | {allocationPoolText(s.allocation_pools)}
             </span>

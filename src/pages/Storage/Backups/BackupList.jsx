@@ -169,7 +169,9 @@ const volumeStatusText = (status) => volumeStatus()[status] || status || '-';
 /** read-only form value (Form.Item injects `value`) */
 function LabelValue({ value }) {
   return (
-    <div style={{ padding: '6px 0', fontWeight: 600, color: '#0f172a', wordBreak: 'break-all' }}>{value || '-'}</div>
+    <div style={{ padding: '6px 0', fontWeight: 600, color: 'var(--sk-text)', wordBreak: 'break-all' }}>
+      {value || '-'}
+    </div>
   );
 }
 

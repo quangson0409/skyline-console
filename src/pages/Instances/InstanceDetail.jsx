@@ -114,11 +114,11 @@ function CopyableText({ text, display, style }) {
         style={{
           fontFamily: 'Consolas, Monaco, monospace',
           fontSize: 12,
-          color: '#0f172a',
-          backgroundColor: '#f1f5f9',
+          color: 'var(--sk-text)',
+          backgroundColor: 'var(--sk-surface-muted)',
           padding: '2px 6px',
           borderRadius: 4,
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--sk-border)',
         }}
       >
         {display || text}
@@ -474,11 +474,11 @@ export default function InstanceDetail() {
           <p>{t('Are you sure you want to delete this rule? The firewall rules will be updated immediately.')}</p>
           <div
             style={{
-              background: '#f8fafc',
+              background: 'var(--sk-surface-subtle)',
               padding: '10px 12px',
               borderRadius: 6,
               fontSize: 12,
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--sk-border)',
               marginTop: 8,
             }}
           >
@@ -777,7 +777,7 @@ export default function InstanceDetail() {
     return (
       <div style={{ textAlign: 'center', padding: '120px 0' }}>
         <Spin size="large" />
-        <div style={{ marginTop: 16, color: '#64748b', fontSize: 13 }}>
+        <div style={{ marginTop: 16, color: 'var(--sk-text-tertiary)', fontSize: 13 }}>
           {t('Loading OpenStack instance details...')}
         </div>
       </div>
@@ -823,7 +823,7 @@ export default function InstanceDetail() {
             {t('Instances')}
           </Button>
           <span style={{ color: '#cbd5e1' }}>/</span>
-          <span style={{ color: '#64748b', fontSize: 13, fontWeight: 500 }}>{instance.name}</span>
+          <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 13, fontWeight: 500 }}>{instance.name}</span>
         </Space>
 
         {/* Skyline Signature Header Banner */}
@@ -834,10 +834,10 @@ export default function InstanceDetail() {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 16,
-            background: '#ffffff',
+            background: 'var(--sk-surface)',
             padding: '18px 24px',
             borderRadius: 12,
-            border: '1px solid #e2e8f0',
+            border: '1px solid var(--sk-border)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
           }}
         >
@@ -884,7 +884,7 @@ export default function InstanceDetail() {
                   </Tag>
                 )}
               </div>
-              <Space style={{ fontSize: 12, color: '#64748b', marginTop: 6 }} size={16} wrap>
+              <Space style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 6 }} size={16} wrap>
                 <span>
                   ID: <CopyableText text={instance.id} display={`${instance.id.substring(0, 8)}...`} />
                 </span>
@@ -1046,7 +1046,7 @@ export default function InstanceDetail() {
         variant="borderless"
         style={{
           borderRadius: 12,
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--sk-border)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
         }}
       >
@@ -1081,10 +1081,10 @@ export default function InstanceDetail() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
-                                background: '#f8fafc',
+                                background: 'var(--sk-surface-subtle)',
                                 padding: '10px 14px',
                                 borderRadius: 6,
-                                border: '1px solid #e2e8f0',
+                                border: '1px solid var(--sk-border)',
                               }}
                             >
                               <Space size={12}>
@@ -1092,10 +1092,10 @@ export default function InstanceDetail() {
                                   {item.networkName}
                                 </Tag>
                                 <div>
-                                  <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                                  <div style={{ fontWeight: 600, color: 'var(--sk-text)' }}>
                                     IP: <CopyableText text={item.ip} />
                                   </div>
-                                  <div style={{ fontSize: 11, color: '#64748b' }}>
+                                  <div style={{ fontSize: 11, color: 'var(--sk-text-tertiary)' }}>
                                     MAC: <code>{item.mac}</code>
                                   </div>
                                 </div>
@@ -1333,7 +1333,11 @@ export default function InstanceDetail() {
                           <Button size="small" type="text" icon={<ReloadOutlined />} onClick={fetchServerDetail} />
                         </div>
                       }
-                      style={{ borderRadius: 8, borderColor: '#cbd5e1', background: '#fafbfc' }}
+                      style={{
+                        borderRadius: 8,
+                        borderColor: 'var(--sk-border-strong)',
+                        background: 'var(--sk-surface-subtle)',
+                      }}
                     >
                       <div style={{ textAlign: 'center', padding: '16px 12px' }}>
                         {/* 1. Connected Network Ports Node */}
@@ -1342,7 +1346,7 @@ export default function InstanceDetail() {
                             style={{
                               fontSize: 12,
                               fontWeight: 700,
-                              color: '#475569',
+                              color: 'var(--sk-text-secondary)',
                               marginBottom: 8,
                               textAlign: 'left',
                               display: 'flex',
@@ -1359,8 +1363,8 @@ export default function InstanceDetail() {
                             <div
                               key={idx}
                               style={{
-                                background: '#ffffff',
-                                border: '1px solid #e2e8f0',
+                                background: 'var(--sk-surface)',
+                                border: '1px solid var(--sk-border)',
                                 borderRadius: 8,
                                 padding: '8px 12px',
                                 textAlign: 'left',
@@ -1369,16 +1373,16 @@ export default function InstanceDetail() {
                               }}
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontWeight: 600, color: '#0f172a' }}>{net.networkName}</span>
+                                <span style={{ fontWeight: 600, color: 'var(--sk-text)' }}>{net.networkName}</span>
                                 <Tag color="green" style={{ margin: 0, fontSize: 10 }}>
                                   {net.portStatus}
                                 </Tag>
                               </div>
-                              <div style={{ fontSize: 12, color: '#334155', marginTop: 4 }}>
+                              <div style={{ fontSize: 12, color: 'var(--sk-text-3)', marginTop: 4 }}>
                                 IP: <code>{net.ip}</code>
                               </div>
                               {net.portId !== '-' && (
-                                <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                                <div style={{ fontSize: 11, color: 'var(--sk-text-tertiary)', marginTop: 2 }}>
                                   {t('Port')}:{' '}
                                   <CopyableText text={net.portId} display={`${net.portId.substring(0, 10)}...`} />
                                 </div>
@@ -1439,7 +1443,7 @@ export default function InstanceDetail() {
                             style={{
                               fontSize: 12,
                               fontWeight: 700,
-                              color: '#475569',
+                              color: 'var(--sk-text-secondary)',
                               marginBottom: 8,
                               display: 'flex',
                               alignItems: 'center',
@@ -1456,8 +1460,8 @@ export default function InstanceDetail() {
                               <div
                                 key={idx}
                                 style={{
-                                  background: '#ffffff',
-                                  border: '1px solid #e2e8f0',
+                                  background: 'var(--sk-surface)',
+                                  border: '1px solid var(--sk-border)',
                                   borderRadius: 8,
                                   padding: '10px 12px',
                                   fontSize: 12,
@@ -1473,7 +1477,7 @@ export default function InstanceDetail() {
                                     >
                                       {vol.isBootable ? t('Root Disk') : t('Data Disk')}
                                     </Tag>
-                                    <span style={{ fontWeight: 600, color: '#0f172a' }}>
+                                    <span style={{ fontWeight: 600, color: 'var(--sk-text)' }}>
                                       {vol.name || vol.volume_image_metadata?.image_name || 'volume-disk'}
                                     </span>
                                   </Space>
@@ -1487,7 +1491,7 @@ export default function InstanceDetail() {
                                     justifyContent: 'space-between',
                                     marginTop: 6,
                                     fontSize: 11,
-                                    color: '#64748b',
+                                    color: 'var(--sk-text-tertiary)',
                                   }}
                                 >
                                   <span>
@@ -1497,7 +1501,7 @@ export default function InstanceDetail() {
                                     {t('Device')}: <code>{vol.device || '/dev/vda'}</code>
                                   </span>
                                 </div>
-                                <div style={{ marginTop: 4, fontSize: 11, color: '#64748b' }}>
+                                <div style={{ marginTop: 4, fontSize: 11, color: 'var(--sk-text-tertiary)' }}>
                                   ID: <CopyableText text={vol.id} display={`${vol.id?.substring(0, 12)}...`} />
                                 </div>
                               </div>
@@ -1505,12 +1509,12 @@ export default function InstanceDetail() {
                           ) : (
                             <div
                               style={{
-                                background: '#ffffff',
-                                border: '1px solid #e2e8f0',
+                                background: 'var(--sk-surface)',
+                                border: '1px solid var(--sk-border)',
                                 borderRadius: 8,
                                 padding: 12,
                                 fontSize: 12,
-                                color: '#64748b',
+                                color: 'var(--sk-text-tertiary)',
                               }}
                             >
                               {t('Root disk (Ephemeral Storage)')}
@@ -1594,10 +1598,10 @@ export default function InstanceDetail() {
                       flexWrap: 'wrap',
                       gap: 12,
                       marginBottom: 16,
-                      background: '#f8fafc',
+                      background: 'var(--sk-surface-subtle)',
                       padding: '12px 16px',
                       borderRadius: 8,
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid var(--sk-border)',
                     }}
                   >
                     <div>
@@ -1605,7 +1609,7 @@ export default function InstanceDetail() {
                         style={{
                           fontWeight: 600,
                           fontSize: 14,
-                          color: '#0f172a',
+                          color: 'var(--sk-text)',
                           display: 'flex',
                           alignItems: 'center',
                           gap: 8,
@@ -1617,7 +1621,7 @@ export default function InstanceDetail() {
                           {securityGroups.length}
                         </Tag>
                       </div>
-                      <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: 'var(--sk-text-tertiary)', marginTop: 2 }}>
                         {t(
                           'Manage security groups, add/edit/delete firewall rules and apply them directly to this instance.'
                         )}
@@ -1707,17 +1711,17 @@ export default function InstanceDetail() {
                           >
                             <Space size={8} wrap>
                               <SafetyOutlined style={{ color: '#0068ff', fontSize: 16 }} />
-                              <span style={{ fontWeight: 700, fontSize: 15, color: '#0f172a' }}>{sg.name}</span>
+                              <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--sk-text)' }}>{sg.name}</span>
                               <Tag color="blue" style={{ fontWeight: 600 }}>
                                 {sg.rules?.length || 0} {t('Rules')}
                               </Tag>
                               {sg.description && (
-                                <span style={{ color: '#64748b', fontSize: 12, fontWeight: 400 }}>
+                                <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12, fontWeight: 400 }}>
                                   — {sg.description}
                                 </span>
                               )}
                               {sg.id && (
-                                <Space size={4} style={{ fontSize: 12, color: '#64748b' }}>
+                                <Space size={4} style={{ fontSize: 12, color: 'var(--sk-text-tertiary)' }}>
                                   <span>ID:</span>
                                   <CopyableText text={sg.id} display={`${sg.id.substring(0, 10)}...`} />
                                 </Space>
@@ -1783,7 +1787,7 @@ export default function InstanceDetail() {
                         style={{
                           marginBottom: 16,
                           borderRadius: 10,
-                          border: '1px solid #e2e8f0',
+                          border: '1px solid var(--sk-border)',
                           boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
                         }}
                       >
@@ -1842,9 +1846,9 @@ export default function InstanceDetail() {
                                   <code
                                     style={{
                                       fontSize: 12,
-                                      color: '#0f172a',
+                                      color: 'var(--sk-text)',
                                       fontWeight: 600,
-                                      background: '#f1f5f9',
+                                      background: 'var(--sk-surface-muted)',
                                       padding: '2px 6px',
                                       borderRadius: 4,
                                     }}
@@ -1861,11 +1865,11 @@ export default function InstanceDetail() {
                                   <code
                                     style={{
                                       fontSize: 12,
-                                      color: '#334155',
-                                      background: '#f8fafc',
+                                      color: 'var(--sk-text-3)',
+                                      background: 'var(--sk-surface-subtle)',
                                       padding: '2px 6px',
                                       borderRadius: 4,
-                                      border: '1px solid #e2e8f0',
+                                      border: '1px solid var(--sk-border)',
                                     }}
                                   >
                                     {rem}
@@ -1876,7 +1880,9 @@ export default function InstanceDetail() {
                                 title: t('Description'),
                                 dataIndex: 'description',
                                 key: 'description',
-                                render: (desc) => <span style={{ color: '#64748b', fontSize: 12 }}>{desc}</span>,
+                                render: (desc) => (
+                                  <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{desc}</span>
+                                ),
                               },
                               // legacy: rule actions only on project pages
                               ...(isAdminPage
@@ -1974,7 +1980,7 @@ export default function InstanceDetail() {
         destroyOnHidden
       >
         <div style={{ marginTop: 12 }}>
-          <p style={{ color: '#475569', fontSize: 13, marginBottom: 16 }}>
+          <p style={{ color: 'var(--sk-text-secondary)', fontSize: 13, marginBottom: 16 }}>
             {t('Select a security group in the project to attach to instance')} <b>{instance?.name}</b>:
           </p>
 
