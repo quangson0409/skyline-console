@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const get = vi.fn(() => Promise.resolve({}));
 const post = vi.fn(() => Promise.resolve({}));
 const patch = vi.fn(() => Promise.resolve({}));
 vi.mock('./client', () => ({
   default: {
+    get: (...args) => get(...args),
     post: (...args) => post(...args),
     patch: (...args) => patch(...args),
   },
@@ -24,6 +26,7 @@ const { watcherApi, cancelPlanState } = await import('./watcher');
 const BASE = '/openstack/regionone/watcher/v1';
 
 beforeEach(() => {
+  get.mockClear();
   post.mockClear();
   patch.mockClear();
   store.clear();
@@ -37,7 +40,19 @@ describe('watcher audit create microversion', () => {
     const [url, sent, config] = post.mock.calls[0];
     expect(url).toBe(`${BASE}/audits`);
     expect(sent).toEqual(body);
-    expect(config).toBeUndefined();
+    expect(config.headers['OpenStack-API-Version']).toBeUndefined();
+  });
+
+  it('asks every call for JSON (Watcher answers XML to the axios default Accept)', async () => {
+    await watcherApi.listAuditsDetail();
+    await watcherApi.createAudit({ audit_type: 'ONESHOT' });
+    await watcherApi.createAudit({ audit_type: 'CONTINUOUS', start_time: '2026-12-04T10:00:00' });
+    expect(get.mock.calls[0][1].headers.Accept).toBe('application/json');
+    expect(post.mock.calls[0][2].headers.Accept).toBe('application/json');
+    expect(post.mock.calls[1][2].headers).toEqual({
+      Accept: 'application/json',
+      'OpenStack-API-Version': 'infra-optim 1.1',
+    });
   });
 
   it('sends infra-optim 1.1 when start_time or end_time is set', async () => {
@@ -45,6 +60,37 @@ describe('watcher audit create microversion', () => {
     expect(post.mock.calls[0][2].headers['OpenStack-API-Version']).toBe('infra-optim 1.1');
     await watcherApi.createAudit({ audit_type: 'CONTINUOUS', interval: '3600', end_time: '2026-12-05T10:00:00' });
     expect(post.mock.calls[1][2].headers['OpenStack-API-Version']).toBe('infra-optim 1.1');
+  });
+});
+
+describe('watcher paging (max_limit 1000, top-level `next`)', () => {
+  it('pageActionPlans asks for one page, newest first, filtered by audit_uuid, as JSON', async () => {
+    get.mockResolvedValueOnce({
+      action_plans: [{ uuid: 'p1' }],
+      next: `http://x${BASE}/action_plans/detail?marker=p1`,
+    });
+    const res = await watcherApi.pageActionPlans({ limit: 20, marker: 'p0', audit_uuid: 'au-1' });
+    const [url, config] = get.mock.calls[0];
+    expect(url).toBe(`${BASE}/action_plans/detail`);
+    expect(config.params).toEqual({
+      limit: 20,
+      marker: 'p0',
+      sort_key: 'created_at',
+      sort_dir: 'desc',
+      audit_uuid: 'au-1',
+    });
+    expect(config.headers.Accept).toBe('application/json');
+    expect(res).toMatchObject({ items: [{ uuid: 'p1' }], hasNext: true, marker: 'p1' });
+  });
+
+  it('listAllActions follows `next` and filters by action_plan_uuid', async () => {
+    get
+      .mockResolvedValueOnce({ actions: [{ uuid: 'a1' }], next: `http://x${BASE}/actions/detail?limit=1&marker=a1` })
+      .mockResolvedValueOnce({ actions: [{ uuid: 'a2' }], next: null });
+    const res = await watcherApi.listAllActions({ action_plan_uuid: 'ap-1' });
+    expect(res.actions.map((a) => a.uuid)).toEqual(['a1', 'a2']);
+    expect(get.mock.calls[0][1].params).toEqual({ action_plan_uuid: 'ap-1' });
+    expect(get.mock.calls[1][1].params).toEqual({ action_plan_uuid: 'ap-1', marker: 'a1' });
   });
 });
 
@@ -65,11 +111,11 @@ describe('watcher cancel', () => {
   it('cancelActionPlan patches /state with the value matching the current state', async () => {
     await watcherApi.cancelActionPlan('ap-1', 'PENDING');
     await watcherApi.cancelActionPlan('ap-2', 'ONGOING');
-    expect(patch.mock.calls[0]).toEqual([
+    expect(patch.mock.calls[0].slice(0, 2)).toEqual([
       `${BASE}/action_plans/ap-1`,
       [{ op: 'replace', path: '/state', value: 'CANCELLED' }],
     ]);
-    expect(patch.mock.calls[1]).toEqual([
+    expect(patch.mock.calls[1].slice(0, 2)).toEqual([
       `${BASE}/action_plans/ap-2`,
       [{ op: 'replace', path: '/state', value: 'CANCELLING' }],
     ]);
@@ -77,7 +123,7 @@ describe('watcher cancel', () => {
 
   it('cancelAudit patches /state to CANCELLED', async () => {
     await watcherApi.cancelAudit('au-1');
-    expect(patch.mock.calls[0]).toEqual([
+    expect(patch.mock.calls[0].slice(0, 2)).toEqual([
       `${BASE}/audits/au-1`,
       [{ op: 'replace', path: '/state', value: 'CANCELLED' }],
     ]);

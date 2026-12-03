@@ -35,6 +35,19 @@ describe('getPage', () => {
     expect(await getPage('/volumes', { key: 'volumes' })).toMatchObject({ total: 42, hasNext: true, marker: 'a' });
   });
 
+  it('reads the watcher top-level `next` URL', async () => {
+    get.mockResolvedValueOnce({
+      action_plans: [{ uuid: 'p1' }],
+      next: 'http://x/v1/action_plans/detail?limit=1&sort_key=created_at&sort_dir=desc&marker=p1',
+    });
+    expect(await getPage('/action_plans/detail', { key: 'action_plans' })).toMatchObject({
+      hasNext: true,
+      marker: 'p1',
+    });
+    get.mockResolvedValueOnce({ action_plans: [{ uuid: 'p2' }], next: null });
+    expect((await getPage('/action_plans/detail', { key: 'action_plans' })).hasNext).toBe(false);
+  });
+
   it('reads designate links.next', async () => {
     get.mockResolvedValueOnce({
       zones: [{ id: 'z' }],

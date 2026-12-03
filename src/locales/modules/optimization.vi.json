@@ -80,5 +80,6 @@
   "Schema": "Lược đồ",
   "Related strategies": "Các chiến lược liên quan",
   "Strategies": "Chiến lược",
-  "Algorithms the Watcher Decision Engine uses to reach an optimization goal.": "Các thuật toán Watcher Decision Engine dùng để đạt mục tiêu tối ưu hóa."
+  "Algorithms the Watcher Decision Engine uses to reach an optimization goal.": "Các thuật toán Watcher Decision Engine dùng để đạt mục tiêu tối ưu hóa.",
+  "Parameters Spec": "Đặc tả tham số"
 }

@@ -8,7 +8,6 @@ import { JsonBlock } from '@/components/CodeBlock';
 import { formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { deleteAuditTemplateAction, launchAuditAction } from '../actions';
-import RelatedAudits from '../Audits/RelatedAudits';
 
 const fetchDetail = async (id) => {
   const item = await watcherApi.getAuditTemplate(id);
@@ -63,8 +62,6 @@ export default function AuditTemplateDetail() {
                 title={t('Template Configuration')}
                 column={{ xs: 1, sm: 2 }}
                 items={[
-                  { label: t('Goal Name'), value: d.goal_name },
-                  { label: t('Strategy Name'), value: d.strategy_name },
                   {
                     label: t('Default Parameters'),
                     value: d.extra_specs || d.parameters ? JSON.stringify(d.extra_specs || d.parameters, null, 2) : '-',
@@ -76,18 +73,13 @@ export default function AuditTemplateDetail() {
                 column={1}
                 items={[
                   {
-                    label: '',
+                    label: t('Scope'),
                     render: () => (hasContent(d.scope) ? <JsonBlock value={d.scope} /> : t('Whole cluster')),
                   },
                 ]}
               />
             </div>
           ),
-        },
-        {
-          key: 'audits',
-          label: t('Related audits'),
-          render: () => <RelatedAudits params={{ audit_template: d.uuid }} />,
         },
       ]}
     />

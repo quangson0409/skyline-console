@@ -319,7 +319,9 @@ export const goToActionPlanAction = (navigate) => ({
     const id = audit.uuid;
     let plans = [];
     try {
-      plans = (await watcherApi.listActionPlans({ audit: id }))?.action_plans || [];
+      plans =
+        (await watcherApi.listActionPlans({ audit_uuid: id, limit: 2, sort_key: 'created_at', sort_dir: 'desc' }))
+          ?.action_plans || [];
     } catch {
       plans = [];
     }

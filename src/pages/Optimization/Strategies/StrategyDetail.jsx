@@ -44,7 +44,7 @@ export default function StrategyDetail() {
               column={1}
               items={[
                 {
-                  label: '',
+                  label: t('Parameters Spec'),
                   render: () =>
                     hasSpec(d.parameters_spec) ? <JsonBlock value={d.parameters_spec} maxHeight={640} /> : '-',
                 },

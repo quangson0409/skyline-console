@@ -62,6 +62,10 @@ export const getPage = async (url, { key, params = {}, config = {} } = {}) => {
   } else if (res?.links && typeof res.links === 'object' && !Array.isArray(res.links) && 'self' in res.links) {
     hasNext = Boolean(res.links.next) && items.length > 0;
     marker = markerFromHref(res.links.next);
+  } else if (res && 'next' in res && (typeof res.next === 'string' || res.next === null)) {
+    // watcher: top-level `next` URL (null / empty on the last page)
+    hasNext = Boolean(res.next) && items.length > 0;
+    marker = markerFromHref(res.next);
   }
   return { items, total, hasNext, marker, raw: res };
 };

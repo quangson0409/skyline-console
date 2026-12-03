@@ -12,7 +12,6 @@ export const mapAudit = (item) => ({
   id: item.uuid,
   goal_name: item.goal_name || item.goal_uuid || item.goal || '-',
   strategy_name: item.strategy_name || item.strategy_uuid || item.strategy || '-',
-  template_name: item.audit_template_name || item.audit_template_uuid || '-',
 });
 
 export const fetchAudits = async (params) => {
@@ -39,19 +38,6 @@ export const auditColumns = () => {
       ),
     },
     textColumn(t('Name'), 'name'),
-    {
-      title: t('Template'),
-      dataIndex: 'audit_template_uuid',
-      key: 'audit_template_uuid',
-      render: (tplId, r) =>
-        tplId ? (
-          <Link to={`/optimization/audit-templates-admin/detail/${tplId}`}>
-            {r.template_name !== '-' ? r.template_name : String(tplId).slice(0, 8)}
-          </Link>
-        ) : (
-          '-'
-        ),
-    },
     {
       title: t('Type'),
       dataIndex: 'audit_type',

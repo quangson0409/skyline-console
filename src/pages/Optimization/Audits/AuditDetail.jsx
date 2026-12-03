@@ -16,7 +16,12 @@ const fetchAuditDetail = async (id) => {
   const item = await watcherApi.getAudit(id);
   let actionPlan = null;
   try {
-    const apList = await watcherApi.listActionPlans({ audit: id });
+    const apList = await watcherApi.listActionPlans({
+      audit_uuid: id,
+      limit: 1,
+      sort_key: 'created_at',
+      sort_dir: 'desc',
+    });
     actionPlan = apList?.action_plans?.[0] || null;
   } catch {
     // ignore
@@ -90,14 +95,16 @@ export default function AuditDetail() {
                         t('No action plan produced (Cluster optimal or Audit pending)')
                       ),
                   },
-                  { label: t('Auto Trigger'), value: d.auto_trigger ? t('Yes') : t('No') },
                 ]}
               />
               <DetailCard
                 title={t('Parameters')}
                 column={1}
                 items={[
-                  { label: '', render: () => (hasParams(d.parameters) ? <JsonBlock value={d.parameters} /> : '-') },
+                  {
+                    label: t('Parameters'),
+                    render: () => (hasParams(d.parameters) ? <JsonBlock value={d.parameters} /> : '-'),
+                  },
                 ]}
               />
             </div>
@@ -106,7 +113,7 @@ export default function AuditDetail() {
         {
           key: 'action-plans',
           label: t('Action Plans'),
-          render: () => <RelatedActionPlans params={{ audit: d.uuid }} />,
+          render: () => <RelatedActionPlans auditUuid={d.uuid} />,
         },
       ]}
     />

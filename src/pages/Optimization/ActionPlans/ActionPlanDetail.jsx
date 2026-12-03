@@ -19,7 +19,8 @@ import { efficacyRows } from '../payloads';
 const fetchActionPlanDetail = async (id) => {
   const [item, actionsRes] = await Promise.all([
     watcherApi.getActionPlan(id),
-    watcherApi.listActionsDetail({ action_plan: id }).catch(() => ({ actions: [] })),
+    // filter is `action_plan_uuid` (`action_plan=` answers 400); follows `next` past max_limit
+    watcherApi.listAllActions({ action_plan_uuid: id }).catch(() => ({ actions: [] })),
   ]);
   return {
     ...item,
