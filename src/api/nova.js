@@ -47,12 +47,18 @@ export const novaApi = {
     apiClient.post(`${novaV()}/servers/${id}/action`, { createImage: { name, metadata } }),
 
   // Attachments (Volumes & Network Interfaces)
+  // Compute microversion is required: a multiattach volume needs >= 2.60 (Nova falls back to 2.1 without it).
   attachVolume: (id, volumeId) =>
-    apiClient.post(`${novaV()}/servers/${id}/os-volume_attachments`, {
-      volumeAttachment: { volumeId },
-    }),
-  detachVolume: (id, volumeId) => apiClient.delete(`${novaV()}/servers/${id}/os-volume_attachments/${volumeId}`),
-  listAttachedVolumes: (id) => apiClient.get(`${novaV()}/servers/${id}/os-volume_attachments`),
+    apiClient.post(
+      `${novaV()}/servers/${id}/os-volume_attachments`,
+      {
+        volumeAttachment: { volumeId },
+      },
+      novaConf()
+    ),
+  detachVolume: (id, volumeId) =>
+    apiClient.delete(`${novaV()}/servers/${id}/os-volume_attachments/${volumeId}`, novaConf()),
+  listAttachedVolumes: (id) => apiClient.get(`${novaV()}/servers/${id}/os-volume_attachments`, novaConf()),
   attachInterface: (id, data) => apiClient.post(`${novaV()}/servers/${id}/os-interface`, { interfaceAttachment: data }),
   detachInterface: (id, portId) => apiClient.delete(`${novaV()}/servers/${id}/os-interface/${portId}`),
   listInterfaces: (id) => apiClient.get(`${novaV()}/servers/${id}/os-interface`),

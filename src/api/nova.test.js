@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const get = vi.fn(() => Promise.resolve({}));
+const post = vi.fn(() => Promise.resolve({}));
+const del = vi.fn(() => Promise.resolve({}));
 const region = { current: 'RegionOne' };
-vi.mock('./client', () => ({ default: { get: (...args) => get(...args) } }));
+vi.mock('./client', () => ({
+  default: {
+    get: (...args) => get(...args),
+    post: (...args) => post(...args),
+    delete: (...args) => del(...args),
+  },
+}));
 vi.mock('@/store/authStore', () => ({
   useAuthStore: { getState: () => ({ currentRegion: region.current }) },
 }));
@@ -33,5 +41,38 @@ describe('nova base path', () => {
     await novaApi.getServerDiagnostics('vm-1');
     expect(get.mock.calls[0][0]).toBe('/openstack/hn-dc2/nova/v2.1/servers/vm-1/diagnostics');
     expect(get.mock.calls[0][1].headers['Openstack-Api-Version']).toBe('compute 2.79');
+  });
+});
+
+// A multiattach volume needs compute >= 2.60; without the header Nova falls back to 2.1 and rejects it.
+describe('nova volume attachments send the compute microversion', () => {
+  beforeEach(() => {
+    get.mockClear();
+    post.mockClear();
+    del.mockClear();
+    store.clear();
+    store.set('skyline_endpoints', JSON.stringify({ nova: '/api/openstack/regionone/nova' }));
+  });
+
+  it('attachVolume keeps URL and payload, adds compute 2.79', async () => {
+    await novaApi.attachVolume('vm-1', 'vol-1');
+    const [url, body, config] = post.mock.calls[0];
+    expect(url).toBe('/openstack/regionone/nova/v2.1/servers/vm-1/os-volume_attachments');
+    expect(body).toEqual({ volumeAttachment: { volumeId: 'vol-1' } });
+    expect(config.headers['Openstack-Api-Version']).toBe('compute 2.79');
+  });
+
+  it('detachVolume adds compute 2.79', async () => {
+    await novaApi.detachVolume('vm-1', 'vol-1');
+    const [url, config] = del.mock.calls[0];
+    expect(url).toBe('/openstack/regionone/nova/v2.1/servers/vm-1/os-volume_attachments/vol-1');
+    expect(config.headers['Openstack-Api-Version']).toBe('compute 2.79');
+  });
+
+  it('listAttachedVolumes adds compute 2.79', async () => {
+    await novaApi.listAttachedVolumes('vm-1');
+    const [url, config] = get.mock.calls[0];
+    expect(url).toBe('/openstack/regionone/nova/v2.1/servers/vm-1/os-volume_attachments');
+    expect(config.headers['Openstack-Api-Version']).toBe('compute 2.79');
   });
 });
