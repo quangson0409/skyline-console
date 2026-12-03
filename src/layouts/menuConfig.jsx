@@ -686,6 +686,11 @@ export const getAdminMenu = (t = (s) => s) => [
         path: '/optimization/goals-admin',
         label: t('Goals & Strategies'),
       },
+      {
+        key: '/optimization/strategies-admin',
+        path: '/optimization/strategies-admin',
+        label: t('Strategies'),
+      },
     ],
   },
 ];

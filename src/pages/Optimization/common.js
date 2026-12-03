@@ -26,6 +26,7 @@ export const ACTION_PLAN_STATUS_MAP = () => ({
 export const AUDIT_TYPE_OPTIONS = () => [
   { label: t('One-shot (ONESHOT)'), value: 'ONESHOT' },
   { label: t('Continuous (CONTINUOUS)'), value: 'CONTINUOUS' },
+  { label: t('Event (EVENT)'), value: 'EVENT' },
 ];
 
 export const isAuditTransition = (item) => {
@@ -34,6 +35,13 @@ export const isAuditTransition = (item) => {
 };
 
 export const isActionPlanTransition = (item) => ['PENDING', 'ONGOING', 'CANCELLING'].includes(planState(item));
+
+/** Display-safe text: objects as JSON, empty as '-' (API values are not trusted to be strings) */
+export const txt = (v) =>
+  v === undefined || v === null || v === '' ? '-' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+
+/** Mutating actions target only the uuid returned by Watcher, never a route param */
+export const hasUuid = (item) => typeof item?.uuid === 'string' && item.uuid.length > 0;
 
 export function planState(item) {
   return String(item?.state || '').toUpperCase();
@@ -51,8 +59,8 @@ export const startActionPlanAction = () => ({
       'Watcher Applier will start executing the optimization plan (e.g., live migrating virtual machines between hypervisors). Do you want to proceed?'
     ),
   policy: 'action_plan:start',
-  allowed: (plan) => planState(plan) === 'RECOMMENDED',
-  onSubmit: (plan) => watcherApi.startActionPlan(plan.uuid || plan.id),
+  allowed: (plan) => hasUuid(plan) && planState(plan) === 'RECOMMENDED',
+  onSubmit: (plan) => watcherApi.startActionPlan(plan.uuid),
 });
 
 export const cancelActionPlanAction = () => ({
@@ -64,6 +72,7 @@ export const cancelActionPlanAction = () => ({
   isDanger: true,
   okText: t('Cancel Plan'),
   policy: 'action_plan:update',
-  allowed: (plan) => ['PENDING', 'ONGOING'].includes(planState(plan)),
-  onSubmit: (plan) => watcherApi.cancelActionPlan(plan.uuid || plan.id),
+  allowed: (plan) => hasUuid(plan) && ['PENDING', 'ONGOING'].includes(planState(plan)),
+  // B2: PENDING -> CANCELLED, ONGOING -> CANCELLING (watcherclient.cancel)
+  onSubmit: (plan) => watcherApi.cancelActionPlan(plan.uuid, planState(plan)),
 });

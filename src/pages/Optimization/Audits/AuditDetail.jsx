@@ -1,13 +1,16 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Button, Tag } from 'antd';
 import { ExportOutlined } from '@ant-design/icons';
 import { watcherApi } from '@/api/watcher';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
+import { JsonBlock } from '@/components/CodeBlock';
 import { formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { AUDIT_STATUS_MAP } from '../common';
+import { AUDIT_STATUS_MAP, isAuditTransition } from '../common';
+import { cancelAuditAction, deleteAuditAction, goToActionPlanAction } from '../actions';
+import RelatedActionPlans from '../ActionPlans/RelatedActionPlans';
 
 const fetchAuditDetail = async (id) => {
   const item = await watcherApi.getAudit(id);
@@ -20,13 +23,16 @@ const fetchAuditDetail = async (id) => {
   }
   return {
     ...item,
-    id: item.uuid,
+    id: item.uuid || id,
     actionPlan,
   };
 };
 
+const hasParams = (p) => p && typeof p === 'object' && Object.keys(p).length > 0;
+
 export default function AuditDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const statusMap = AUDIT_STATUS_MAP();
 
   return (
@@ -34,8 +40,14 @@ export default function AuditDetail() {
       breadcrumb={[t('Optimization'), { title: t('Audits'), path: '/optimization/audits-admin' }]}
       backPath="/optimization/audits-admin"
       fetch={() => fetchAuditDetail(id)}
+      isTransition={isAuditTransition}
+      actions={() => ({
+        firstAction: goToActionPlanAction(navigate),
+        moreActions: [{ action: cancelAuditAction() }, { action: deleteAuditAction() }],
+      })}
       info={(d) => [
         { label: t('UUID'), value: d.uuid, copyable: true },
+        { label: t('Name'), value: d.name || '-' },
         {
           label: t('Status'),
           value: d.state,
@@ -45,8 +57,12 @@ export default function AuditDetail() {
           },
         },
         { label: t('Type'), value: d.audit_type },
+        { label: t('Interval'), value: d.interval || '-' },
         { label: t('Goal'), value: d.goal_name || d.goal_uuid || '-' },
         { label: t('Strategy'), value: d.strategy_name || d.strategy_uuid || '-' },
+        { label: t('Auto Trigger'), value: d.auto_trigger ? t('Yes') : t('No') },
+        { label: t('Start Time'), value: d.start_time ? formatTime(d.start_time) : '-' },
+        { label: t('End Time'), value: d.end_time ? formatTime(d.end_time) : '-' },
         { label: t('Created At'), value: formatTime(d.created_at) },
         { label: t('Updated At'), value: formatTime(d.updated_at) },
       ]}
@@ -67,7 +83,7 @@ export default function AuditDetail() {
                       d.actionPlan ? (
                         <Link to={`/optimization/action-plans-admin/detail/${apId}`}>
                           <Button type="primary" size="small" icon={<ExportOutlined />}>
-                            {t('View Action Plan')} ({apId.slice(0, 8)})
+                            {t('View Action Plan')} ({String(apId).slice(0, 8)})
                           </Button>
                         </Link>
                       ) : (
@@ -75,14 +91,22 @@ export default function AuditDetail() {
                       ),
                   },
                   { label: t('Auto Trigger'), value: d.auto_trigger ? t('Yes') : t('No') },
-                  {
-                    label: t('Parameters'),
-                    value: d.parameters ? JSON.stringify(d.parameters, null, 2) : '-',
-                  },
+                ]}
+              />
+              <DetailCard
+                title={t('Parameters')}
+                column={1}
+                items={[
+                  { label: '', render: () => (hasParams(d.parameters) ? <JsonBlock value={d.parameters} /> : '-') },
                 ]}
               />
             </div>
           ),
+        },
+        {
+          key: 'action-plans',
+          label: t('Action Plans'),
+          render: () => <RelatedActionPlans params={{ audit: d.uuid }} />,
         },
       ]}
     />

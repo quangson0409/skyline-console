@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Tabs, Tag } from 'antd';
+import { Link } from 'react-router-dom';
 import { watcherApi } from '@/api/watcher';
 import ResourcePage from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
@@ -30,7 +31,9 @@ export default function GoalList() {
   return (
     <div style={{ padding: '0 4px' }}>
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{t('Optimization Goals & Strategies')}</h2>
+        <h1 className="page-title" style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>
+          {t('Optimization Goals & Strategies')}
+        </h1>
         <p style={{ margin: '4px 0 0', color: 'var(--sk-text-tertiary)' }}>
           {t('Explore supported optimization algorithms and target goals provided by the Watcher Decision Engine.')}
         </p>
@@ -52,10 +55,12 @@ export default function GoalList() {
                     title: t('Goal Name'),
                     dataIndex: 'name',
                     key: 'name',
-                    render: (n) => (
-                      <Tag color="blue" style={{ fontWeight: 600 }}>
-                        {n}
-                      </Tag>
+                    render: (n, r) => (
+                      <Link to={`/optimization/goals-admin/detail/${r.uuid || r.name}`}>
+                        <Tag color="blue" style={{ fontWeight: 600 }}>
+                          {n}
+                        </Tag>
+                      </Link>
                     ),
                   },
                   {
@@ -86,10 +91,12 @@ export default function GoalList() {
                     title: t('Strategy Name'),
                     dataIndex: 'name',
                     key: 'name',
-                    render: (n) => (
-                      <Tag color="cyan" style={{ fontWeight: 600 }}>
-                        {n}
-                      </Tag>
+                    render: (n, r) => (
+                      <Link to={`/optimization/strategies-admin/detail/${r.uuid || r.name}`}>
+                        <Tag color="cyan" style={{ fontWeight: 600 }}>
+                          {n}
+                        </Tag>
+                      </Link>
                     ),
                   },
                   {

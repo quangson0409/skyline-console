@@ -36,6 +36,9 @@ const AuditDetail = lazy(() => import('@/pages/Optimization/Audits/AuditDetail')
 const ActionPlanList = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanList'));
 const ActionPlanDetail = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanDetail'));
 const GoalList = lazy(() => import('@/pages/Optimization/Goals/GoalList'));
+const GoalDetail = lazy(() => import('@/pages/Optimization/Goals/GoalDetail'));
+const StrategyList = lazy(() => import('@/pages/Optimization/Strategies/StrategyList'));
+const StrategyDetail = lazy(() => import('@/pages/Optimization/Strategies/StrategyDetail'));
 
 export default [
   { path: 'ha/segments-admin', component: SegmentList },
@@ -75,4 +78,7 @@ export default [
   { path: 'optimization/action-plans-admin', component: ActionPlanList },
   { path: 'optimization/action-plans-admin/detail/:id', component: ActionPlanDetail },
   { path: 'optimization/goals-admin', component: GoalList },
+  { path: 'optimization/goals-admin/detail/:id', component: GoalDetail },
+  { path: 'optimization/strategies-admin', component: StrategyList },
+  { path: 'optimization/strategies-admin/detail/:id', component: StrategyDetail },
 ];
