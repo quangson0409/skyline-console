@@ -566,7 +566,8 @@ export function buildConfigActions(isAdminPage = false) {
     adminOnly: true,
     policy: 'os_compute_api:os-evacuate',
     width: 800,
-    allowed: (item) => item.status?.toLowerCase() !== 'build' && isNotDeleting(item) && !isIronicInstance(item),
+    allowed: (item) =>
+      !!item.host && item.status?.toLowerCase() !== 'build' && isNotDeleting(item) && !isIronicInstance(item),
     getFormItems: async (item) => {
       const res = await novaApi.listServicesV({ binary: 'nova-compute' });
       const services = res?.services || [];
