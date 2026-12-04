@@ -1234,6 +1234,9 @@ export default function InstanceDetail() {
                             <span style={{ color: '#94a3b8' }}>{t('None')}</span>
                           )}
                         </Descriptions.Item>
+                        <Descriptions.Item label={t('Config Drive')}>
+                          {instance.configDrive ? t('Yes') : t('No')}
+                        </Descriptions.Item>
                         {!ironic && (
                           <Descriptions.Item label={t('Server Group')} span={2}>
                             {serverGroup ? (

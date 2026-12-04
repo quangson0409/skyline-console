@@ -151,5 +151,8 @@
   "Let the scheduler choose": "Để bộ lập lịch tự chọn",
   "The compute host is up; use Migrate instead": "Host compute đang hoạt động; hãy dùng Di chuyển",
   "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.": "Sơ tán sẽ dựng lại máy ảo trên host khác. Chỉ dùng khi host compute của nó đã ngừng hoạt động.",
-  "Instance will be rebuilt on the new host and left in SHUTOFF state": "Máy ảo sẽ được dựng lại trên host mới và ở trạng thái SHUTOFF"
+  "Instance will be rebuilt on the new host and left in SHUTOFF state": "Máy ảo sẽ được dựng lại trên host mới và ở trạng thái SHUTOFF",
+  "Config Drive": "Config Drive",
+  "Enable config drive": "Bật config drive",
+  "Exposes metadata and user data as a read-only disk, for images without a metadata service": "Đưa metadata và user data vào máy ảo dưới dạng ổ đĩa chỉ đọc, dùng cho image không có metadata service"
 }
