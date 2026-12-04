@@ -98,6 +98,13 @@ every review item the lab supports can be run from the console.
   a Geneve network, boot a `cirros` VM on each, record the result (ACTIVE or `NoValidHost`), then delete everything.
   Only the warning text depends on the result; the feature ships as full create/edit/delete either way, since the
   review asks for QoS tests (my call).
+- **Lab check result (2026-12-04):** both ports got a Placement `resource_request` (`NET_BW_EGR_KILOBIT_PER_SEC:
+  10240`; the flat port requires `CUSTOM_PHYSNET_PHYSNET1`, the Geneve port `CUSTOM_NETWORK_TUNNEL_PROVIDER`). Both
+  VMs went to `ERROR` with `No valid host was found.` All test resources were deleted.
+- **Final warning text** (create/edit forms and policy detail):
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute
+  hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on
+  flat/VLAN networks."
 
 ## Approaches considered
 
