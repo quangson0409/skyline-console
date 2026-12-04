@@ -21,9 +21,16 @@ export const findEgressRule = (item) =>
   rulesOf(item).find((r) => r.type === 'bandwidth_limit' && r.direction === 'egress');
 export const findIngressRule = (item) =>
   rulesOf(item).find((r) => r.type === 'bandwidth_limit' && r.direction === 'ingress');
+export const hasBandwidthRule = (item, direction) =>
+  rulesOf(item).some((r) => r.type === 'bandwidth_limit' && r.direction === direction);
 export const findDscpRule = (item) => rulesOf(item).find((r) => r.type === 'dscp_marking');
 
 export const getRuleValue = (rule = {}) => {
+  if (rule.type === 'minimum_bandwidth') {
+    return `${t('Minimum Bandwidth')} ${t(rule.direction === 'ingress' ? 'Ingress' : 'Egress')}: ${
+      rule.min_kbps / 1024
+    } Mbps`;
+  }
   if (rule.direction === 'egress') {
     return `${t('Egress')}: ${t('Max Bandwidth')}: ${rule.max_kbps / 1024} Mbps; ${t('Max Burst')}: ${
       rule.max_burst_kbps / 1024
@@ -300,9 +307,8 @@ export const createBandwidthLimitRuleAction = () => ({
   policy: 'create_policy_bandwidth_limit_rule',
   title: t('Create Bandwidth Limit Rule'),
   allowed: (item) => {
-    const rules = rulesOf(item);
-    const hasIngress = rules.some((i) => i.direction === 'ingress');
-    const hasEgress = rules.some((i) => i.direction === 'egress');
+    const hasIngress = hasBandwidthRule(item, 'ingress');
+    const hasEgress = hasBandwidthRule(item, 'egress');
     return !(hasIngress && hasEgress);
   },
   getDefaultValues: () => ({ max_kbps: 1, max_burst_kbps: 1, direction: 'egress' }),
@@ -339,7 +345,7 @@ const editBandwidthRuleAction = ({ direction }) => {
     type: 'modal',
     policy: 'update_policy_bandwidth_limit_rule',
     title: isEgress ? t('Edit Bandwidth Egress Limit Rule') : t('Edit Bandwidth Ingress Limit Rule'),
-    allowed: (item) => rulesOf(item).some((i) => i.direction === direction),
+    allowed: (item) => hasBandwidthRule(item, direction),
     getDefaultValues: (item) => {
       const { max_kbps, max_burst_kbps } = find(item) || {};
       return { max_kbps: max_kbps / 1024, max_burst_kbps: max_burst_kbps / 1024 };
@@ -371,7 +377,7 @@ const deleteBandwidthRuleAction = ({ direction }) => {
     title: isEgress ? t('Delete Bandwidth Egress Rules') : t('Delete Bandwidth Ingress Rules'),
     actionName: isEgress ? t('delete bandwidth egress rules') : t('delete bandwidth ingress rules'),
     isDanger: true,
-    allowed: (item) => rulesOf(item).some((i) => i.direction === direction),
+    allowed: (item) => hasBandwidthRule(item, direction),
     onSubmit: (item) => neutronApi.deleteBandwidthLimitRule(item.id, (find(item) || {}).id),
   };
 };
