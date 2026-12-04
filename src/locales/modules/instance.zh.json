@@ -163,6 +163,5 @@
   "Let the scheduler choose": "由调度器选择",
   "The compute host is up; use Migrate instead": "计算主机正在运行；请使用迁移",
   "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.": "疏散会在另一台主机上重建实例，仅在其计算主机宕机时使用。",
-  "Instance will be rebuilt on the new host and left in SHUTOFF state": "实例将在新主机上重建，并处于 SHUTOFF 状态",
-  "Evacuation started": "已开始疏散"
+  "Instance will be rebuilt on the new host and left in SHUTOFF state": "实例将在新主机上重建，并处于 SHUTOFF 状态"
 }

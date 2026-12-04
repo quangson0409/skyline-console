@@ -3,6 +3,7 @@
  * Edit, Delete (SoftDelete), DeleteIronic, ModifyTags, Migrate, LiveMigrate.
  */
 import React from 'react';
+import { message } from 'antd';
 import { t } from '@/core/i18n';
 import { novaApi } from '@/api/nova';
 import { useAuthStore } from '@/store/authStore';
@@ -596,15 +597,16 @@ export function buildConfigActions(isAdminPage = false) {
       current: item?.host || '-',
       host: '',
       adminPass: '',
-      __blocked: !!evacuateState.get(item?.id)?.blocked,
     }),
     onSubmit: async (values, item) => {
-      // validateFields only returns registered fields, so also check the state recorded when the form opened
-      if (values.__blocked || evacuateState.get(item.id)?.blocked) throw new Error(evacuateBlocked());
+      // validateFields only returns registered fields, so read the state recorded when the form opened
+      const blocked = evacuateState.get(item.id)?.blocked;
+      evacuateState.delete(item.id);
+      if (blocked) throw new Error(evacuateBlocked());
       const { microversionUsed } = await submitEvacuate(novaApi, item.id, values);
-      return microversionUsed === '2.95'
-        ? t('Instance will be rebuilt on the new host and left in SHUTOFF state')
-        : t('Evacuation started');
+      if (microversionUsed === '2.95') {
+        message.info(t('Instance will be rebuilt on the new host and left in SHUTOFF state'));
+      }
     },
   });
 

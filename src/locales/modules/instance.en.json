@@ -35,6 +35,5 @@
   "Let the scheduler choose": "Let the scheduler choose",
   "The compute host is up; use Migrate instead": "The compute host is up; use Migrate instead",
   "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.": "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.",
-  "Instance will be rebuilt on the new host and left in SHUTOFF state": "Instance will be rebuilt on the new host and left in SHUTOFF state",
-  "Evacuation started": "Evacuation started"
+  "Instance will be rebuilt on the new host and left in SHUTOFF state": "Instance will be rebuilt on the new host and left in SHUTOFF state"
 }
