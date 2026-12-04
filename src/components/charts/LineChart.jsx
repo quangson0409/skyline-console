@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Empty, theme } from 'antd';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import { formatFullTime, formatTick } from './format';
@@ -14,19 +14,20 @@ export const useSeriesColors = () => {
   return currentTheme === THEMES.DARK ? SERIES_DARK : SERIES_LIGHT;
 };
 
+// Callback ref: a chart first renders its empty state without the measured element, so the element can appear
+// later; measuring only on mount left width 0 and drew a 120px chart with overlapping ticks.
 export const useWidth = () => {
-  const ref = useRef(null);
+  const [el, setEl] = useState(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
-    const el = ref.current;
     if (!el) return undefined;
     setWidth(el.clientWidth);
     if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  return [ref, width];
+  }, [el]);
+  return [setEl, width];
 };
 
 export const niceMax = (v) => {

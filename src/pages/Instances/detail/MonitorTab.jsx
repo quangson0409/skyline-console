@@ -123,12 +123,21 @@ const promToSnapshots = (results, ports, addresses, instantT = null) => {
   };
   Object.entries(results).forEach(([key, list]) => {
     list.forEach((r, i) => {
-      const samples = Array.isArray(r.values) ? r.values : Array.isArray(r.value) ? [r.value] : [];
+      // Prometheus puts a matrix under `values`; the Skyline query_range proxy returns the same [ts, v] pairs under
+      // `value`, so a nested array there is a range result, and a flat [ts, v] is an instant sample.
+      const isRange = Array.isArray(r.values) || (Array.isArray(r.value) && Array.isArray(r.value[0]));
+      const samples = Array.isArray(r.values)
+        ? r.values
+        : Array.isArray(r.value)
+          ? isRange
+            ? r.value
+            : [r.value]
+          : [];
       const device = r.metric?.target_device || '';
       samples.forEach(([x, raw]) => {
         const y = parseFloat(raw);
         if (!Number.isFinite(y)) return;
-        const s = snap(instantT !== null && !Array.isArray(r.values) ? instantT : Number(x));
+        const s = snap(instantT !== null && !isRange ? instantT : Number(x));
         if (key === 'cpuPercent') s.cpuPercent = Math.min(100, Math.max(0, y));
         else if (MEM_KEYS.includes(key)) s.mem[key] = y;
         else if (DISK_FIELDS[key]) {
