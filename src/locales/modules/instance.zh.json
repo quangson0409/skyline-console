@@ -158,5 +158,13 @@
   "Write": "写",
   "Live (5 s) is not available; showing 60 s data": "实时数据（5 秒）不可用；正在显示 60 秒数据",
   "VM is not running": "虚拟机未运行",
-  "Failed to load monitoring data": "加载监控数据失败"
+  "Failed to load monitoring data": "加载监控数据失败",
+  "Evacuate": "疏散",
+  "Let the scheduler choose": "由调度器选择",
+  "The compute host is up; use Migrate instead": "计算主机正在运行；请使用迁移",
+  "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.": "疏散会在另一台主机上重建实例，仅在其计算主机宕机时使用。",
+  "Instance will be rebuilt on the new host and left in SHUTOFF state": "实例将在新主机上重建，并处于 SHUTOFF 状态",
+  "Config Drive": "Config Drive",
+  "Enable config drive": "启用 Config Drive",
+  "Exposes metadata and user data as a read-only disk, for images without a metadata service": "将元数据和用户数据以只读磁盘形式提供，适用于没有元数据服务的镜像"
 }

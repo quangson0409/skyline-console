@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Form, Input, theme } from 'antd';
+import { Button, Checkbox, Form, Input, theme } from 'antd';
 import { DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons';
 import { novaApi } from '@/api/nova';
 import { currentProjectId } from '@/api/endpoints';
@@ -51,6 +51,7 @@ export const getSystemDefaults = ({ context = {}, presets = {}, ironic = false }
   const data = {
     loginType: context.loginType || (windows ? loginTypes[1] : loginTypes[0]),
     more: false,
+    configDrive: false,
     username: (sourceInfo && sourceInfo.os_admin_user) || context.username || '',
   };
   if (!ironic) {
@@ -381,6 +382,16 @@ export default function SystemStep({ form, context, updateContext, presets = {},
             </Form.Item>
           ) : null}
         </>
+      ) : null}
+      {ironic || more ? (
+        <Form.Item
+          name="configDrive"
+          valuePropName="checked"
+          label={t('Config Drive')}
+          extra={t('Exposes metadata and user data as a read-only disk, for images without a metadata service')}
+        >
+          <Checkbox>{t('Enable config drive')}</Checkbox>
+        </Form.Item>
       ) : null}
       {actionModal}
       <style>{`.instance-create-wizard .ant-form-item-extra { color: ${token.colorTextTertiary}; }`}</style>

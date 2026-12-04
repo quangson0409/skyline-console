@@ -76,3 +76,21 @@ describe('nova volume attachments send the compute microversion', () => {
     expect(config.headers['Openstack-Api-Version']).toBe('compute 2.79');
   });
 });
+
+describe('evacuateServer', () => {
+  it('posts evacuate with microversion 2.95 headers', async () => {
+    await novaApi.evacuateServer('srv-1', { host: 'lab-compute-01' });
+    const [url, body, conf] = post.mock.calls.at(-1);
+    expect(url).toMatch(/\/servers\/srv-1\/action$/);
+    expect(body).toEqual({ evacuate: { host: 'lab-compute-01' } });
+    expect(conf.headers['OpenStack-API-Version']).toBe('compute 2.95');
+    expect(conf.headers['X-OpenStack-Nova-API-Version']).toBe('2.95');
+    expect(Object.keys(conf.headers).filter((k) => /^openstack-api-version$/i.test(k))).toHaveLength(1);
+  });
+
+  it('null microversion keeps default headers', async () => {
+    await novaApi.evacuateServer('srv-1', {}, null);
+    const conf = post.mock.calls.at(-1)[2];
+    expect(conf.headers['Openstack-Api-Version']).toBe('compute 2.79');
+  });
+});

@@ -369,6 +369,7 @@ export const normalizeServer = (srv = {}, { imageMap = {}, projectMap = {} } = {
     zone: srv['OS-EXT-AZ:availability_zone'] || '',
     key_name: srv.key_name || '',
     keyName: srv.key_name || '-',
+    configDrive: srv.config_drive === true || String(srv.config_drive).toLowerCase() === 'true',
     security_groups: Array.isArray(srv.security_groups) ? srv.security_groups : [],
     volumes_attached: Array.isArray(srv['os-extended-volumes:volumes_attached'])
       ? srv['os-extended-volumes:volumes_attached']

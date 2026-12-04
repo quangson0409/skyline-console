@@ -557,6 +557,9 @@ export const buildServerBody = (values, { enableCinder = true } = {}) => {
   } else if (isWindowsImage(values) && userData) {
     server.user_data = btoa(userData);
   }
+  if (values.configDrive) {
+    server.config_drive = true;
+  }
   const body = { server };
   if (serverGroup && serverGroup.selectedRowKeys?.length > 0) {
     body['OS-SCH-HNT:scheduler_hints'] = { group: serverGroup.selectedRowKeys[0] };
@@ -617,6 +620,9 @@ export const buildIronicBody = (values) => {
     server.user_data = btoa(getUserData(server.adminPass, userData, username || 'root'));
   } else if (isWindowsImage(values) && userData) {
     server.user_data = btoa(userData);
+  }
+  if (values.configDrive) {
+    server.config_drive = true;
   }
   return { body: { server } };
 };
