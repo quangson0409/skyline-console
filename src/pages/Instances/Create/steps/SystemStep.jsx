@@ -381,17 +381,17 @@ export default function SystemStep({ form, context, updateContext, presets = {},
               <TextareaFromFile rows={8} />
             </Form.Item>
           ) : null}
-          {more ? (
-            <Form.Item
-              name="configDrive"
-              valuePropName="checked"
-              label={t('Config Drive')}
-              extra={t('Exposes metadata and user data as a read-only disk, for images without a metadata service')}
-            >
-              <Checkbox>{t('Enable config drive')}</Checkbox>
-            </Form.Item>
-          ) : null}
         </>
+      ) : null}
+      {ironic || more ? (
+        <Form.Item
+          name="configDrive"
+          valuePropName="checked"
+          label={t('Config Drive')}
+          extra={t('Exposes metadata and user data as a read-only disk, for images without a metadata service')}
+        >
+          <Checkbox>{t('Enable config drive')}</Checkbox>
+        </Form.Item>
       ) : null}
       {actionModal}
       <style>{`.instance-create-wizard .ant-form-item-extra { color: ${token.colorTextTertiary}; }`}</style>
