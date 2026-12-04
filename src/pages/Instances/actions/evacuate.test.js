@@ -38,4 +38,27 @@ describe('evacuate helpers', () => {
     await expect(submitEvacuate(api, 'srv', {})).rejects.toBeTruthy();
     expect(api.evacuateServer).toHaveBeenCalledTimes(1);
   });
+  it('retries once at default version on a 400 that mentions version', async () => {
+    const api = {
+      evacuateServer: vi
+        .fn()
+        .mockRejectedValueOnce({
+          response: {
+            status: 400,
+            data: { badRequest: { message: 'Invalid microversion: Version 2.95 is not supported' } },
+          },
+        })
+        .mockResolvedValueOnce({}),
+    };
+    await expect(submitEvacuate(api, 'srv', {})).resolves.toEqual({ microversionUsed: 'default' });
+    expect(api.evacuateServer).toHaveBeenCalledTimes(2);
+    expect(api.evacuateServer.mock.calls[1][2]).toBeNull();
+  });
+  it('does not retry on a 400 without version', async () => {
+    const api = {
+      evacuateServer: vi.fn().mockRejectedValue({ response: { status: 400, data: { message: 'bad host' } } }),
+    };
+    await expect(submitEvacuate(api, 'srv', {})).rejects.toBeTruthy();
+    expect(api.evacuateServer).toHaveBeenCalledTimes(1);
+  });
 });
