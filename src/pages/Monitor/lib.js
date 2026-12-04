@@ -2,6 +2,7 @@ import { monitorApi } from '@/api/monitor';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
 import { getErrorMessage } from '@/hooks/useResource';
+import { resultOf } from '@/components/charts/format';
 
 /**
  * Prometheus helpers for the Monitor Center - port of legacy
@@ -270,8 +271,7 @@ export function fetchMetric(metricKey, { requestType = 'current', params = {}, r
   );
 }
 
-/** Safe accessor for `data.result` of a prometheus response */
-export const resultOf = (res) => (Array.isArray(res?.data?.result) ? res.data.result : []);
+export { resultOf };
 
 /* ------------------------------------------------------------------ */
 /* Data handling (legacy utils/dataHandler.js)                         */
@@ -420,21 +420,7 @@ export const getIntervals = (range) => {
   return dict[idx];
 };
 
-const pad = (n) => String(n).padStart(2, '0');
-/** x axis label for a unix-seconds timestamp, depending on the range span (legacy getXScale) */
-export const formatTick = (sec, spanMs) => {
-  const d = new Date(Number(sec) * 1000);
-  if (spanMs > 24 * HOUR)
-    return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-};
-
-export const formatFullTime = (sec) => {
-  const d = new Date(Number(sec) * 1000);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(
-    d.getSeconds()
-  )}`;
-};
+export { formatTick, formatFullTime } from '@/components/charts/format';
 
 /* ------------------------------------------------------------------ */
 /* Node lists (legacy utils/fetchNodes.js)                             */

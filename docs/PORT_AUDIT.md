@@ -367,6 +367,17 @@ Files:
   - No mock data.
   - Time presets, custom range, interval, node select and chart expand are present.
 - **Limited:** `NeutronAgentDetail.jsx` Add Network / Add Router use `Promise.allSettled`, so a failure still shows a success toast.
+- **Instance Monitor tab (new, 2026-12-04):** `src/pages/Instances/detail/MonitorTab.jsx`, live data from Nova
+  diagnostics, history from Prometheus. Spec: `docs/superpowers/specs/2026-12-04-vm-live-monitor-design.md`.
+  - **Known risk, pre-existing, not fixed (security).** The Skyline Prometheus proxy filters results for non-admins
+    only by the `project_id` label of each series. A user can send their own PromQL with `label_replace` to stamp
+    their `project_id` onto another project's series and read that VM's performance metrics. The console never
+    builds PromQL from typed text (only a validated instance UUID), but the proxy accepts any query. A fix needs a
+    query-checking proxy in front of `/query` and `/query_range`; it is a separate task.
+  - **Known gap: Packet Probe fallback query.** `src/pages/Network/Topology/PacketProbeModal.jsx:154-157` filters
+    libvirt metrics by `instance_id`, which those series do not carry, and has no `job="libvirt_exporter"` filter.
+    Every exporter is scraped by two jobs, so it returns nothing or doubled values. Point it at the shared builder
+    in `src/utils/vmPromql.js` (`vmQueries`), which filters the job and joins `libvirt_domain_openstack_info`.
 
 **Not verified live:** all admin pages (robin has no system role).
 

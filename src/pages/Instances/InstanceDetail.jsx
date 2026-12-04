@@ -81,6 +81,7 @@ import {
   ConsoleTab,
   AddButton,
 } from '@/pages/Instances/detail/tabs';
+import MonitorTab from '@/pages/Instances/detail/MonitorTab';
 
 /** legacy tab keys (?tab=) and the keys used by the previous version of this page */
 const TAB_ALIASES = {
@@ -1954,6 +1955,11 @@ export default function InstanceDetail() {
               key: 'console',
               label: t('Console'),
               children: activeTab === 'console' ? <ConsoleTab item={actionItem} /> : null,
+            },
+            !ironic && {
+              key: 'monitor',
+              label: t('Monitor'),
+              children: activeTab === 'monitor' ? <MonitorTab item={actionItem} ports={ports} /> : null,
             },
           ].filter(Boolean)}
         />
