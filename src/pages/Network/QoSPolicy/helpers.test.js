@@ -114,3 +114,16 @@ describe('minimum bandwidth rule actions', () => {
     expect(neutronApi.deleteMinimumBandwidthRule).toHaveBeenCalledWith('p', 'r1');
   });
 });
+
+describe('loadQosCapabilities retry', () => {
+  it('does not cache a failed load', async () => {
+    neutronApi.listQosRuleTypes.mockRejectedValueOnce(new Error('boom'));
+    neutronApi.listExtensions.mockResolvedValueOnce({ extensions: [] });
+    const failed = await loadQosCapabilities(true);
+    expect(failed.minBandwidth).toBe(false);
+    neutronApi.listQosRuleTypes.mockResolvedValueOnce({ rule_types: [{ type: 'minimum_bandwidth' }] });
+    neutronApi.listExtensions.mockResolvedValueOnce({ extensions: [] });
+    const ok = await loadQosCapabilities();
+    expect(ok.minBandwidth).toBe(true);
+  });
+});

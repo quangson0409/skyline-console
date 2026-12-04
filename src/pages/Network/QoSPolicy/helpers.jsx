@@ -63,6 +63,8 @@ export const loadQosCapabilities = (force = false) => {
       neutronApi.listQosRuleTypes().catch(() => null),
       neutronApi.listExtensions().catch(() => null),
     ]).then(([ruleTypes, extensions]) => {
+      // a failed call must not stick for the whole session: drop the cache so the next fetch retries
+      if (!ruleTypes || !extensions) capabilitiesPromise = null;
       capabilities = {
         minBandwidth: (ruleTypes?.rule_types || []).some((r) => r.type === 'minimum_bandwidth'),
         minBandwidthIngress: (extensions?.extensions || []).some((e) => e.alias === 'qos-bw-minimum-ingress'),
@@ -151,6 +153,7 @@ export const fetchQosPolicies = async ({ tab, projectId, params = {} } = {}) => 
   const query = { ...params };
   if (tab === 'project' && projectId) query.project_id = projectId;
   if (tab === 'shared') query.shared = true;
+  await loadQosCapabilities();
   const res = await neutronApi.listQosPolicies(query);
   return (res?.policies || []).map((p) => ({
     ...p,
