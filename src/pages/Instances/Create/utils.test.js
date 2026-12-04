@@ -12,7 +12,7 @@ globalThis.localStorage = {
 };
 
 const { buildServerBody, buildIronicBody } = await import('./utils');
-const { normalizeServer } = await import('../resources');
+const { normalizeServer, hasConfigDrive } = await import('../resources');
 
 const base = {
   name: 'vm1',
@@ -52,5 +52,18 @@ describe('config drive', () => {
   it('maps empty config_drive to false', () => {
     expect(normalizeServer({ config_drive: '' }).configDrive).toBe(false);
     expect(normalizeServer({}).configDrive).toBe(false);
+  });
+});
+
+describe('hasConfigDrive', () => {
+  it('is true for "True" and true', () => {
+    expect(hasConfigDrive({ config_drive: 'True' })).toBe(true);
+    expect(hasConfigDrive({ config_drive: true })).toBe(true);
+  });
+  it('is false for empty, missing and "false"', () => {
+    expect(hasConfigDrive({ config_drive: '' })).toBe(false);
+    expect(hasConfigDrive({})).toBe(false);
+    expect(hasConfigDrive(undefined)).toBe(false);
+    expect(hasConfigDrive({ config_drive: 'false' })).toBe(false);
   });
 });
