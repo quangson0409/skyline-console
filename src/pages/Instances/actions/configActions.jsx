@@ -601,9 +601,10 @@ export function buildConfigActions(isAdminPage = false) {
     onSubmit: async (values, item) => {
       // validateFields only returns registered fields, so read the state recorded when the form opened
       const blocked = evacuateState.get(item.id)?.blocked;
-      evacuateState.delete(item.id);
+      // keep the entry when blocked: the modal stays open and a retry must be blocked again
       if (blocked) throw new Error(evacuateBlocked());
       const { microversionUsed } = await submitEvacuate(novaApi, item.id, values);
+      evacuateState.delete(item.id);
       if (microversionUsed === '2.95') {
         message.info(t('Instance will be rebuilt on the new host and left in SHUTOFF state'));
       }
