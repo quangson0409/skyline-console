@@ -36,5 +36,19 @@
   "Internal (Private)": "内部（私有）",
   "External (Gateway)": "外部（网关）",
   "Search by Name, ID, or CIDR...": "按名称、ID或CIDR搜索...",
-  "Software-defined networks (SDN) powered by OpenStack Neutron.": "由OpenStack Neutron提供的软件定义网络（SDN）。"
+  "Software-defined networks (SDN) powered by OpenStack Neutron.": "由OpenStack Neutron提供的软件定义网络（SDN）。",
+  "Minimum Bandwidth": "最小带宽",
+  "QoS Minimum Bandwidth": "QoS 最小带宽",
+  "QoS Minimum Bandwidth Egress": "QoS 出方向最小带宽",
+  "QoS Minimum Bandwidth Ingress": "QoS 入方向最小带宽",
+  "Minimum Bandwidth Egress": "出方向最小带宽",
+  "Minimum Bandwidth Ingress": "入方向最小带宽",
+  "Create Minimum Bandwidth Rule": "创建最小带宽规则",
+  "Edit Minimum Bandwidth Egress Rule": "编辑出方向最小带宽规则",
+  "Edit Minimum Bandwidth Ingress Rule": "编辑入方向最小带宽规则",
+  "Delete Minimum Bandwidth Egress Rule": "删除出方向最小带宽规则",
+  "Delete Minimum Bandwidth Ingress Rule": "删除入方向最小带宽规则",
+  "delete minimum bandwidth egress rule": "删除出方向最小带宽规则",
+  "delete minimum bandwidth ingress rule": "删除入方向最小带宽规则",
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "使用此策略的端口启动的实例会在此云上报 \"No valid host\" 错误，因为计算主机没有向 Placement 上报网络带宽。在 OVN 上，该保证仅适用于 flat/VLAN 网络上的出方向流量。"
 }

@@ -181,6 +181,13 @@ export const neutronApi = {
     apiClient.put(`${base()}/qos/policies/${id}/bandwidth_limit_rules/${ruleId}`, body),
   deleteBandwidthLimitRule: (id, ruleId) =>
     apiClient.delete(`${base()}/qos/policies/${id}/bandwidth_limit_rules/${ruleId}`),
+  listQosRuleTypes: () => apiClient.get(`${base()}/qos/rule-types`),
+  createMinimumBandwidthRule: (id, body) =>
+    apiClient.post(`${base()}/qos/policies/${id}/minimum_bandwidth_rules`, body),
+  updateMinimumBandwidthRule: (id, ruleId, body) =>
+    apiClient.put(`${base()}/qos/policies/${id}/minimum_bandwidth_rules/${ruleId}`, body),
+  deleteMinimumBandwidthRule: (id, ruleId) =>
+    apiClient.delete(`${base()}/qos/policies/${id}/minimum_bandwidth_rules/${ruleId}`),
   createDscpMarkingRule: (id, body) => apiClient.post(`${base()}/qos/policies/${id}/dscp_marking_rules`, body),
   updateDscpMarkingRule: (id, ruleId, body) =>
     apiClient.put(`${base()}/qos/policies/${id}/dscp_marking_rules/${ruleId}`, body),

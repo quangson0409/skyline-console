@@ -50,5 +50,19 @@
   "Measuring...": "Đang đo...",
   "Avg since boot": "TB từ lúc khởi động",
   "Total {bytes} · {packets} packets": "Tổng {bytes} · {packets} gói",
-  "Errors {rx} / {tx}": "Lỗi {rx} / {tx}"
+  "Errors {rx} / {tx}": "Lỗi {rx} / {tx}",
+  "Minimum Bandwidth": "Băng thông tối thiểu",
+  "QoS Minimum Bandwidth": "QoS băng thông tối thiểu",
+  "QoS Minimum Bandwidth Egress": "QoS băng thông tối thiểu chiều ra",
+  "QoS Minimum Bandwidth Ingress": "QoS băng thông tối thiểu chiều vào",
+  "Minimum Bandwidth Egress": "Băng thông tối thiểu chiều ra",
+  "Minimum Bandwidth Ingress": "Băng thông tối thiểu chiều vào",
+  "Create Minimum Bandwidth Rule": "Tạo rule băng thông tối thiểu",
+  "Edit Minimum Bandwidth Egress Rule": "Sửa rule băng thông tối thiểu chiều ra",
+  "Edit Minimum Bandwidth Ingress Rule": "Sửa rule băng thông tối thiểu chiều vào",
+  "Delete Minimum Bandwidth Egress Rule": "Xóa rule băng thông tối thiểu chiều ra",
+  "Delete Minimum Bandwidth Ingress Rule": "Xóa rule băng thông tối thiểu chiều vào",
+  "delete minimum bandwidth egress rule": "xóa rule băng thông tối thiểu chiều ra",
+  "delete minimum bandwidth ingress rule": "xóa rule băng thông tối thiểu chiều vào",
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "Máy ảo khởi tạo với port dùng policy này sẽ lỗi \"No valid host\" trên cloud này, vì các host compute không báo băng thông mạng cho Placement. Trên OVN, mức đảm bảo chỉ áp dụng cho lưu lượng egress trên mạng flat/VLAN."
 }
