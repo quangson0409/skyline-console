@@ -3,6 +3,7 @@
  * Edit, Delete (SoftDelete), DeleteIronic, ModifyTags, Migrate, LiveMigrate.
  */
 import React from 'react';
+import { message } from 'antd';
 import { t } from '@/core/i18n';
 import { novaApi } from '@/api/nova';
 import { useAuthStore } from '@/store/authStore';
@@ -12,6 +13,7 @@ import {
   fetchCinderQuota as fetchCinderQuotaData,
   fetchNovaQuota as fetchNovaQuotaData,
 } from '@/components/Quota/services';
+import { evacuateTargetHosts, isComputeHostDown, submitEvacuate } from './evacuate';
 import { instancePasswordRule, instanceNameValidator } from '@/pages/Instances/Create/utils';
 import { imageNameRule } from '@/pages/Compute/_shared/nameRules';
 import {
@@ -552,6 +554,64 @@ export function buildConfigActions(isAdminPage = false) {
     },
   });
 
+  // Services are loaded once per modal open in getFormItems; getDefaultValues and onSubmit reuse the result.
+  const evacuateState = new Map();
+  const evacuateBlocked = () => t('The compute host is up; use Migrate instead');
+
+  const Evacuate = define({
+    id: 'evacuate',
+    type: 'modal',
+    titleKey: 'Evacuate',
+    buttonTextKey: 'Evacuate',
+    adminOnly: true,
+    policy: 'os_compute_api:os-evacuate',
+    width: 800,
+    allowed: (item) =>
+      !!item.host && item.status?.toLowerCase() !== 'build' && isNotDeleting(item) && !isIronicInstance(item),
+    getFormItems: async (item) => {
+      const res = await novaApi.listServicesV({ binary: 'nova-compute' });
+      const services = res?.services || [];
+      const down = isComputeHostDown(services, item.host);
+      evacuateState.set(item.id, { blocked: !down });
+      if (!down) return [tipsAlert(evacuateBlocked(), 'error'), instanceLabel()];
+      const hosts = evacuateTargetHosts(services, item.host);
+      return [
+        tipsAlert(t('Evacuate rebuilds the instance on another host. Use it only when its compute host is down.')),
+        instanceLabel(),
+        { name: 'current', label: t('Current Compute Host'), type: 'label' },
+        {
+          name: 'host',
+          label: t('Target Compute Host'),
+          type: 'select',
+          options: [{ label: t('Let the scheduler choose'), value: '' }, ...hosts.map((h) => ({ label: h, value: h }))],
+        },
+        {
+          name: 'adminPass',
+          label: t('Password'),
+          type: 'password',
+          rules: [instancePasswordRule('password')],
+        },
+      ];
+    },
+    getDefaultValues: (item) => ({
+      instance: item?.name || item?.id,
+      current: item?.host || '-',
+      host: '',
+      adminPass: '',
+    }),
+    onSubmit: async (values, item) => {
+      // validateFields only returns registered fields, so read the state recorded when the form opened
+      const blocked = evacuateState.get(item.id)?.blocked;
+      // keep the entry when blocked: the modal stays open and a retry must be blocked again
+      if (blocked) throw new Error(evacuateBlocked());
+      const { microversionUsed } = await submitEvacuate(novaApi, item.id, values);
+      evacuateState.delete(item.id);
+      if (microversionUsed === '2.95') {
+        message.info(t('Instance will be rebuilt on the new host and left in SHUTOFF state'));
+      }
+    },
+  });
+
   return {
     CreateSnapshot,
     ConfirmResize,
@@ -565,5 +625,6 @@ export function buildConfigActions(isAdminPage = false) {
     ModifyTags,
     Migrate,
     LiveMigrate,
+    Evacuate,
   };
 }

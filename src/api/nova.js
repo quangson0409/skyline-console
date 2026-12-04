@@ -77,6 +77,28 @@ export const novaApi = {
     apiClient.post(`${novaV()}/servers/${id}/action`, {
       'os-migrateLive': { host, block_migration: 'auto' },
     }),
+  // microversion === null: no override, keep the default compute version headers.
+  evacuateServer: (id, body = {}, microversion = '2.95') => {
+    if (microversion === null) {
+      return apiClient.post(`${novaV()}/servers/${id}/action`, { evacuate: body }, novaConf());
+    }
+    // Drop the default version headers case-insensitively so the override is the only one sent.
+    const base = { ...versionHeaders('nova').headers };
+    Object.keys(base).forEach((k) => {
+      if (/^(x-openstack-nova-api-version|openstack-api-version)$/i.test(k)) delete base[k];
+    });
+    return apiClient.post(
+      `${novaV()}/servers/${id}/action`,
+      { evacuate: body },
+      {
+        headers: {
+          ...base,
+          'OpenStack-API-Version': `compute ${microversion}`,
+          'X-OpenStack-Nova-API-Version': microversion,
+        },
+      }
+    );
+  },
   resetServerState: (id, state = 'active') =>
     apiClient.post(`${novaV()}/servers/${id}/action`, {
       'os-resetState': { state },

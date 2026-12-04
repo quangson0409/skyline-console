@@ -67,6 +67,7 @@ import { hasEndpoint } from '@/api/endpoints';
 import { useIsAdminPage, IdNameCell, formatTime } from '@/components/ResourcePage/helpers';
 import {
   normalizeServer,
+  hasConfigDrive,
   isInstanceTransition,
   isIronicInstance,
   instanceStatusText,
@@ -1233,6 +1234,9 @@ export default function InstanceDetail() {
                           ) : (
                             <span style={{ color: '#94a3b8' }}>{t('None')}</span>
                           )}
+                        </Descriptions.Item>
+                        <Descriptions.Item label={t('Config Drive')}>
+                          {hasConfigDrive(instance.raw) ? t('Yes') : t('No')}
                         </Descriptions.Item>
                         {!ironic && (
                           <Descriptions.Item label={t('Server Group')} span={2}>

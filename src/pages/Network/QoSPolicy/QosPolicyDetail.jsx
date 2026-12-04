@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Alert } from 'antd';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import ResourcePage, { formatTime, yesNo, useIsAdminPage } from '@/components/ResourcePage';
@@ -14,7 +15,15 @@ import {
 } from '@/pages/Networks/FloatingIps/FloatingIpList';
 import { fetchPfwEnabled } from '@/pages/Networks/FloatingIps/helpers';
 import { policyTabs } from '../common';
-import { fetchQosPolicyDetail, findEgressRule, findIngressRule, findDscpRule, qosRowActions } from './helpers';
+import {
+  fetchQosPolicyDetail,
+  findEgressRule,
+  findIngressRule,
+  findDscpRule,
+  findMinBandwidthRule,
+  minBandwidthWarning,
+  qosRowActions,
+} from './helpers';
 
 /* ---------------- Detail tab (legacy Detail/BaseDetail.jsx) ---------------- */
 const mbps = (v) => `${v === undefined || v === null ? '-' : v / 1024} ${t('Mbps')}`;
@@ -26,10 +35,25 @@ const bandwidthItems = (rule) => [
 
 function RulesTab({ detail }) {
   const dscp = findDscpRule(detail) || {};
+  const minEgress = findMinBandwidthRule(detail, 'egress');
+  const minIngress = findMinBandwidthRule(detail, 'ingress');
   return (
     <div>
       <DetailCard title={t('Bandwidth Limit Egress')} items={bandwidthItems(findEgressRule(detail))} />
       <DetailCard title={t('Bandwidth Limit Ingress')} items={bandwidthItems(findIngressRule(detail))} />
+      {minEgress && (
+        <DetailCard
+          title={t('Minimum Bandwidth Egress')}
+          items={[{ label: t('Minimum Bandwidth'), value: mbps(minEgress.min_kbps) }]}
+        />
+      )}
+      {minIngress && (
+        <DetailCard
+          title={t('Minimum Bandwidth Ingress')}
+          items={[{ label: t('Minimum Bandwidth'), value: mbps(minIngress.min_kbps) }]}
+        />
+      )}
+      {(minEgress || minIngress) && <Alert type="warning" showIcon message={minBandwidthWarning()} />}
       <DetailCard
         title={t('DSCP Marking')}
         items={[{ label: t('Value'), value: dscp.dscp_mark === 0 ? '0' : dscp.dscp_mark || '-' }]}

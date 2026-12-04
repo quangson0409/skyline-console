@@ -50,5 +50,19 @@
   "Measuring...": "Measuring...",
   "Avg since boot": "Avg since boot",
   "Total {bytes} · {packets} packets": "Total {bytes} · {packets} packets",
-  "Errors {rx} / {tx}": "Errors {rx} / {tx}"
+  "Errors {rx} / {tx}": "Errors {rx} / {tx}",
+  "Minimum Bandwidth": "Minimum Bandwidth",
+  "QoS Minimum Bandwidth": "QoS Minimum Bandwidth",
+  "QoS Minimum Bandwidth Egress": "QoS Minimum Bandwidth Egress",
+  "QoS Minimum Bandwidth Ingress": "QoS Minimum Bandwidth Ingress",
+  "Minimum Bandwidth Egress": "Minimum Bandwidth Egress",
+  "Minimum Bandwidth Ingress": "Minimum Bandwidth Ingress",
+  "Create Minimum Bandwidth Rule": "Create Minimum Bandwidth Rule",
+  "Edit Minimum Bandwidth Egress Rule": "Edit Minimum Bandwidth Egress Rule",
+  "Edit Minimum Bandwidth Ingress Rule": "Edit Minimum Bandwidth Ingress Rule",
+  "Delete Minimum Bandwidth Egress Rule": "Delete Minimum Bandwidth Egress Rule",
+  "Delete Minimum Bandwidth Ingress Rule": "Delete Minimum Bandwidth Ingress Rule",
+  "delete minimum bandwidth egress rule": "delete minimum bandwidth egress rule",
+  "delete minimum bandwidth ingress rule": "delete minimum bandwidth ingress rule",
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks."
 }

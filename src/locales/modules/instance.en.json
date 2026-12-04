@@ -30,5 +30,13 @@
   "Write": "Write",
   "Live (5 s) is not available; showing 60 s data": "Live (5 s) is not available; showing 60 s data",
   "VM is not running": "VM is not running",
-  "Failed to load monitoring data": "Failed to load monitoring data"
+  "Failed to load monitoring data": "Failed to load monitoring data",
+  "Evacuate": "Evacuate",
+  "Let the scheduler choose": "Let the scheduler choose",
+  "The compute host is up; use Migrate instead": "The compute host is up; use Migrate instead",
+  "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.": "Evacuate rebuilds the instance on another host. Use it only when its compute host is down.",
+  "Instance will be rebuilt on the new host and left in SHUTOFF state": "Instance will be rebuilt on the new host and left in SHUTOFF state",
+  "Config Drive": "Config Drive",
+  "Enable config drive": "Enable config drive",
+  "Exposes metadata and user data as a read-only disk, for images without a metadata service": "Exposes metadata and user data as a read-only disk, for images without a metadata service"
 }

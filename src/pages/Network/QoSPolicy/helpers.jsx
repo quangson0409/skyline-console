@@ -21,9 +21,18 @@ export const findEgressRule = (item) =>
   rulesOf(item).find((r) => r.type === 'bandwidth_limit' && r.direction === 'egress');
 export const findIngressRule = (item) =>
   rulesOf(item).find((r) => r.type === 'bandwidth_limit' && r.direction === 'ingress');
+export const hasBandwidthRule = (item, direction) =>
+  rulesOf(item).some((r) => r.type === 'bandwidth_limit' && r.direction === direction);
+export const findMinBandwidthRule = (item, direction) =>
+  rulesOf(item).find((r) => r.type === 'minimum_bandwidth' && r.direction === direction);
 export const findDscpRule = (item) => rulesOf(item).find((r) => r.type === 'dscp_marking');
 
 export const getRuleValue = (rule = {}) => {
+  if (rule.type === 'minimum_bandwidth') {
+    return `${t('Minimum Bandwidth')} ${t(rule.direction === 'ingress' ? 'Ingress' : 'Egress')}: ${
+      rule.min_kbps / 1024
+    } Mbps`;
+  }
   if (rule.direction === 'egress') {
     return `${t('Egress')}: ${t('Max Bandwidth')}: ${rule.max_kbps / 1024} Mbps; ${t('Max Burst')}: ${
       rule.max_burst_kbps / 1024
@@ -39,6 +48,34 @@ export const getRuleValue = (rule = {}) => {
 export const dscpMarkingItems = '0,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,46,48,56'
   .split(',')
   .map((item) => ({ label: item, value: item }));
+
+/* ---------------- capabilities (min-bw is optional on the cloud) ---------------- */
+const NO_CAPABILITIES = { minBandwidth: false, minBandwidthIngress: false };
+let capabilities = NO_CAPABILITIES;
+let capabilitiesPromise = null;
+
+export const qosCapabilities = () => capabilities;
+
+/** Cached per page load. Failures degrade to "unsupported" so the actions stay hidden. */
+export const loadQosCapabilities = (force = false) => {
+  if (!capabilitiesPromise || force) {
+    capabilitiesPromise = Promise.all([
+      neutronApi.listQosRuleTypes().catch(() => null),
+      neutronApi.listExtensions().catch(() => null),
+    ]).then(([ruleTypes, extensions]) => {
+      // a failed call must not stick for the whole session: drop the cache so the next fetch retries
+      if (!ruleTypes || !extensions) capabilitiesPromise = null;
+      capabilities = {
+        minBandwidth: (ruleTypes?.rule_types || []).some((r) => r.type === 'minimum_bandwidth'),
+        minBandwidthIngress: (extensions?.extensions || []).some((e) => e.alias === 'qos-bw-minimum-ingress'),
+      };
+      return capabilities;
+    });
+  }
+  return capabilitiesPromise;
+};
+
+const minBandwidthDirections = () => (qosCapabilities().minBandwidthIngress ? ['egress', 'ingress'] : ['egress']);
 
 /* ---------------- columns / filters / fetch ---------------- */
 export const qosPolicyLink = (id, name, isAdmin) =>
@@ -116,6 +153,7 @@ export const fetchQosPolicies = async ({ tab, projectId, params = {} } = {}) => 
   const query = { ...params };
   if (tab === 'project' && projectId) query.project_id = projectId;
   if (tab === 'shared') query.shared = true;
+  await loadQosCapabilities();
   const res = await neutronApi.listQosPolicies(query);
   return (res?.policies || []).map((p) => ({
     ...p,
@@ -138,6 +176,7 @@ const mapQosPolicy = (p) => ({
  * name / description / shared / tenant_id filters. No count -> "has next" paging.
  */
 export const fetchQosPoliciesPage = async ({ tab, ctx = {}, limit, marker, filters = {}, sortKey, sortDir } = {}) => {
+  await loadQosCapabilities();
   const params = { ...pageParams({ limit, marker }), ...filters, ...sortParams('neutron', sortKey, sortDir) };
   if (tab === 'project' && ctx.projectId) params.project_id = ctx.projectId;
   if (tab === 'shared') params.shared = true;
@@ -146,6 +185,7 @@ export const fetchQosPoliciesPage = async ({ tab, ctx = {}, limit, marker, filte
 };
 
 export const fetchQosPolicyDetail = async (id, { isAdmin } = {}) => {
+  await loadQosCapabilities();
   const policy = (await neutronApi.getQosPolicy(id))?.policy;
   if (!policy) return policy;
   const item = { ...policy, rules: Array.isArray(policy.rules) ? policy.rules : [] };
@@ -300,9 +340,8 @@ export const createBandwidthLimitRuleAction = () => ({
   policy: 'create_policy_bandwidth_limit_rule',
   title: t('Create Bandwidth Limit Rule'),
   allowed: (item) => {
-    const rules = rulesOf(item);
-    const hasIngress = rules.some((i) => i.direction === 'ingress');
-    const hasEgress = rules.some((i) => i.direction === 'egress');
+    const hasIngress = hasBandwidthRule(item, 'ingress');
+    const hasEgress = hasBandwidthRule(item, 'egress');
     return !(hasIngress && hasEgress);
   },
   getDefaultValues: () => ({ max_kbps: 1, max_burst_kbps: 1, direction: 'egress' }),
@@ -339,7 +378,7 @@ const editBandwidthRuleAction = ({ direction }) => {
     type: 'modal',
     policy: 'update_policy_bandwidth_limit_rule',
     title: isEgress ? t('Edit Bandwidth Egress Limit Rule') : t('Edit Bandwidth Ingress Limit Rule'),
-    allowed: (item) => rulesOf(item).some((i) => i.direction === direction),
+    allowed: (item) => hasBandwidthRule(item, direction),
     getDefaultValues: (item) => {
       const { max_kbps, max_burst_kbps } = find(item) || {};
       return { max_kbps: max_kbps / 1024, max_burst_kbps: max_burst_kbps / 1024 };
@@ -371,13 +410,94 @@ const deleteBandwidthRuleAction = ({ direction }) => {
     title: isEgress ? t('Delete Bandwidth Egress Rules') : t('Delete Bandwidth Ingress Rules'),
     actionName: isEgress ? t('delete bandwidth egress rules') : t('delete bandwidth ingress rules'),
     isDanger: true,
-    allowed: (item) => rulesOf(item).some((i) => i.direction === direction),
+    allowed: (item) => hasBandwidthRule(item, direction),
     onSubmit: (item) => neutronApi.deleteBandwidthLimitRule(item.id, (find(item) || {}).id),
   };
 };
 
 export const deleteBandwidthEgressRuleAction = () => deleteBandwidthRuleAction({ direction: 'egress' });
 export const deleteBandwidthIngressRuleAction = () => deleteBandwidthRuleAction({ direction: 'ingress' });
+
+const MIN_BW_WARNING =
+  'Instances booted with a port that uses this policy fail with "No valid host" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.';
+
+export const minBandwidthWarning = () => t(MIN_BW_WARNING);
+
+// same shape as the Instances `tipsAlert` form item, built here to avoid a cross-module page import
+const warningItem = () => ({ name: '__warning', type: 'alert', alertType: 'warning', message: minBandwidthWarning() });
+
+const minBandwidthField = () => ({
+  name: 'min_kbps',
+  label: t('Minimum Bandwidth'),
+  required: true,
+  render: () => <SliderInput min={1} max={10000} description="1Mbps-10000Mbps" />,
+});
+
+export const createMinimumBandwidthRuleAction = () => ({
+  id: 'create_minimum_bandwidth_rule',
+  type: 'modal',
+  policy: 'create_policy_minimum_bandwidth_rule',
+  title: t('Create Minimum Bandwidth Rule'),
+  allowed: (item) =>
+    qosCapabilities().minBandwidth && minBandwidthDirections().some((d) => !findMinBandwidthRule(item, d)),
+  getDefaultValues: (item) => ({
+    min_kbps: 1,
+    direction: minBandwidthDirections().find((d) => !findMinBandwidthRule(item, d)) || 'egress',
+  }),
+  getFormItems: (item) => [
+    warningItem(),
+    typeLabel(t('QoS Minimum Bandwidth')),
+    minBandwidthField(),
+    {
+      name: 'direction',
+      label: t('Direction'),
+      type: 'select',
+      options: minBandwidthDirections()
+        .filter((d) => !findMinBandwidthRule(item, d))
+        .map((d) => ({ label: t(d), value: d })),
+    },
+  ],
+  onSubmit: (values, item) =>
+    neutronApi.createMinimumBandwidthRule(item.id, {
+      minimum_bandwidth_rule: { min_kbps: values.min_kbps * 1024, direction: values.direction },
+    }),
+});
+
+export const editMinimumBandwidthRuleAction = (direction) => {
+  const isEgress = direction === 'egress';
+  return {
+    id: isEgress ? 'edit_minimum_bandwidth_egress_rule' : 'edit_minimum_bandwidth_ingress_rule',
+    type: 'modal',
+    policy: 'update_policy_minimum_bandwidth_rule',
+    title: isEgress ? t('Edit Minimum Bandwidth Egress Rule') : t('Edit Minimum Bandwidth Ingress Rule'),
+    allowed: (item) => !!findMinBandwidthRule(item, direction),
+    getDefaultValues: (item) => ({ min_kbps: (findMinBandwidthRule(item, direction) || {}).min_kbps / 1024 }),
+    getFormItems: () => [
+      warningItem(),
+      typeLabel(isEgress ? t('QoS Minimum Bandwidth Egress') : t('QoS Minimum Bandwidth Ingress')),
+      minBandwidthField(),
+    ],
+    onSubmit: (values, item) =>
+      neutronApi.updateMinimumBandwidthRule(item.id, (findMinBandwidthRule(item, direction) || {}).id, {
+        minimum_bandwidth_rule: { min_kbps: values.min_kbps * 1024 },
+      }),
+  };
+};
+
+export const deleteMinimumBandwidthRuleAction = (direction) => {
+  const isEgress = direction === 'egress';
+  return {
+    id: isEgress ? 'delete-min-egress' : 'delete-min-ingress',
+    type: 'confirm',
+    policy: 'delete_policy_minimum_bandwidth_rule',
+    title: isEgress ? t('Delete Minimum Bandwidth Egress Rule') : t('Delete Minimum Bandwidth Ingress Rule'),
+    actionName: isEgress ? t('delete minimum bandwidth egress rule') : t('delete minimum bandwidth ingress rule'),
+    isDanger: true,
+    allowed: (item) => !!findMinBandwidthRule(item, direction),
+    onSubmit: (item) =>
+      neutronApi.deleteMinimumBandwidthRule(item.id, (findMinBandwidthRule(item, direction) || {}).id),
+  };
+};
 
 const dscpField = () => ({
   name: 'dscp_mark',
@@ -432,6 +552,11 @@ export const qosRowActions = ({ isAdmin } = {}) => ({
     { action: editBandwidthIngressRuleAction() },
     { action: deleteBandwidthEgressRuleAction() },
     { action: deleteBandwidthIngressRuleAction() },
+    { action: createMinimumBandwidthRuleAction() },
+    { action: editMinimumBandwidthRuleAction('egress') },
+    { action: editMinimumBandwidthRuleAction('ingress') },
+    { action: deleteMinimumBandwidthRuleAction('egress') },
+    { action: deleteMinimumBandwidthRuleAction('ingress') },
     ...(isAdmin
       ? [
           { action: createDscpMarkingRuleAction() },

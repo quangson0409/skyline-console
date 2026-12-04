@@ -44,6 +44,7 @@ export const policyMap = {
     'delete_port',
     'router',
     'policy_bandwidth_limit_rule',
+    'policy_minimum_bandwidth_rule',
     'policy_dscp_marking_rule',
     'security_group',
     'floatingip',

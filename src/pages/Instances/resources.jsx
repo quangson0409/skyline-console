@@ -320,6 +320,9 @@ export const serverAddresses = (srv = {}) => {
  * detail page and the legacy action checks (status, vm_state, task_state, locked,
  * flavor_info, fixed_addresses, floating_addresses, tags...). The raw server stays in `raw`.
  */
+/** Nova returns config_drive as "True" or "" (older microversions: boolean). */
+export const hasConfigDrive = (srv) => srv?.config_drive === true || String(srv?.config_drive).toLowerCase() === 'true';
+
 export const normalizeServer = (srv = {}, { imageMap = {}, projectMap = {} } = {}) => {
   const { fixed, floating } = serverAddresses(srv);
   const flavorObj = srv.flavor && typeof srv.flavor === 'object' ? srv.flavor : {};
@@ -369,6 +372,7 @@ export const normalizeServer = (srv = {}, { imageMap = {}, projectMap = {} } = {
     zone: srv['OS-EXT-AZ:availability_zone'] || '',
     key_name: srv.key_name || '',
     keyName: srv.key_name || '-',
+    configDrive: hasConfigDrive(srv),
     security_groups: Array.isArray(srv.security_groups) ? srv.security_groups : [],
     volumes_attached: Array.isArray(srv['os-extended-volumes:volumes_attached'])
       ? srv['os-extended-volumes:volumes_attached']

@@ -61,6 +61,7 @@ export function buildInstanceActions(isAdminPage = false) {
             { title: t('Instance Status'), actions: statusActions },
             { action: c.Migrate },
             { action: c.LiveMigrate },
+            { action: c.Evacuate },
             { action: c.Delete },
             { action: c.DeleteIronic },
             { action: c.ConfirmResize },
@@ -79,7 +80,7 @@ export function buildInstanceActions(isAdminPage = false) {
             { action: c.DeleteIronic },
             { action: c.ModifyTags },
             // new console extra: administrators can migrate from the project list as well
-            { title: t('Administration'), actions: [c.Migrate, c.LiveMigrate] },
+            { title: t('Administration'), actions: [c.Migrate, c.LiveMigrate, c.Evacuate] },
           ],
         };
 
@@ -98,7 +99,7 @@ export function buildInstanceActions(isAdminPage = false) {
     resourceActions,
     configActions,
     backupActions: [c.CreateSnapshot],
-    adminActions: [c.Migrate, c.LiveMigrate],
+    adminActions: [c.Migrate, c.LiveMigrate, c.Evacuate],
     batchActions,
     batchActionsForIronic,
     batchActionsForOthers,
@@ -156,6 +157,7 @@ export const DeleteIronicAction = project.DeleteIronic;
 export const ModifyTagsAction = project.ModifyTags;
 export const MigrateAction = project.Migrate;
 export const LiveMigrateAction = project.LiveMigrate;
+export const EvacuateAction = project.Evacuate;
 
 export const { statusActions, resourceActions, configActions, backupActions, adminActions, batchActions } = project;
 export const rowActions = {
