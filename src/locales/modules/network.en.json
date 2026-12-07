@@ -79,5 +79,9 @@
   "All security groups of the project": "All security groups of the project",
   "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.": "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.",
   "Network Log": "Network Log",
-  "Delete Network Log": "Delete Network Log"
+  "Delete Network Log": "Delete Network Log",
+  "Network Logs": "Network Logs",
+  "Log the packets that security groups accept or drop.": "Log the packets that security groups accept or drop.",
+  "View logs": "View logs",
+  "Target ID": "Target ID"
 }

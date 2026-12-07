@@ -429,6 +429,11 @@ export const getAdminMenu = (t = (s) => s) => [
         label: t('Security Groups'),
       },
       {
+        key: '/network/network-log-admin',
+        path: '/network/network-log-admin',
+        label: t('Network Logs'),
+      },
+      {
         key: '/network/rbac-policies-admin',
         path: '/network/rbac-policies-admin',
         label: t('RBAC Policies'),

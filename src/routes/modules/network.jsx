@@ -19,6 +19,8 @@ const QosPolicyDetail = lazy(() => import('@/pages/Network/QoSPolicy/QosPolicyDe
 // RBAC
 const RbacPolicyList = lazy(() => import('@/pages/Network/RbacPolicies/RbacPolicyList'));
 const RbacPolicyDetail = lazy(() => import('@/pages/Network/RbacPolicies/RbacPolicyDetail'));
+const NetworkLogList = lazy(() => import('@/pages/Network/NetworkLog/NetworkLogList'));
+const NetworkLogDetail = lazy(() => import('@/pages/Network/NetworkLog/NetworkLogDetail'));
 // Routers
 const RouterList = lazy(() => import('@/pages/Network/Router/RouterList'));
 const RouterDetail = lazy(() => import('@/pages/Network/Router/RouterDetail'));
@@ -85,4 +87,7 @@ export default [
 
   { path: 'network/rbac-policies-admin', component: RbacPolicyList },
   { path: 'network/rbac-policies-admin/detail/:id', component: RbacPolicyDetail },
+
+  { path: 'network/network-log-admin', component: NetworkLogList },
+  { path: 'network/network-log-admin/detail/:id', component: NetworkLogDetail },
 ];

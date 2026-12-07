@@ -79,5 +79,10 @@
   "All security groups of the project": "Tất cả nhóm bảo mật của dự án",
   "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.": "Đối tượng nhật ký này bao phủ mọi nhóm bảo mật của dự án, hiện tại và tương lai. Có thể sinh ra rất nhiều dòng nhật ký.",
   "Network Log": "Nhật ký mạng",
-  "Delete Network Log": "Xóa nhật ký mạng"
+  "Delete Network Log": "Xóa nhật ký mạng",
+  "Network Logs": "Nhật ký mạng",
+  "Log the packets that security groups accept or drop.": "Ghi lại các gói tin mà nhóm bảo mật chấp nhận hoặc loại bỏ.",
+  "View logs": "Xem nhật ký",
+  "Target ID": "ID đích",
+  "Security Group": "Nhóm bảo mật"
 }

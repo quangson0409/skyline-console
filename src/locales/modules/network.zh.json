@@ -66,5 +66,9 @@
   "All security groups of the project": "项目的所有安全组",
   "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.": "此日志对象覆盖项目的每个安全组，包括现有和将来创建的。可能产生大量日志。",
   "Network Log": "网络日志",
-  "Delete Network Log": "删除网络日志"
+  "Delete Network Log": "删除网络日志",
+  "Network Logs": "网络日志",
+  "Log the packets that security groups accept or drop.": "记录安全组放行或丢弃的数据包。",
+  "View logs": "查看日志",
+  "Target ID": "目标 ID"
 }
