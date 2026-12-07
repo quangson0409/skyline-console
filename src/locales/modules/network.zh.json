@@ -50,5 +50,21 @@
   "Delete Minimum Bandwidth Ingress Rule": "删除入方向最小带宽规则",
   "delete minimum bandwidth egress rule": "删除出方向最小带宽规则",
   "delete minimum bandwidth ingress rule": "删除入方向最小带宽规则",
-  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "使用此策略的端口启动的实例会在此云上报 \"No valid host\" 错误，因为计算主机没有向 Placement 上报网络带宽。在 OVN 上，该保证仅适用于 flat/VLAN 网络上的出方向流量。"
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "使用此策略的端口启动的实例会在此云上报 \"No valid host\" 错误，因为计算主机没有向 Placement 上报网络带宽。在 OVN 上，该保证仅适用于 flat/VLAN 网络上的出方向流量。",
+  "Please select a scope.": "请选择范围。",
+  "Please select a security group.": "请选择安全组。",
+  "Please select a port.": "请选择端口。",
+  "Resource Type": "资源类型",
+  "Target": "目标",
+  "All security groups": "所有安全组",
+  "Select a security group": "选择安全组",
+  "Select a port": "选择端口",
+  "Create Network Log": "创建网络日志",
+  "Scope": "范围",
+  "Security group": "安全组",
+  "Security group and port": "安全组和端口",
+  "All security groups of the project": "项目的所有安全组",
+  "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.": "此日志对象覆盖项目的每个安全组，包括现有和将来创建的。可能产生大量日志。",
+  "Network Log": "网络日志",
+  "Delete Network Log": "删除网络日志"
 }

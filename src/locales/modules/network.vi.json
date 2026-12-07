@@ -64,5 +64,20 @@
   "Delete Minimum Bandwidth Ingress Rule": "Xóa rule băng thông tối thiểu chiều vào",
   "delete minimum bandwidth egress rule": "xóa rule băng thông tối thiểu chiều ra",
   "delete minimum bandwidth ingress rule": "xóa rule băng thông tối thiểu chiều vào",
-  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "Máy ảo khởi tạo với port dùng policy này sẽ lỗi \"No valid host\" trên cloud này, vì các host compute không báo băng thông mạng cho Placement. Trên OVN, mức đảm bảo chỉ áp dụng cho lưu lượng egress trên mạng flat/VLAN."
+  "Instances booted with a port that uses this policy fail with \"No valid host\" on this cloud, because the compute hosts do not report network bandwidth to Placement. On OVN the guarantee only applies to egress traffic on flat/VLAN networks.": "Máy ảo khởi tạo với port dùng policy này sẽ lỗi \"No valid host\" trên cloud này, vì các host compute không báo băng thông mạng cho Placement. Trên OVN, mức đảm bảo chỉ áp dụng cho lưu lượng egress trên mạng flat/VLAN.",
+  "Please select a scope.": "Vui lòng chọn phạm vi.",
+  "Please select a security group.": "Vui lòng chọn nhóm bảo mật.",
+  "Please select a port.": "Vui lòng chọn cổng.",
+  "Resource Type": "Loại tài nguyên",
+  "All security groups": "Tất cả nhóm bảo mật",
+  "Select a security group": "Chọn nhóm bảo mật",
+  "Select a port": "Chọn cổng",
+  "Create Network Log": "Tạo nhật ký mạng",
+  "Scope": "Phạm vi",
+  "Security group": "Nhóm bảo mật",
+  "Security group and port": "Nhóm bảo mật và cổng",
+  "All security groups of the project": "Tất cả nhóm bảo mật của dự án",
+  "This log object covers every security group of the project, current and future. It can produce a large volume of log lines.": "Đối tượng nhật ký này bao phủ mọi nhóm bảo mật của dự án, hiện tại và tương lai. Có thể sinh ra rất nhiều dòng nhật ký.",
+  "Network Log": "Nhật ký mạng",
+  "Delete Network Log": "Xóa nhật ký mạng"
 }
