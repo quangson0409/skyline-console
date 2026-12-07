@@ -102,6 +102,15 @@ describe('logDashboardUrl', () => {
     expect(url.startsWith('http://h:5601/app/discover#/?_g=')).toBe(true);
     expect(url).toContain(encodeURIComponent('\'"i1" or "it!\'s!!"\''));
   });
+  it('KQL escapes a backslash before the double quote', () => {
+    // name a\"b -> a\\\"b
+    const url = logDashboardUrl('http://h:5601', { id: 'i1', name: 'a\\"b' });
+    expect(url).toContain(encodeURIComponent('\'"i1" or "a\\\\\\"b"\''));
+  });
+  it('strips trailing slashes from the base', () => {
+    const url = logDashboardUrl('http://h:5601//', { id: 'i1', name: 'n' });
+    expect(url.startsWith('http://h:5601/app/discover#/?_g=')).toBe(true);
+  });
 });
 
 describe('isStaleSelection', () => {

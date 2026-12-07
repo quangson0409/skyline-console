@@ -77,6 +77,17 @@ Local development / tests use SQLite: `DB_DRIVER=sqlite SQLITE_PATH=./data/audit
 | `RATE_LIMIT_LOGIN_PER_MIN` | `10` | login attempts per minute per client IP |
 | `RATE_LIMIT_EXEMPT_ROLES` | (empty) | comma-separated Keystone roles that are never limited |
 
+Rate limit buckets: a request with a token whose identity is cached is charged to that Keystone user; an unknown or
+invalid token, or no token, is charged to the client IP. The login bucket (`RATE_LIMIT_LOGIN_PER_MIN`, per client IP)
+takes, after the path is percent-decoded and its slashes and dot segments are normalized:
+
+- `/api/openstack/skyline/api/v1/login` and `/api/openstack/skyline/api/v1/login/totp` (any method, optional trailing slash);
+- `POST /api/openstack/<region>/keystone/v3/auth/tokens` (optional trailing slash).
+
+It fails closed: a path that cannot be percent-decoded, or a raw path longer than 2048 characters, is also charged to the
+login bucket, since it cannot be told apart from a disguised login. A refused request is recorded as a `Rate Limited`
+event at most once per minute per bucket and key; its error gives the number of refusals since the previous report.
+
 ## Read API (`X-Auth-Token` = the user's Keystone token)
 
 `GET /audit-api/events?limit=50&before_id=<id>&action=&user=&project=&service=&outcome=&source=&resource_id=&q=&from=&to=`

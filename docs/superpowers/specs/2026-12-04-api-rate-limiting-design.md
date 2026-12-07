@@ -115,11 +115,13 @@ tables is identified: Magnum workload clusters, Octavia, test VMs.
 
 ### 3. audit-proxy per-user limit (console traffic)
 
-- New module `audit-proxy/src/ratelimit.js`: in-memory token bucket keyed by the Keystone user ID (from the token
-  cache audit-proxy already keeps), falling back to the token hash, then the client IP.
+- New module `audit-proxy/src/ratelimit.js`: in-memory token bucket keyed by the Keystone user ID when the identity
+  is cached (the token cache audit-proxy already keeps); otherwise (unknown or invalid token, or no token) by the
+  client IP.
 - Applied to `/api/*` before proxying. Defaults: `RATE_LIMIT_RPS=20`, `RATE_LIMIT_BURST=60`,
-  `RATE_LIMIT_ENABLED=true`, `RATE_LIMIT_EXEMPT_ROLES=` (empty). Login (`/api/openstack/skyline/api/v1/login`)
-  gets its own per-IP bucket: `RATE_LIMIT_LOGIN_PER_MIN=10`.
+  `RATE_LIMIT_ENABLED=true`, `RATE_LIMIT_EXEMPT_ROLES=` (empty). The login endpoints (skyline `login`,
+  `login/totp`, and `POST` keystone `auth/tokens`) use a per-IP login bucket: `RATE_LIMIT_LOGIN_PER_MIN=10`.
+  Undecodable paths and paths longer than 2048 characters are charged to the login bucket too (fail closed).
 - audit-proxy today resolves tokens only for mutating requests; the limiter needs the user for GETs too, through
   the same token cache.
 - **The client IP must not be spoofable.** The console's nginx on `10.0.29.5:8080` is the edge (browsers connect

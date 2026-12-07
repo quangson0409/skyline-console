@@ -46,9 +46,12 @@ const risonEscape = (s) => String(s).replace(/!/g, '!!').replace(/'/g, "!'");
 
 export const logDashboardUrl = (base, log) => {
   if (!base) return null;
-  const name = String(log?.name ?? '').replace(/"/g, '\\"');
+  // KQL quoted string: backslash first, then the double quote
+  const name = String(log?.name ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"');
   const q = encodeURIComponent(risonEscape(`"${log?.id}" or "${name}"`));
-  return `${base}/app/discover#/?_g=(time:(from:now-1h,to:now))&_a=(query:(language:kuery,query:'${q}'))`;
+  return `${String(base).replace(/\/+$/, '')}/app/discover#/?_g=(time:(from:now-1h,to:now))&_a=(query:(language:kuery,query:'${q}'))`;
 };
 
 /* ---------------- fetch ---------------- */
