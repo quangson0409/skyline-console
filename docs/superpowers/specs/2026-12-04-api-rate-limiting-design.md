@@ -1,6 +1,6 @@
 # API rate limiting (HAProxy + audit-proxy)
 
-Date: 2026-12-04. Status: draft, waiting for the user's approval.
+Date: 2026-12-04. Status: plan written 2026-12-07 (code tasks first; lab tasks wait for the user's go).
 Source: the product review, PHASE 11 "Rate Limiting API: does the system block floods of API requests (API DDoS)?".
 
 ## Intent

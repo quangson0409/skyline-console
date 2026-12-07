@@ -1,6 +1,6 @@
 # Security group logging (Neutron packet logging)
 
-Date: 2026-12-04. Status: draft, waiting for the user's approval.
+Date: 2026-12-04. Status: plan written 2026-12-07 (code tasks first; lab tasks wait for the user's go).
 Source: the product review, PHASE 11 "Security Group Logging: check the log of packets blocked by the firewall".
 
 ## Intent
