@@ -7,7 +7,7 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import { Transform } from 'node:stream';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { classify, MUTATING } from './mapper.js';
 import { cleanPath, errorMessage, fieldNames } from './redact.js';
 import { RateLimiter, shouldReport, isExempt } from './ratelimit.js';
@@ -68,6 +68,23 @@ const PRIVATE_PEER = /^(127[.]|10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.]
 /** peer is loopback or a private address, i.e. the nginx hop in front of the service */
 const isPrivatePeer = (addr) => PRIVATE_PEER.test(String(addr || '').replace(/^::ffff:/i, ''));
 
+/** Path as the upstream sees it: percent-decoded, repeated slashes collapsed, . and .. resolved. null = undecodable. */
+export function normalizePath(path) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    return null;
+  }
+  const out = [];
+  for (const seg of decoded.split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') out.pop();
+    else out.push(seg);
+  }
+  return '/' + out.join('/');
+}
+
 /**
  * Real client address: X-Real-IP (set by nginx from its socket) when the peer is loopback / private,
  * otherwise the socket address. X-Forwarded-For is never read: a client can forge it.
@@ -101,17 +118,25 @@ export function createProxy({ cfg, resolver, store, log }) {
     let limiter = apiLimiter;
     let key = `ip:${ip}`;
     let id;
-    if (LOGIN_PATH.test(path)) {
+    const norm = normalizePath(path);
+    // undecodable paths cannot be told apart from an encoded login: charge them to the login bucket
+    if (norm === null || LOGIN_PATH.test(norm)) {
       limiter = loginLimiter;
     } else if (token) {
       id = resolver.peek(token);
-      if (id === undefined) resolver.resolve(token); // never awaited: a slow Keystone must not delay proxying
       if (isExempt(id?.roles, rl.exemptRoles)) return false;
-      key = id ? `user:${id.user_id}` : `tok:${createHash('sha256').update(token).digest('hex').slice(0, 16)}`;
+      // only a cached, valid identity gets its own bucket: unknown or invalid tokens are charged to the IP
+      if (id) key = 'user:' + id.user_id;
     }
     const r = limiter.take(key);
-    if (r.ok) return false;
-    res.writeHead(429, { 'content-type': 'application/json', 'retry-after': String(r.retryAfter) });
+    if (r.ok) {
+      // never awaited: a slow Keystone must not delay proxying; only allowed requests cause a lookup
+      if (token && id === undefined && limiter === apiLimiter) resolver.resolve(token);
+      return false;
+    }
+    const headers = { 'content-type': 'application/json', 'retry-after': String(r.retryAfter) };
+    if (Number(req.headers['content-length']) > 0 || req.headers['transfer-encoding']) headers.connection = 'close';
+    res.writeHead(429, headers);
     res.end(JSON.stringify({ error: 'rate_limited', retry_after: r.retryAfter }));
     if (shouldReport(key)) {
       store.record({

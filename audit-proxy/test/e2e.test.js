@@ -21,7 +21,10 @@ const USERS = {
   'tok-admin': { id: 'u1', name: 'alice', roles: ['admin', 'member'] },
   'tok-user': { id: 'u2', name: 'bob', roles: ['member'] },
   'tok-slow': { id: 'u3', name: 'carol', roles: ['member'] },
+  'tok-dave': { id: 'u4', name: 'dave', roles: ['member'] },
+  'tok-fan': { id: 'u5', name: 'erin', roles: ['member'] },
 };
+const keystoneCalls = {};
 let keystone;
 let upstream;
 let scheduler;
@@ -35,6 +38,7 @@ let upstreamSeen;
 before(async () => {
   keystone = await listen(async (req, res) => {
     const u = USERS[req.headers['x-subject-token']];
+    keystoneCalls[req.headers['x-subject-token']] = (keystoneCalls[req.headers['x-subject-token']] || 0) + 1;
     if (!u) return res.writeHead(404).end();
     if (req.headers['x-subject-token'] === 'tok-slow') await new Promise((r) => setTimeout(r, 2000));
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -292,12 +296,13 @@ test('GET flood with one token is limited per user, other users are unaffected',
 });
 
 test('rate limited event is audited once per minute per user', async () => {
-  assert.equal((await callLimited(NOVA, { headers: { 'x-auth-token': 'tok-user' } })).status, 429);
-  assert.equal((await callLimited(NOVA, { headers: { 'x-auth-token': 'tok-user' } })).status, 429);
+  await callLimited('/audit-api/events', { headers: { 'x-auth-token': 'tok-dave' } }); // warm identity
+  const codes = [];
+  for (let i = 0; i < 5; i += 1) codes.push((await callLimited(NOVA, { headers: { 'x-auth-token': 'tok-dave' } })).status);
+  assert.deepEqual(codes, [200, 200, 200, 429, 429]);
   await svcLimited.store.drain(2000);
-  const list = (await eventsLimited('?limit=200')).events.filter((e) => e.action === 'Rate Limited');
+  const list = (await eventsLimited('?limit=200')).events.filter((e) => e.action === 'Rate Limited' && e.user_name === 'dave');
   assert.equal(list.length, 1);
-  assert.equal(list[0].user_name, 'bob');
   assert.equal(list[0].http_status, 429);
   assert.equal(list[0].outcome, 'failed');
   assert.equal(list[0].service, 'audit-proxy');
@@ -328,4 +333,36 @@ test('slow keystone does not delay proxying', async () => {
   const r = await callLimited(NOVA, { headers: { 'x-auth-token': 'tok-slow' } });
   assert.equal(r.status, 200);
   assert.ok(Date.now() - t0 < 500, `took ${Date.now() - t0} ms`);
+});
+
+test('429 on a request with a body closes the connection', async () => {
+  const hdr = { 'x-real-ip': '4.4.4.4' };
+  for (let i = 0; i < 3; i += 1) await callLimited(NOVA, { headers: hdr });
+  const r = await callLimited(NOVA, { method: 'POST', headers: hdr, body: { a: 1 } });
+  assert.equal(r.status, 429);
+  assert.equal(r.headers.get('connection'), 'close');
+});
+
+test('login limit cannot be bypassed with path variants', async () => {
+  const hdr = { 'x-real-ip': '5.5.5.5' };
+  const post = (path) => callLimited(path, { method: 'POST', headers: hdr, body: { username: 'x', password: 'y' } });
+  assert.notEqual((await post('/api/openstack/skyline/api/v1/%6Cogin')).status, 429);
+  assert.notEqual((await post('/api/openstack/skyline/api/v1//login')).status, 429);
+  assert.equal((await post('/api/openstack/skyline/api/v1/./login')).status, 429);
+  assert.equal((await post(LOGIN)).status, 429);
+});
+
+test('rotating unknown tokens are charged to the client IP', async () => {
+  const codes = [];
+  for (let i = 0; i < 5; i += 1) codes.push((await callLimited(NOVA, { headers: { 'x-auth-token': 'bogus-' + i, 'x-real-ip': '7.7.7.7' } })).status);
+  assert.deepEqual(codes.slice(0, 3).concat(codes[4]), [200, 200, 200, 429]);
+  assert.equal(codes[3], 429);
+});
+
+test('parallel requests with one uncached token cause one keystone lookup', async () => {
+  const hdr = { 'x-auth-token': 'tok-fan', 'x-real-ip': '6.6.6.6' };
+  const rs = await Promise.all(Array.from({ length: 6 }, () => callLimited(NOVA, { headers: hdr })));
+  assert.ok(rs.some((r) => r.status === 429));
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(keystoneCalls['tok-fan'], 1);
 });
