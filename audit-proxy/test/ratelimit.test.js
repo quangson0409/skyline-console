@@ -55,6 +55,19 @@ test('bounded: full buckets are evicted before oldest', () => {
   assert.equal(l.size, 1);
 });
 
+test('bounded: fallback eviction drops the least recently used key', () => {
+  const c = { t: 0 };
+  const l = mk({ rate: 1, burst: 2, maxKeys: 3 }, c);
+  l.take('a');
+  l.take('b');
+  l.take('c');
+  l.take('a'); // a is now the most recent and empty
+  l.take('d'); // nothing is full: evicts b, not a
+  assert.equal(l.buckets.has('b'), false);
+  assert.equal(l.buckets.has('a'), true);
+  assert.equal(l.take('a').ok, false);
+});
+
 test('shouldReport', () => {
   assert.equal(shouldReport('x', 0), true);
   assert.equal(shouldReport('x', 59_000), false);

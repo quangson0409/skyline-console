@@ -23,7 +23,7 @@ export class RateLimiter {
       this.#refill(b, t);
       if (b.tokens >= this.burst) this.buckets.delete(k);
     }
-    // none were full again: drop the oldest insertion
+    // none were full again: drop the least recently used key (take() re-inserts a key on every call)
     if (this.buckets.size >= this.maxKeys) {
       const oldest = this.buckets.keys().next().value;
       this.buckets.delete(oldest);
@@ -35,6 +35,8 @@ export class RateLimiter {
     let b = this.buckets.get(key);
     if (b) {
       this.#refill(b, t);
+      this.buckets.delete(key); // move to the end: Map order is recency
+      this.buckets.set(key, b);
     } else {
       if (this.buckets.size >= this.maxKeys) this.#evict(t);
       b = { tokens: this.burst, ts: t };
