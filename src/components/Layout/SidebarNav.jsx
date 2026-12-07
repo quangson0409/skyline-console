@@ -3,7 +3,7 @@ import { Layout, Menu, Tag, Typography } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import { getTenantMenu, getAdminMenu, isAdminPath, filterMenuByEndpoints } from '@/layouts/menuConfig';
-import { hasEndpoint } from '@/api/endpoints';
+import { useServiceCheck } from '@/api/serviceCheck';
 import { SafetyCertificateOutlined, AppstoreOutlined } from '@ant-design/icons';
 import { useTranslation } from '@/core/i18n';
 
@@ -15,13 +15,14 @@ export default function SidebarNav({ collapsed, onSelect }) {
   const location = useLocation();
   const { currentTheme } = useThemeStore();
   const { t } = useTranslation();
+  const hasEndpoint = useServiceCheck();
 
   const isDark = currentTheme === THEMES.DARK;
   const isAdmin = isAdminPath(location.pathname);
 
   const rawMenu = useMemo(() => {
     return filterMenuByEndpoints(isAdmin ? getAdminMenu(t) : getTenantMenu(t), hasEndpoint);
-  }, [isAdmin, t]);
+  }, [isAdmin, t, hasEndpoint]);
 
   // Transform menu items for Ant Design Menu component
   const menuItems = useMemo(() => {

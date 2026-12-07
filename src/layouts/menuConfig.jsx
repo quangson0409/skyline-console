@@ -739,6 +739,7 @@ export const MENU_ENDPOINTS = {
   '/network/vpn-admin': 'neutron_vpn',
   '/network/firewall-admin': 'neutron_firewall',
   '/network/dns-admin': 'designate',
+  '/network/network-log-admin': 'neutron-ext:logging',
   '/ha': 'masakari',
   '/optimization': 'watcher',
 };
