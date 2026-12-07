@@ -54,19 +54,26 @@ export class RateLimiter {
 
 const REPORT_EVERY_MS = 60_000;
 const REPORT_MAX_KEYS = 20_000;
-const reported = new Map(); // key -> last report time
+const reported = new Map(); // key -> { ts: last report time, missed: refusals not reported since }
 
-/** true at most once per key per 60 s, so a flood is logged without being amplified */
-export function shouldReport(key, now = Date.now()) {
+/**
+ * Called on every refusal. Returns 0 when it must not be reported (at most one report per key per 60 s, so a
+ * flood is logged without being amplified), otherwise the number of refusals since the previous report,
+ * this one included.
+ */
+export function reportRefusal(key, now = Date.now()) {
   const last = reported.get(key);
-  if (last !== undefined && now - last < REPORT_EVERY_MS) return false;
-  if (last === undefined && reported.size >= REPORT_MAX_KEYS) {
-    for (const [k, ts] of reported) if (now - ts >= REPORT_EVERY_MS) reported.delete(k);
+  if (last && now - last.ts < REPORT_EVERY_MS) {
+    last.missed += 1;
+    return 0;
+  }
+  if (!last && reported.size >= REPORT_MAX_KEYS) {
+    for (const [k, v] of reported) if (now - v.ts >= REPORT_EVERY_MS) reported.delete(k);
     if (reported.size >= REPORT_MAX_KEYS) reported.delete(reported.keys().next().value);
   }
   reported.delete(key); // re-insert so insertion order follows last report
-  reported.set(key, now);
-  return true;
+  reported.set(key, { ts: now, missed: 0 });
+  return (last ? last.missed : 0) + 1;
 }
 
 export function isExempt(roles, exemptRoles) {

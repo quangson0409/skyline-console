@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RateLimiter, shouldReport, isExempt } from '../src/ratelimit.js';
+import { RateLimiter, reportRefusal, isExempt } from '../src/ratelimit.js';
 import { loadConfig } from '../src/config.js';
 
 const mk = (opts, clock) => new RateLimiter({ maxKeys: 1000, now: () => clock.t, ...opts });
@@ -68,10 +68,14 @@ test('bounded: fallback eviction drops the least recently used key', () => {
   assert.equal(l.take('a').ok, false);
 });
 
-test('shouldReport', () => {
-  assert.equal(shouldReport('x', 0), true);
-  assert.equal(shouldReport('x', 59_000), false);
-  assert.equal(shouldReport('x', 60_000), true);
+test('reportRefusal: once per minute per key, with the refusals since the previous report', () => {
+  assert.equal(reportRefusal('x', 0), 1);
+  assert.equal(reportRefusal('x', 10_000), 0);
+  assert.equal(reportRefusal('x', 59_000), 0);
+  assert.equal(reportRefusal('x', 60_000), 3);
+  assert.equal(reportRefusal('x', 200_000), 1);
+  assert.equal(reportRefusal('login:ip:y', 0), 1);
+  assert.equal(reportRefusal('api:ip:y', 0), 1); // limiters do not share report keys
 });
 
 test('isExempt', () => {

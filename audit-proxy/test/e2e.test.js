@@ -306,6 +306,7 @@ test('rate limited event is audited once per minute per user', async () => {
   assert.equal(list[0].http_status, 429);
   assert.equal(list[0].outcome, 'failed');
   assert.equal(list[0].service, 'audit-proxy');
+  assert.match(list[0].error, /^rate limited \(\d+ s\), 1 refused since the previous report$/);
 });
 
 test('login is limited per client IP', async () => {
@@ -365,4 +366,48 @@ test('parallel requests with one uncached token cause one keystone lookup', asyn
   assert.ok(rs.some((r) => r.status === 429));
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(keystoneCalls['tok-fan'], 1);
+});
+
+const postFrom = (ip, path) => callLimited(path, { method: 'POST', headers: { 'x-real-ip': ip }, body: { username: 'x', password: 'y' } });
+
+test('a login padded past the audit path limit counts against the login bucket', async () => {
+  const padded = '/api' + '/'.repeat(600) + 'openstack/skyline/api/v1/login';
+  const codes = [];
+  for (let i = 0; i < 3; i += 1) codes.push((await postFrom('11.0.0.1', padded)).status);
+  assert.notEqual(codes[0], 429);
+  assert.notEqual(codes[1], 429);
+  assert.equal(codes[2], 429); // login burst is 2, the api burst 3
+});
+
+test('overlong paths are charged to the login bucket', async () => {
+  const path = `${NOVA}/${'a'.repeat(2100)}`;
+  const codes = [];
+  for (let i = 0; i < 3; i += 1) codes.push((await callLimited(path, { headers: { 'x-real-ip': '11.0.0.2' } })).status);
+  assert.deepEqual(codes, [200, 200, 429]);
+});
+
+test('login/totp shares the login bucket', async () => {
+  const codes = [];
+  for (let i = 0; i < 3; i += 1) codes.push((await postFrom('11.0.0.3', `${LOGIN}/totp`)).status);
+  assert.notEqual(codes[0], 429);
+  assert.notEqual(codes[1], 429);
+  assert.equal(codes[2], 429);
+});
+
+test('POST keystone auth/tokens is limited per IP; GET is not a login', async () => {
+  const AUTH = '/api/openstack/regionone/keystone/v3/auth/tokens';
+  const posts = [];
+  for (let i = 0; i < 3; i += 1) posts.push((await postFrom('11.0.0.4', i === 1 ? `${AUTH}/` : AUTH)).status);
+  assert.deepEqual(posts, [202, 202, 429]);
+  const gets = [];
+  for (let i = 0; i < 3; i += 1) gets.push((await callLimited(AUTH, { headers: { 'x-real-ip': '11.0.0.5' } })).status);
+  assert.deepEqual(gets, [200, 200, 200]);
+});
+
+test('login and api refusals from one IP are reported separately', async () => {
+  for (let i = 0; i < 3; i += 1) await postFrom('11.0.0.6', LOGIN);
+  for (let i = 0; i < 4; i += 1) await callLimited(NOVA, { headers: { 'x-real-ip': '11.0.0.6' } });
+  await svcLimited.store.drain(2000);
+  const list = (await eventsLimited('?limit=200')).events.filter((e) => e.action === 'Rate Limited' && e.client_ip === '11.0.0.6');
+  assert.equal(list.length, 2);
 });

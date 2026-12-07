@@ -10,7 +10,7 @@ import { Transform } from 'node:stream';
 import { timingSafeEqual } from 'node:crypto';
 import { classify, MUTATING } from './mapper.js';
 import { cleanPath, errorMessage, fieldNames } from './redact.js';
-import { RateLimiter, shouldReport, isExempt } from './ratelimit.js';
+import { RateLimiter, reportRefusal, isExempt } from './ratelimit.js';
 
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host']);
 const AUDIT_HEADERS = ['x-audit-secret', 'x-audit-actor', 'x-audit-on-behalf-of'];
@@ -62,7 +62,9 @@ export const safeEqual = (a, b) => {
 
 const headerOne = (v) => (Array.isArray(v) ? v[0] : v);
 
-const LOGIN_PATH = new RegExp('^/api/openstack/skyline/api/v1/login/?$');
+const LOGIN_PATH = /^\/api\/openstack\/skyline\/api\/v1\/login(\/totp)?\/?$/;
+const KEYSTONE_AUTH_PATH = /^\/api\/openstack\/[^/]+\/keystone\/v3\/auth\/tokens\/?$/;
+const MAX_PATH = 2048;
 const PRIVATE_PEER = /^(127[.]|10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.]|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
 
 /** peer is loopback or a private address, i.e. the nginx hop in front of the service */
@@ -83,6 +85,18 @@ export function normalizePath(path) {
     else out.push(seg);
   }
   return '/' + out.join('/');
+}
+
+/**
+ * true when a request goes to the per-IP login bucket: skyline login and login/totp, a POST to keystone
+ * auth/tokens, and (fail closed) any path that cannot be decoded or is longer than MAX_PATH.
+ * rawPath is the untruncated path without query string.
+ */
+export function isLoginRequest(rawPath, method) {
+  if (rawPath.length > MAX_PATH) return true;
+  const norm = normalizePath(rawPath);
+  if (norm === null) return true;
+  return LOGIN_PATH.test(norm) || (method === 'POST' && KEYSTONE_AUTH_PATH.test(norm));
 }
 
 /**
@@ -116,12 +130,13 @@ export function createProxy({ cfg, resolver, store, log }) {
     const ip = clientIp(req);
     const token = headerOne(req.headers['x-auth-token']);
     let limiter = apiLimiter;
+    let bucket = 'api';
     let key = `ip:${ip}`;
     let id;
-    const norm = normalizePath(path);
-    // undecodable paths cannot be told apart from an encoded login: charge them to the login bucket
-    if (norm === null || LOGIN_PATH.test(norm)) {
+    // the untruncated path: `path` (cleanPath) is cut at 500 chars, after which a padded login would normalize elsewhere
+    if (isLoginRequest(String(req.url).split(/[?#]/)[0], method)) {
       limiter = loginLimiter;
+      bucket = 'login';
     } else if (token) {
       id = resolver.peek(token);
       if (isExempt(id?.roles, rl.exemptRoles)) return false;
@@ -138,7 +153,8 @@ export function createProxy({ cfg, resolver, store, log }) {
     if (Number(req.headers['content-length']) > 0 || req.headers['transfer-encoding']) headers.connection = 'close';
     res.writeHead(429, headers);
     res.end(JSON.stringify({ error: 'rate_limited', retry_after: r.retryAfter }));
-    if (shouldReport(key)) {
+    const refused = reportRefusal(`${bucket}:${key}`);
+    if (refused) {
       store.record({
         ts: new Date(),
         actor: 'user',
@@ -154,7 +170,7 @@ export function createProxy({ cfg, resolver, store, log }) {
         resource_type: null,
         http_status: 429,
         outcome: 'failed',
-        error: `rate limited (${r.retryAfter} s)`,
+        error: `rate limited (${r.retryAfter} s), ${refused} refused since the previous report`,
         client_ip: ip,
         user_agent: headerOne(req.headers['user-agent']) || null,
         source: req.headers['sec-fetch-mode'] || req.headers.referer ? 'ui' : 'api',
