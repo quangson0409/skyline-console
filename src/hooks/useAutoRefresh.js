@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { rateLimitedFor } from '@/api/rateLimit';
 
 /**
  * Port of the legacy list "watcher" (containers/List: dataDurationTransition / dataDurationAuto):
@@ -52,15 +53,24 @@ export function useAutoRefresh({
 
   useEffect(() => {
     if (!enabled) return undefined;
+    // a quiet poll is skipped while the API asks us to back off; re-arm for when the pause ends
+    let timer;
+    const arm = (delay, run) => {
+      timer = setTimeout(() => {
+        const wait = rateLimitedFor();
+        if (wait > 0) arm(wait, run);
+        else run();
+      }, delay);
+    };
     if (hasTransition) {
-      const timer = setTimeout(() => refetchRef.current({ quiet: true }), TRANSITION_DURATION);
+      arm(TRANSITION_DURATION, () => refetchRef.current({ quiet: true }));
       return () => clearTimeout(timer);
     }
     if (!autoRefresh || countRef.current * AUTO_DURATION >= AUTO_TOTAL) return undefined;
-    const timer = setTimeout(() => {
+    arm(AUTO_DURATION, () => {
       countRef.current += 1;
       refetchRef.current({ quiet: true });
-    }, AUTO_DURATION);
+    });
     return () => clearTimeout(timer);
     // data identity changes after every load, which re-arms the next tick
   }, [data, hasTransition, autoRefresh, enabled]);

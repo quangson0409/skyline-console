@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { message } from 'antd';
+import { rateLimitedFor } from '@/api/rateLimit';
 
 export const getErrorMessage = (err, fallback = 'Request failed') => {
   const data = err?.response?.data;
@@ -54,7 +55,10 @@ export function useResource(fetcher, deps = [], { initial = [], silent = false, 
 
   useEffect(() => {
     if (!interval) return undefined;
-    const timer = setInterval(() => load({ quiet: true }), interval);
+    const timer = setInterval(() => {
+      if (rateLimitedFor() > 0) return;
+      load({ quiet: true });
+    }, interval);
     return () => clearInterval(timer);
   }, [interval, load]);
 
