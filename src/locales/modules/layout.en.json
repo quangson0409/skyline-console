@@ -8,5 +8,6 @@
   "to navigate": "to navigate",
   "to open": "to open",
   "to close": "to close",
-  "Admin": "Admin"
+  "Admin": "Admin",
+  "Too many requests, please wait {seconds} s.": "Too many requests, please wait {seconds} s."
 }

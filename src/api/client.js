@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
+import { noteRateLimited, parseRetryAfter } from './rateLimit';
 
 // OpenStack API Client
 const apiClient = axios.create({
@@ -89,6 +90,14 @@ apiClient.interceptors.response.use(
         console.warn('Keystone session expired (401). Triggering re-authentication.');
         handleSessionExpired(t('Your OpenStack session has expired. Please log in again.'));
       }
+    }
+    if (error.response?.status === 429) {
+      const seconds = parseRetryAfter(error.response.headers?.['retry-after'] ?? error.response.data?.retry_after);
+      noteRateLimited(seconds);
+      message.warning({
+        key: 'rate-limited',
+        content: t('Too many requests, please wait {seconds} s.', { seconds }),
+      });
     }
     return Promise.reject(error);
   }
