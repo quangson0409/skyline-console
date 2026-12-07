@@ -13,6 +13,13 @@ export class TokenResolver {
     this.cache = new Map();
   }
 
+  /** Synchronous cache read: identity, null (cached failure) or undefined (not cached / expired). */
+  peek(token) {
+    if (!token) return null;
+    const hit = this.cache.get(createHash('sha256').update(token).digest('hex'));
+    return hit && hit.until > Date.now() ? hit.identity : undefined;
+  }
+
   async resolve(token) {
     if (!token) return null;
     const key = createHash('sha256').update(token).digest('hex');

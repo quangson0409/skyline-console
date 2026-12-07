@@ -7,9 +7,10 @@ import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
 import { Transform } from 'node:stream';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { classify, MUTATING } from './mapper.js';
 import { cleanPath, errorMessage, fieldNames } from './redact.js';
+import { RateLimiter, shouldReport, isExempt } from './ratelimit.js';
 
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host']);
 const AUDIT_HEADERS = ['x-audit-secret', 'x-audit-actor', 'x-audit-on-behalf-of'];
@@ -61,7 +62,26 @@ export const safeEqual = (a, b) => {
 
 const headerOne = (v) => (Array.isArray(v) ? v[0] : v);
 
+const LOGIN_PATH = new RegExp('^/api/openstack/skyline/api/v1/login/?$');
+const PRIVATE_PEER = /^(127[.]|10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.]|::1$|f[cd][0-9a-f]{2}:|fe80:)/i;
+
+/** peer is loopback or a private address, i.e. the nginx hop in front of the service */
+const isPrivatePeer = (addr) => PRIVATE_PEER.test(String(addr || '').replace(/^::ffff:/i, ''));
+
+/**
+ * Real client address: X-Real-IP (set by nginx from its socket) when the peer is loopback / private,
+ * otherwise the socket address. X-Forwarded-For is never read: a client can forge it.
+ */
+export function clientIp(req) {
+  const peer = req.socket.remoteAddress || '';
+  const real = headerOne(req.headers['x-real-ip']);
+  return real && isPrivatePeer(peer) ? String(real).trim() : peer;
+}
+
 export function createProxy({ cfg, resolver, store, log }) {
+  const rl = cfg.rateLimit;
+  const apiLimiter = rl?.enabled ? new RateLimiter({ rate: rl.rps, burst: rl.burst, maxKeys: rl.maxKeys }) : null;
+  const loginLimiter = rl?.enabled ? new RateLimiter({ rate: rl.loginPerMin / 60, burst: rl.loginPerMin, maxKeys: rl.maxKeys }) : null;
   const agents = { 'http:': new http.Agent({ keepAlive: true }), 'https:': new https.Agent({ keepAlive: true }) };
 
   /** route: { kind, target: URL string, ... } built by server.js */
@@ -72,6 +92,50 @@ export function createProxy({ cfg, resolver, store, log }) {
     const ip = req.socket.remoteAddress;
     headers['x-forwarded-for'] = req.headers['x-forwarded-for'] ? `${req.headers['x-forwarded-for']}, ${ip}` : ip;
     return headers;
+  }
+
+  /** Applies the rate limit to an api request; true when it was refused (429 already sent). */
+  function limited(req, res, path, method) {
+    const ip = clientIp(req);
+    const token = headerOne(req.headers['x-auth-token']);
+    let limiter = apiLimiter;
+    let key = `ip:${ip}`;
+    let id;
+    if (LOGIN_PATH.test(path)) {
+      limiter = loginLimiter;
+    } else if (token) {
+      id = resolver.peek(token);
+      if (id === undefined) resolver.resolve(token); // never awaited: a slow Keystone must not delay proxying
+      if (isExempt(id?.roles, rl.exemptRoles)) return false;
+      key = id ? `user:${id.user_id}` : `tok:${createHash('sha256').update(token).digest('hex').slice(0, 16)}`;
+    }
+    const r = limiter.take(key);
+    if (r.ok) return false;
+    res.writeHead(429, { 'content-type': 'application/json', 'retry-after': String(r.retryAfter) });
+    res.end(JSON.stringify({ error: 'rate_limited', retry_after: r.retryAfter }));
+    if (shouldReport(key)) {
+      store.record({
+        ts: new Date(),
+        actor: 'user',
+        user_id: id?.user_id || null,
+        user_name: id?.user_name || null,
+        project_id: id?.project_id || null,
+        project_name: id?.project_name || null,
+        roles: id?.roles || null,
+        service: 'audit-proxy',
+        method,
+        path,
+        action: 'Rate Limited',
+        resource_type: null,
+        http_status: 429,
+        outcome: 'failed',
+        error: `rate limited (${r.retryAfter} s)`,
+        client_ip: ip,
+        user_agent: headerOne(req.headers['user-agent']) || null,
+        source: req.headers['sec-fetch-mode'] || req.headers.referer ? 'ui' : 'api',
+      });
+    }
+    return true;
   }
 
   function handle(req, res, route) {
@@ -89,6 +153,8 @@ export function createProxy({ cfg, resolver, store, log }) {
       }
       actor = { actor: String(headerOne(req.headers['x-audit-actor']) || 'service').slice(0, 32), on_behalf_of: headerOne(req.headers['x-audit-on-behalf-of']) || null };
     }
+
+    if (apiLimiter && route.kind === 'api' && limited(req, res, cleanedPath, method)) return;
 
     const audited = MUTATING.has(method) && !(cfg.skipRegex && cfg.skipRegex.test(cleanedPath));
     const token = headerOne(req.headers['x-auth-token']);
@@ -150,7 +216,7 @@ export function createProxy({ cfg, resolver, store, log }) {
           outcome: aborted ? 'aborted' : failed ? 'failed' : status === 202 ? 'accepted' : 'success',
           error,
           duration_ms: Date.now() - started,
-          client_ip: String(headerOne(req.headers['x-forwarded-for']) || req.socket.remoteAddress || '').split(',')[0].trim(),
+          client_ip: clientIp(req),
           user_agent: headerOne(req.headers['user-agent']) || null,
           source: actor ? 'scheduler' : route.kind === 'scheduler' ? 'ui' : req.headers['sec-fetch-mode'] || req.headers.referer ? 'ui' : 'api',
           fields: reqPeek ? fieldNames(body) : null,
