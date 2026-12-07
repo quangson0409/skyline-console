@@ -10,7 +10,9 @@ vi.mock('@/components/ResourcePage', () => ({
   yesNo: (v) => v,
 }));
 
-const { buildCreatePayload, buildUpdatePayload, validateScope, logDashboardUrl } = await import('./helpers.jsx');
+const { buildCreatePayload, buildUpdatePayload, validateScope, logDashboardUrl, shouldClearSelection } = await import(
+  './helpers.jsx'
+);
 
 const base = { name: 'l1', event: 'DROP', enabled: true, project_id: 'p1' };
 
@@ -73,6 +75,7 @@ describe('validateScope', () => {
     expect(validateScope({ scope: 'sg' })).not.toBeNull();
     expect(validateScope({ scope: 'port' })).not.toBeNull();
     expect(validateScope({ scope: 'both', resource_id: 'x' })).not.toBeNull();
+    expect(validateScope({ scope: 'both', target_id: 'y' })).not.toBeNull();
     expect(validateScope({})).not.toBeNull();
   });
   it('accepts complete scopes', () => {
@@ -89,5 +92,13 @@ describe('logDashboardUrl', () => {
     const url = logDashboardUrl('http://h:5601', { id: 'i1', name: "it's!" });
     expect(url.startsWith('http://h:5601/app/discover#/?_g=')).toBe(true);
     expect(url).toContain(encodeURIComponent('\'"i1" or "it!\'s!!"\''));
+  });
+});
+
+describe('shouldClearSelection', () => {
+  it('clears only when the project changes after the first run', () => {
+    expect(shouldClearSelection(undefined, 'p1', true)).toBe(false);
+    expect(shouldClearSelection('p1', 'p1', false)).toBe(false);
+    expect(shouldClearSelection('p1', 'p2', false)).toBe(true);
   });
 });

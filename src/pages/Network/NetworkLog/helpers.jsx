@@ -7,6 +7,7 @@ import { IdNameCell, deleteAction, nameColumn, timeColumn, yesNo } from '@/compo
 import { t } from '@/core/i18n';
 
 export const LOG_EVENTS = ['ALL', 'ACCEPT', 'DROP'];
+// form values of the `scope` field are the KEYS of SCOPES (sg/port/both/all)
 export const SCOPES = { sg: 'security_group', port: 'port', both: 'both', all: 'all' };
 
 /** form values of the `scope` field are the keys of SCOPES */
@@ -142,11 +143,20 @@ export const networkLogFilters = () => [
 
 /* ---------------- actions ---------------- */
 /** Select whose options depend on the project chosen in the same form */
+/** The selection belongs to the previous project once the project changes (not on first render) */
+export const shouldClearSelection = (prevProject, nextProject, isFirstRun) =>
+  !isFirstRun && prevProject !== nextProject;
+
 const ProjectScopedSelect = ({ form, load, placeholder, value, onChange }) => {
   const projectId = Form.useWatch('project_id', form);
   const [options, setOptions] = React.useState([]);
+  const prevProject = React.useRef(projectId);
+  const firstRun = React.useRef(true);
   React.useEffect(() => {
     let cancelled = false;
+    if (shouldClearSelection(prevProject.current, projectId, firstRun.current)) onChange?.(undefined);
+    prevProject.current = projectId;
+    firstRun.current = false;
     setOptions([]);
     if (!projectId) return undefined;
     load(projectId).then((list) => {
@@ -155,6 +165,7 @@ const ProjectScopedSelect = ({ form, load, placeholder, value, onChange }) => {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, load]);
   return (
     <Select
