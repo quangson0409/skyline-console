@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { hasEndpoint } from '@/api/endpoints';
 import { getNeutronExtensions, loadNeutronExtensions, subscribeNeutronExtensions } from '@/api/neutronExtensions';
 
@@ -19,13 +19,13 @@ export const isServiceAvailable = (key) => {
 
 /** Hook form of isServiceAvailable: loads the extension list on mount and re-renders once it arrives */
 export const useServiceCheck = () => {
-  useEffect(() => {
-    loadNeutronExtensions();
-  }, []);
   const list = useSyncExternalStore(subscribeNeutronExtensions, getNeutronExtensions);
+  // load on mount and whenever the list is cleared (a failed load is retried on the next reset/mount)
+  useEffect(() => {
+    if (list === null) loadNeutronExtensions();
+  }, [list]);
   // new function identity when the list changes, so memoised menus recompute
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useCallback((key) => isServiceAvailable(key), [list]);
+  return useMemo(() => (key) => isServiceAvailable(key), [list]); // eslint-disable-line react-hooks/exhaustive-deps
 };
 
 export const serviceLabel = (key) =>

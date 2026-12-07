@@ -7,7 +7,9 @@ vi.mock('@/api/neutron', () => ({ default: { listExtensions: (...a) => listExten
 vi.mock('@/api/endpoints', () => ({ hasEndpoint: (...a) => hasEndpoint(...a) }));
 
 const { isServiceAvailable, serviceLabel } = await import('./serviceCheck');
-const { loadNeutronExtensions, resetNeutronExtensions } = await import('./neutronExtensions');
+const { loadNeutronExtensions, resetNeutronExtensions, subscribeNeutronExtensions } = await import(
+  './neutronExtensions'
+);
 
 describe('serviceCheck', () => {
   beforeEach(() => {
@@ -44,6 +46,20 @@ describe('serviceCheck', () => {
     expect(await loadNeutronExtensions()).toBeNull();
     expect(await loadNeutronExtensions()).toBeNull();
     expect(listExtensions).toHaveBeenCalledTimes(2);
+  });
+
+  it('reloads after a reset while a menu is subscribed', async () => {
+    listExtensions.mockResolvedValue({ extensions: [{ alias: 'qos' }] });
+    const unsubscribe = subscribeNeutronExtensions(() => {});
+    await loadNeutronExtensions();
+    expect(isServiceAvailable('neutron-ext:logging')).toBe(false);
+
+    resetNeutronExtensions();
+    expect(isServiceAvailable('neutron-ext:logging')).toBe(true); // unknown again
+    await loadNeutronExtensions(); // joins the reload started by reset
+    expect(listExtensions).toHaveBeenCalledTimes(2);
+    expect(isServiceAvailable('neutron-ext:logging')).toBe(false);
+    unsubscribe();
   });
 
   it('delegates plain keys to hasEndpoint', () => {

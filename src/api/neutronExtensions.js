@@ -42,4 +42,6 @@ export const resetNeutronExtensions = () => {
   aliases = null;
   inflight = null;
   if (changed) notify();
+  // someone is watching (a mounted menu): reload so the gate becomes exact again
+  if (listeners.size > 0) loadNeutronExtensions();
 };
