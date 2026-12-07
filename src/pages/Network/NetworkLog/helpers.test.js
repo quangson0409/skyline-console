@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+import { neutronApi } from '@/api/neutron';
 
-vi.mock('@/api/neutron', () => ({ neutronApi: { resources: { logs: {} } } }));
+vi.mock('@/api/neutron', () => ({
+  neutronApi: { resources: { logs: {} }, listSecurityGroups: vi.fn(), listPorts: vi.fn() },
+}));
 vi.mock('@/api/keystone', () => ({ keystoneApi: {} }));
 vi.mock('@/components/ResourcePage', () => ({
   IdNameCell: () => null,
@@ -10,9 +13,15 @@ vi.mock('@/components/ResourcePage', () => ({
   yesNo: (v) => v,
 }));
 
-const { buildCreatePayload, buildUpdatePayload, validateScope, logDashboardUrl, isStaleSelection } = await import(
-  './helpers.jsx'
-);
+const {
+  buildCreatePayload,
+  buildUpdatePayload,
+  validateScope,
+  logDashboardUrl,
+  isStaleSelection,
+  loadProjectSgs,
+  loadProjectPorts,
+} = await import('./helpers.jsx');
 
 const base = { name: 'l1', event: 'DROP', enabled: true, project_id: 'p1' };
 
@@ -102,5 +111,20 @@ describe('isStaleSelection', () => {
     expect(isStaleSelection('a', ['a', 'b'])).toBe(false);
     expect(isStaleSelection('x', ['a', 'b'])).toBe(true);
     expect(isStaleSelection('x', [])).toBe(true);
+  });
+});
+
+describe('project-scoped loaders', () => {
+  it('reject on failure instead of resolving []', async () => {
+    neutronApi.listSecurityGroups.mockRejectedValue(new Error('boom'));
+    neutronApi.listPorts.mockRejectedValue(new Error('boom'));
+    await expect(loadProjectSgs('p1')).rejects.toThrow('boom');
+    await expect(loadProjectPorts('p1')).rejects.toThrow('boom');
+  });
+  it('resolve the list on success', async () => {
+    neutronApi.listSecurityGroups.mockResolvedValue({ security_groups: [{ id: 's1' }] });
+    neutronApi.listPorts.mockResolvedValue({});
+    expect(await loadProjectSgs('p1')).toEqual([{ id: 's1' }]);
+    expect(await loadProjectPorts('p1')).toEqual([]);
   });
 });

@@ -187,8 +187,10 @@ const ProjectScopedSelect = ({ form, load, placeholder, value, onChange }) => {
   );
 };
 
-const loadProjectSgs = (project_id) => safeList(neutronApi.listSecurityGroups({ project_id }), 'security_groups');
-const loadProjectPorts = (project_id) => safeList(neutronApi.listPorts({ project_id }), 'ports');
+// these reject on failure (no safeList) so ProjectScopedSelect never treats a failed load as "no options"
+export const loadProjectSgs = (project_id) =>
+  neutronApi.listSecurityGroups({ project_id }).then((r) => r?.security_groups || []);
+export const loadProjectPorts = (project_id) => neutronApi.listPorts({ project_id }).then((r) => r?.ports || []);
 
 const loadResourceTypes = async () => {
   try {
