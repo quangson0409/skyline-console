@@ -77,6 +77,8 @@ export const neutronResources = {
   ipsecSiteConnections: crud('ipsec_site_connections', 'ipsec_site_connection'),
   endpointGroups: crud('endpoint-groups', 'endpoint_group'),
   agents: crud('agents', 'agent'),
+  // Neutron logging extension (security group / firewall logging)
+  logs: crud('log/logs', 'log'),
 };
 
 export const neutronApi = {
@@ -91,6 +93,7 @@ export const neutronApi = {
 
   // Extensions / AZ / availability
   listExtensions: () => apiClient.get(`${base()}/extensions`),
+  listLoggableResources: (params) => list('log/loggable-resources', params),
   listAvailabilityZones: (params) => list('availability_zones', params),
   listNetworkIpAvailabilities: (params) => list('network-ip-availabilities', params),
   getNetworkIpAvailability: (id) => show('network-ip-availabilities', id),
