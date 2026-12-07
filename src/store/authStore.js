@@ -4,6 +4,7 @@ import apiClient from '@/api/client';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
 import { saveEndpoints, serviceBase } from '@/api/endpoints';
+import { resetNeutronExtensions } from '@/api/neutronExtensions';
 import { usePolicyStore } from '@/core/policy';
 
 export const formatErrorMessage = (err) => {
@@ -140,6 +141,7 @@ export const useAuthStore = create((set, get) => ({
       localStorage.setItem('keystone_token_expires_at', p.expiresAt);
     }
     saveEndpoints(p.endpoints);
+    resetNeutronExtensions();
     localStorage.setItem('keystone_username', p.user.username);
     localStorage.setItem('keystone_domain', p.user.domain);
     localStorage.setItem('keystone_region', p.region);

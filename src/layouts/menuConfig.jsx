@@ -429,6 +429,11 @@ export const getAdminMenu = (t = (s) => s) => [
         label: t('Security Groups'),
       },
       {
+        key: '/network/network-log-admin',
+        path: '/network/network-log-admin',
+        label: t('Network Logs'),
+      },
+      {
         key: '/network/rbac-policies-admin',
         path: '/network/rbac-policies-admin',
         label: t('RBAC Policies'),
@@ -739,6 +744,7 @@ export const MENU_ENDPOINTS = {
   '/network/vpn-admin': 'neutron_vpn',
   '/network/firewall-admin': 'neutron_firewall',
   '/network/dns-admin': 'designate',
+  '/network/network-log-admin': 'neutron-ext:logging',
   '/ha': 'masakari',
   '/optimization': 'watcher',
 };

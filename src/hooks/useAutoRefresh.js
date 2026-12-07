@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { rateLimitedFor } from '@/api/rateLimit';
 
 /**
  * Port of the legacy list "watcher" (containers/List: dataDurationTransition / dataDurationAuto):
@@ -22,6 +23,36 @@ export const defaultIsTransition = (item = {}) => {
   if (/^(error|active|available|in-use|down|up|shutoff|stopped|paused|suspended)$/i.test(status)) return false;
   return TRANSITION_RE.test(status);
 };
+
+/**
+ * One polling timer. A tick that falls inside a 429 pause waits for the pause to end. When the poll itself
+ * is refused (the pause is set once it returns), the data does not change and nothing else would re-arm,
+ * so the poll is retried when the pause ends; run(false) marks such a retry, which must not be charged to
+ * the auto refresh budget a second time.
+ */
+export function createPoller(run, { pausedFor = rateLimitedFor, schedule = setTimeout, cancel = clearTimeout } = {}) {
+  let timer;
+  let stopped = false;
+  const arm = (delay, counted) => {
+    timer = schedule(async () => {
+      const wait = pausedFor();
+      if (wait > 0) {
+        arm(wait, counted);
+        return;
+      }
+      await run(counted);
+      const after = pausedFor();
+      if (!stopped && after > 0) arm(after, false);
+    }, delay);
+  };
+  return {
+    start: (delay) => arm(delay, true),
+    stop: () => {
+      stopped = true;
+      cancel(timer);
+    },
+  };
+}
 
 export function useAutoRefresh({
   data,
@@ -52,16 +83,19 @@ export function useAutoRefresh({
 
   useEffect(() => {
     if (!enabled) return undefined;
+    // a quiet poll is skipped while the API asks us to back off, and retried when the pause ends
     if (hasTransition) {
-      const timer = setTimeout(() => refetchRef.current({ quiet: true }), TRANSITION_DURATION);
-      return () => clearTimeout(timer);
+      const poller = createPoller(() => refetchRef.current({ quiet: true }));
+      poller.start(TRANSITION_DURATION);
+      return poller.stop;
     }
     if (!autoRefresh || countRef.current * AUTO_DURATION >= AUTO_TOTAL) return undefined;
-    const timer = setTimeout(() => {
-      countRef.current += 1;
-      refetchRef.current({ quiet: true });
-    }, AUTO_DURATION);
-    return () => clearTimeout(timer);
+    const poller = createPoller((counted) => {
+      if (counted) countRef.current += 1;
+      return refetchRef.current({ quiet: true });
+    });
+    poller.start(AUTO_DURATION);
+    return poller.stop;
     // data identity changes after every load, which re-arms the next tick
   }, [data, hasTransition, autoRefresh, enabled]);
 

@@ -9,7 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { handleSessionExpired, isTokenExpired } from '@/api/client';
 import { useTranslation } from '@/core/i18n';
 import { isAdminPath, getRequiredEndpoint } from '@/layouts/menuConfig';
-import { hasEndpoint } from '@/api/endpoints';
+import { useServiceCheck, serviceLabel } from '@/api/serviceCheck';
 import { Result, Button, Spin } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import enUS from 'antd/locale/en_US';
@@ -55,6 +55,7 @@ export default function MainLayout() {
 
   const { getAntdThemeConfig, currentTheme } = useThemeStore();
   const { locale, t } = useTranslation();
+  const hasEndpoint = useServiceCheck();
 
   const themeConfig = getAntdThemeConfig();
   const antdLocale = antdLocales[locale] || enUS;
@@ -150,7 +151,7 @@ export default function MainLayout() {
                       status="info"
                       title={t('Service unavailable')}
                       subTitle={t('The {service} service is not deployed in the current region.', {
-                        service: endpoint,
+                        service: serviceLabel(endpoint),
                       })}
                       extra={<Button onClick={() => navigate('/base/overview')}>{t('Back to Home')}</Button>}
                     />

@@ -24,6 +24,7 @@ const TYPES = {
   'os-quota-sets': 'Quota',
   'os-volume_attachments': 'Volume Attachment',
   'os-interface': 'Network Interface',
+  logs: 'Network Log',
   volumes: 'Volume',
   snapshots: 'Volume Snapshot',
   backups: 'Volume Backup',
@@ -200,6 +201,8 @@ export function classify({ kind = 'api', method, path, body }) {
   while (segs.length && (VERSION.test(segs[0]) || segs[0] === 'lbaas')) segs = segs.slice(1);
   // project id inside the URL (cinder /v3/<project>/volumes)
   if (segs.length && HEX32.test(segs[0]) && ['cinder', 'manilav2', 'trove', 'zaqar', 'masakari'].includes(service)) segs = segs.slice(1);
+  // neutron logging extension: /log/logs[/<id>] is the collection, 'log' is only a prefix
+  if (service === 'neutron' && segs[0] === 'log') segs = segs.slice(1);
   if (service === 'swift') return classifySwift(m, segs, out);
   if (service === 'keystone' && segs[0] === 'auth' && segs[1] === 'tokens') {
     return { ...out, action: m === 'POST' ? 'Login (token request)' : `${m} token`, resource_type: 'session', resource_name: null, login: m === 'POST' };

@@ -54,7 +54,11 @@
 
   echo "== 3/5 build images on the node"
   for t in "${TARGETS[@]}"; do
-    $SSH "$HOST" "cd '$REMOTE_DIR' && docker build -q -t '$REGISTRY/skyline/$t:${TAG[$t]}' '$t'"
+    BUILD_ARGS=""
+    if [ "$t" = "console" ]; then
+      BUILD_ARGS="--build-arg VITE_LOG_DASHBOARD_URL='${LOG_DASHBOARD_URL-http://10.0.29.10:5601}'"
+    fi
+    $SSH "$HOST" "cd '$REMOTE_DIR' && docker build -q $BUILD_ARGS -t '$REGISTRY/skyline/$t:${TAG[$t]}' '$t'"
   done
 
   echo "== 4/5 restart"

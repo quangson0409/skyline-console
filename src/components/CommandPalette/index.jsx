@@ -10,7 +10,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
 import { THEMES, useThemeStore } from '@/store/themeStore';
-import { hasEndpoint } from '@/api/endpoints';
+import { useServiceCheck } from '@/api/serviceCheck';
 import { filterMenuByEndpoints, getAdminMenu, getTenantMenu, isAdminPath } from '@/layouts/menuConfig';
 import { useTranslation } from '@/core/i18n';
 import { flattenMenu, pushRecent, readRecent, searchItems, writeRecent } from './commandSearch';
@@ -35,7 +35,7 @@ export const useCommandPaletteShortcut = (open) => {
   }, [open]);
 };
 
-const usePageIndex = (t, hasAdminPageRole) =>
+const usePageIndex = (t, hasAdminPageRole, hasEndpoint) =>
   useMemo(() => {
     const pages = flattenMenu(
       filterMenuByEndpoints(getTenantMenu(t), hasEndpoint),
@@ -50,7 +50,7 @@ const usePageIndex = (t, hasAdminPageRole) =>
         'admin'
       )
     );
-  }, [t, hasAdminPageRole]);
+  }, [t, hasAdminPageRole, hasEndpoint]);
 
 export default function CommandPalette({ open, onClose }) {
   const { t } = useTranslation();
@@ -68,7 +68,8 @@ export default function CommandPalette({ open, onClose }) {
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
-  const pages = usePageIndex(t, hasAdminPageRole);
+  const hasEndpoint = useServiceCheck();
+  const pages = usePageIndex(t, hasAdminPageRole, hasEndpoint);
   const pageByPath = useMemo(() => new Map(pages.map((p) => [p.path, p])), [pages]);
 
   // remember menu pages the user lands on, however they got there
@@ -121,7 +122,7 @@ export default function CommandPalette({ open, onClose }) {
       );
     }
     return list;
-  }, [t, currentTheme, toggleTheme, hasAdminPageRole, adminScope]);
+  }, [t, currentTheme, toggleTheme, hasAdminPageRole, adminScope, hasEndpoint]);
 
   const trimmed = query.trim();
 

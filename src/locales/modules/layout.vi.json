@@ -8,5 +8,6 @@
   "to navigate": "để di chuyển",
   "to open": "để mở",
   "to close": "để đóng",
-  "Admin": "Quản trị"
+  "Admin": "Quản trị",
+  "Too many requests, please wait {seconds} s.": "Quá nhiều yêu cầu, vui lòng đợi {seconds} giây."
 }

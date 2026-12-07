@@ -49,6 +49,7 @@ const SERVICES = [
   'ironic',
   'backup-scheduler',
   'skyline',
+  'audit-proxy',
 ];
 
 const mono = { fontFamily: 'monospace', fontSize: 12 };
