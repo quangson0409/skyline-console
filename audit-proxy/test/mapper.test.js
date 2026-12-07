@@ -68,3 +68,12 @@ test('redaction keeps field names only', () => {
   assert.equal(errorMessage({ error: { message: 'Quota exceeded' } }), 'Quota exceeded');
   assert.equal(errorMessage({ NeutronError: { message: 'bad cidr' } }), 'bad cidr');
 });
+
+test('network log calls are named', () => {
+  const LOG = '3b8c8c52-0000-4000-8000-0000000000a1';
+  const base = '/api/openstack/regionone/neutron/v2.0/log/logs';
+  const pick = (r) => [r.action, r.resource_type, r.resource_id, r.resource_name];
+  assert.deepEqual(pick(api('POST', base, { log: { name: 'l1' } })), ['Create Network Log', 'Network Log', null, 'l1']);
+  assert.deepEqual(pick(api('PUT', `${base}/${LOG}`, { log: { enabled: false } })), ['Update Network Log', 'Network Log', LOG, null]);
+  assert.deepEqual(pick(api('DELETE', `${base}/${LOG}`)), ['Delete Network Log', 'Network Log', LOG, null]);
+});
