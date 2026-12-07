@@ -10,7 +10,7 @@ vi.mock('@/components/ResourcePage', () => ({
   yesNo: (v) => v,
 }));
 
-const { buildCreatePayload, buildUpdatePayload, validateScope, logDashboardUrl, shouldClearSelection } = await import(
+const { buildCreatePayload, buildUpdatePayload, validateScope, logDashboardUrl, isStaleSelection } = await import(
   './helpers.jsx'
 );
 
@@ -95,10 +95,12 @@ describe('logDashboardUrl', () => {
   });
 });
 
-describe('shouldClearSelection', () => {
-  it('clears only when the project changes after the first run', () => {
-    expect(shouldClearSelection(undefined, 'p1', true)).toBe(false);
-    expect(shouldClearSelection('p1', 'p1', false)).toBe(false);
-    expect(shouldClearSelection('p1', 'p2', false)).toBe(true);
+describe('isStaleSelection', () => {
+  it('is stale only for a non-empty value missing from the list', () => {
+    expect(isStaleSelection(undefined, ['a'])).toBe(false);
+    expect(isStaleSelection('', ['a'])).toBe(false);
+    expect(isStaleSelection('a', ['a', 'b'])).toBe(false);
+    expect(isStaleSelection('x', ['a', 'b'])).toBe(true);
+    expect(isStaleSelection('x', [])).toBe(true);
   });
 });

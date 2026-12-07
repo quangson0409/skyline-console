@@ -142,26 +142,33 @@ export const networkLogFilters = () => [
 ];
 
 /* ---------------- actions ---------------- */
-/** Select whose options depend on the project chosen in the same form */
-/** The selection belongs to the previous project once the project changes (not on first render) */
-export const shouldClearSelection = (prevProject, nextProject, isFirstRun) =>
-  !isFirstRun && prevProject !== nextProject;
+/** A selected value that is not among the options loaded for the current project belongs to another project */
+export const isStaleSelection = (value, optionValues) => Boolean(value) && !optionValues.includes(value);
 
+/** Select whose options depend on the project chosen in the same form; drops a selection that is not in that project */
 const ProjectScopedSelect = ({ form, load, placeholder, value, onChange }) => {
   const projectId = Form.useWatch('project_id', form);
   const [options, setOptions] = React.useState([]);
-  const prevProject = React.useRef(projectId);
-  const firstRun = React.useRef(true);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
   React.useEffect(() => {
     let cancelled = false;
-    if (shouldClearSelection(prevProject.current, projectId, firstRun.current)) onChange?.(undefined);
-    prevProject.current = projectId;
-    firstRun.current = false;
     setOptions([]);
     if (!projectId) return undefined;
-    load(projectId).then((list) => {
-      if (!cancelled) setOptions(list.map((it) => ({ value: it.id, label: it.name || it.id })));
-    });
+    load(projectId)
+      .then((list) => {
+        if (cancelled) return;
+        const opts = list.map((it) => ({ value: it.id, label: it.name || it.id }));
+        setOptions(opts);
+        if (
+          isStaleSelection(
+            valueRef.current,
+            opts.map((o) => o.value)
+          )
+        )
+          onChange?.(undefined);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
