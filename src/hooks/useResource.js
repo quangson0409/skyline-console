@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { message } from 'antd';
-import { rateLimitedFor } from '@/api/rateLimit';
+import { isRateLimitedError, rateLimitedFor } from '@/api/rateLimit';
 
 export const getErrorMessage = (err, fallback = 'Request failed') => {
   const data = err?.response?.data;
@@ -18,6 +18,8 @@ export const getErrorMessage = (err, fallback = 'Request failed') => {
 
 /** Toast a loader failure (deduplicated by key) so empty fallback data is not mistaken for real data */
 export const notifyLoadError = (err, fallback, key) => {
+  // a 429 already got the back-off warning from the api client
+  if (isRateLimitedError(err)) return;
   message.error({ key: key || fallback, content: getErrorMessage(err, fallback) });
 };
 
@@ -41,7 +43,7 @@ export function useResource(fetcher, deps = [], { initial = [], silent = false, 
       return result;
     } catch (err) {
       setError(err);
-      if (!silent && !quiet) message.error(getErrorMessage(err));
+      if (!silent && !quiet && !isRateLimitedError(err)) message.error(getErrorMessage(err));
       return undefined;
     } finally {
       if (!quiet) setLoading(false);

@@ -18,3 +18,6 @@ export const noteRateLimited = (seconds, now = Date.now()) => {
 
 /** Milliseconds left of the pause, 0 when free. */
 export const rateLimitedFor = (now = Date.now()) => Math.max(0, pausedUntil - now);
+
+/** true for an axios error answered with 429 (client.js already showed the back-off warning) */
+export const isRateLimitedError = (err) => err?.response?.status === 429;

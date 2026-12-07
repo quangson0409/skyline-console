@@ -24,6 +24,36 @@ export const defaultIsTransition = (item = {}) => {
   return TRANSITION_RE.test(status);
 };
 
+/**
+ * One polling timer. A tick that falls inside a 429 pause waits for the pause to end. When the poll itself
+ * is refused (the pause is set once it returns), the data does not change and nothing else would re-arm,
+ * so the poll is retried when the pause ends; run(false) marks such a retry, which must not be charged to
+ * the auto refresh budget a second time.
+ */
+export function createPoller(run, { pausedFor = rateLimitedFor, schedule = setTimeout, cancel = clearTimeout } = {}) {
+  let timer;
+  let stopped = false;
+  const arm = (delay, counted) => {
+    timer = schedule(async () => {
+      const wait = pausedFor();
+      if (wait > 0) {
+        arm(wait, counted);
+        return;
+      }
+      await run(counted);
+      const after = pausedFor();
+      if (!stopped && after > 0) arm(after, false);
+    }, delay);
+  };
+  return {
+    start: (delay) => arm(delay, true),
+    stop: () => {
+      stopped = true;
+      cancel(timer);
+    },
+  };
+}
+
 export function useAutoRefresh({
   data,
   refetch,
@@ -53,25 +83,19 @@ export function useAutoRefresh({
 
   useEffect(() => {
     if (!enabled) return undefined;
-    // a quiet poll is skipped while the API asks us to back off; re-arm for when the pause ends
-    let timer;
-    const arm = (delay, run) => {
-      timer = setTimeout(() => {
-        const wait = rateLimitedFor();
-        if (wait > 0) arm(wait, run);
-        else run();
-      }, delay);
-    };
+    // a quiet poll is skipped while the API asks us to back off, and retried when the pause ends
     if (hasTransition) {
-      arm(TRANSITION_DURATION, () => refetchRef.current({ quiet: true }));
-      return () => clearTimeout(timer);
+      const poller = createPoller(() => refetchRef.current({ quiet: true }));
+      poller.start(TRANSITION_DURATION);
+      return poller.stop;
     }
     if (!autoRefresh || countRef.current * AUTO_DURATION >= AUTO_TOTAL) return undefined;
-    arm(AUTO_DURATION, () => {
-      countRef.current += 1;
-      refetchRef.current({ quiet: true });
+    const poller = createPoller((counted) => {
+      if (counted) countRef.current += 1;
+      return refetchRef.current({ quiet: true });
     });
-    return () => clearTimeout(timer);
+    poller.start(AUTO_DURATION);
+    return poller.stop;
     // data identity changes after every load, which re-arms the next tick
   }, [data, hasTransition, autoRefresh, enabled]);
 

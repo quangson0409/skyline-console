@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { message } from 'antd';
+import { isRateLimitedError } from '@/api/rateLimit';
 import { getErrorMessage } from './useResource';
 
 /**
@@ -161,7 +162,8 @@ export function useServerPaging({ serverSide, ctx, deps = [], initialFilters, en
         setResult({ items: res.items, total: res.total, hasNext: res.hasNext });
         return res.items;
       } catch (err) {
-        if (id === reqRef.current && !quiet) message.error(getErrorMessage(err));
+        // a 429 already got the back-off warning from the api client
+        if (id === reqRef.current && !quiet && !isRateLimitedError(err)) message.error(getErrorMessage(err));
         return undefined;
       } finally {
         if (id === reqRef.current && !quiet) setLoading(false);

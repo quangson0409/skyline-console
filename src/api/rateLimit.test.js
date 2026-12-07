@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-const { parseRetryAfter, noteRateLimited, rateLimitedFor } = await import('./rateLimit');
+const { parseRetryAfter, noteRateLimited, rateLimitedFor, isRateLimitedError } = await import('./rateLimit');
 
 describe('parseRetryAfter', () => {
   it('reads seconds', () => {
@@ -35,5 +35,14 @@ describe('rateLimitedFor', () => {
     noteRateLimited(10, 1000);
     noteRateLimited(1, 2000);
     expect(rateLimitedFor(3000)).toBe(8000);
+  });
+});
+
+describe('isRateLimitedError', () => {
+  it('is true only for a 429 response', () => {
+    expect(isRateLimitedError({ response: { status: 429 } })).toBe(true);
+    expect(isRateLimitedError({ response: { status: 500 } })).toBe(false);
+    expect(isRateLimitedError(new Error('x'))).toBe(false);
+    expect(isRateLimitedError(undefined)).toBe(false);
   });
 });
