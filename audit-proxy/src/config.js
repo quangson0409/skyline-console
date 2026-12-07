@@ -31,6 +31,17 @@ export function loadConfig(env = process.env) {
     flushMs: int(env.FLUSH_MS, 1000),
     maxQueue: int(env.MAX_QUEUE, 10000),
     exportMax: int(env.EXPORT_MAX, 10000),
+    rateLimit: {
+      enabled: !['false', '0'].includes(String(env.RATE_LIMIT_ENABLED ?? '').trim().toLowerCase()),
+      rps: int(env.RATE_LIMIT_RPS, 20),
+      burst: int(env.RATE_LIMIT_BURST, 60),
+      loginPerMin: int(env.RATE_LIMIT_LOGIN_PER_MIN, 10),
+      exemptRoles: (env.RATE_LIMIT_EXEMPT_ROLES || '')
+        .split(',')
+        .map((r) => r.trim())
+        .filter(Boolean),
+      maxKeys: 20000,
+    },
     db: {
       driver,
       host: env.DB_HOST || '127.0.0.1',

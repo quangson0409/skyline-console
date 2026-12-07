@@ -71,6 +71,11 @@ Local development / tests use SQLite: `DB_DRIVER=sqlite SQLITE_PATH=./data/audit
 | `RETENTION_DAYS` | `180` | partitions older than this are dropped |
 | `BODY_PEEK_BYTES` | `16384` | max JSON body bytes read to name the action |
 | `AUDIT_SKIP_REGEX` | | extra paths never audited |
+| `RATE_LIMIT_ENABLED` | `true` | per-user rate limit on `/api`; `false` or `0` turns it off |
+| `RATE_LIMIT_RPS` | `20` | sustained requests per second per user (per client IP without a token) |
+| `RATE_LIMIT_BURST` | `60` | bucket size: requests allowed in a burst |
+| `RATE_LIMIT_LOGIN_PER_MIN` | `10` | login attempts per minute per client IP |
+| `RATE_LIMIT_EXEMPT_ROLES` | (empty) | comma-separated Keystone roles that are never limited |
 
 ## Read API (`X-Auth-Token` = the user's Keystone token)
 

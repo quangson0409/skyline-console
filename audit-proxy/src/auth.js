@@ -11,6 +11,14 @@ export class TokenResolver {
     this.log = log;
     this.fetch = fetchImpl;
     this.cache = new Map();
+    this.inflight = new Map(); // hash -> Promise: one Keystone lookup per token at a time
+  }
+
+  /** Synchronous cache read: identity, null (cached failure) or undefined (not cached / expired). */
+  peek(token) {
+    if (!token) return null;
+    const hit = this.cache.get(createHash('sha256').update(token).digest('hex'));
+    return hit && hit.until > Date.now() ? hit.identity : undefined;
   }
 
   async resolve(token) {
@@ -18,6 +26,14 @@ export class TokenResolver {
     const key = createHash('sha256').update(token).digest('hex');
     const hit = this.cache.get(key);
     if (hit && hit.until > Date.now()) return hit.identity;
+    const pending = this.inflight.get(key);
+    if (pending) return pending;
+    const p = this.lookup(token, key).finally(() => this.inflight.delete(key));
+    this.inflight.set(key, p);
+    return p;
+  }
+
+  async lookup(token, key) {
     let identity = null;
     let ttl = 10000; // negative / failed lookups are retried soon
     try {
