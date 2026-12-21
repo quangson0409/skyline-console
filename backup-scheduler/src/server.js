@@ -48,7 +48,11 @@ function readBody(req) {
   });
 }
 
-export function createApp({ cfg, store, key, runner, log }) {
+/**
+ * isLeader: HA (STORE=mariadb) only the lease holder serves the API; a standby answers 503 so HAProxy, which checks
+ * GET /api/v1/leader, sends every request to the leader.
+ */
+export function createApp({ cfg, store, key, runner, log, isLeader = () => true }) {
   const tokenCache = new Map(); // sha256(token) -> { exp, identity }
 
   async function authenticate(req) {
@@ -156,7 +160,12 @@ export function createApp({ cfg, store, key, runner, log }) {
     const parts = path.slice(BASE.length).split('/').filter(Boolean);
     const method = req.method;
 
-    if (parts[0] === 'health' && method === 'GET') return [200, { status: 'ok', timezone: cfg.timezone, time: new Date().toISOString() }];
+    const role = isLeader() ? 'leader' : 'standby';
+    // liveness (docker healthcheck): every instance that runs is healthy, leader or not
+    if (parts[0] === 'health' && method === 'GET') return [200, { status: 'ok', role, timezone: cfg.timezone, time: new Date().toISOString() }];
+    // HAProxy check: only the leader is up
+    if (parts[0] === 'leader' && method === 'GET') return [role === 'leader' ? 200 : 503, { role }];
+    if (role !== 'leader') throw new ApiError(503, 'standby', 'this scheduler instance is a standby; retry through the load balancer');
 
     const identity = await authenticate(req);
 
@@ -225,7 +234,7 @@ export function createApp({ cfg, store, key, runner, log }) {
           next_run: n ? new Date(n).toISOString() : null,
           last_run: null,
         };
-        store.putSchedule(s);
+        await store.putSchedule(s);
         log('info', `schedule ${s.id} (${s.name}) created by ${identity.user_id} in project ${s.project_id}`);
         return [201, { schedule: publicSchedule(s) }];
       }
@@ -240,7 +249,7 @@ export function createApp({ cfg, store, key, runner, log }) {
       if (method === 'GET') return [200, { schedule: publicSchedule(s) }];
       if (method === 'DELETE') {
         if (runner.running.has(id)) throw new ApiError(409, 'conflict', 'a run is in progress; try again when it finishes');
-        store.deleteSchedule(id);
+        await store.deleteSchedule(id);
         log('info', `schedule ${id} deleted by ${identity.user_id}`);
         return [204, null];
       }
@@ -272,7 +281,7 @@ export function createApp({ cfg, store, key, runner, log }) {
         }
         if (reschedule) s.next_run = null;
         s.updated_at = new Date().toISOString();
-        runner.refreshNextRun(s);
+        await runner.refreshNextRun(s);
         return [200, { schedule: publicSchedule(s) }];
       }
       throw new ApiError(405, 'method_not_allowed', 'method not allowed');
@@ -297,8 +306,11 @@ export function createApp({ cfg, store, key, runner, log }) {
 
   return createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
+    const mark = store.mark();
     try {
       const [status, body] = await handle(req, res, url);
+      // a change is acknowledged only once it is stored (a manual run writes its run record without being awaited)
+      if (req.method !== 'GET') await store.flush(mark).catch(() => Promise.reject(new ApiError(503, 'store_unavailable', 'the change could not be saved; retry')));
       if (status === 204) {
         res.writeHead(204).end();
       } else {

@@ -1,8 +1,19 @@
 # backup-scheduler
 
 Small background service that stores Cinder volume backup schedules and creates the backups on time.
-Plain Node.js >= 20 (ES modules), **no npm dependencies**. Used by the console page "Backup Schedules"
+Plain Node.js >= 20 (ES modules). Used by the console page "Backup Schedules"
 (see `docs/BACKUP_SCHEDULER.md` in the console repository for architecture and proxy examples).
+
+Two state stores:
+- `STORE=file` (default): `DATA_DIR/state.json`, **one instance only**, no npm dependency at run time.
+- `STORE=mariadb`: state in MariaDB (`sql/schema.sql`), one instance per node, active/passive. Only the holder of a
+  lease row (`leases`, renewed every `LEASE_RENEW_SECONDS`, expires after `LEASE_TTL_SECONDS`) runs schedules and
+  serves the API; the others answer 503. Every state write checks the lease in the same transaction (fencing), so a
+  leader that lost the lease cannot overwrite the new leader's state. Uses `mysql2`.
+  `GET /api/v1/leader` answers 200 only on the leader (load balancer check); `GET /api/v1/health` answers 200 on every
+  running instance with `"role": "leader" | "standby"`.
+  Provisioning: `scripts/provision-db.sh`; moving a `state.json` into the database: `scripts/migrate-state.js`.
+  The lab deployment is described in `deploy/README.md` (sections 1.3 and 3.9) of the console repository.
 
 ## Run
 
@@ -26,7 +37,14 @@ Docker: `docker build -t backup-scheduler . && docker run -d -p 8787:8787 -v bs-
 | `KEYSTONE_URL` | (required) | Keystone base URL, e.g. `http://keystone:5000` |
 | `SCHEDULER_SECRET` | (required) | Passphrase for AES-256-GCM encryption of credentials (scrypt-derived key) |
 | `PORT` / `HOST` | `8787` / `0.0.0.0` | Listen address |
-| `DATA_DIR` | `./data` | Holds `state.json` (atomic writes, mode 0600) |
+| `STORE` | `file` | `file` (state.json, single instance) or `mariadb` (shared state + leader lease) |
+| `DATA_DIR` | `./data` | `STORE=file`: holds `state.json` (atomic writes, mode 0600) |
+| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306` | `STORE=mariadb`: MariaDB (through ProxySQL on a Kolla cluster) |
+| `DB_USER` / `DB_NAME` | `scheduler_app` / `skyline_scheduler` | `STORE=mariadb` |
+| `DB_PASSWORD` | (required with `mariadb`) | `STORE=mariadb`; give it through an env file, never on a command line |
+| `NODE_NAME` | host name | `STORE=mariadb`: lease holder name (a per process suffix is added) |
+| `LEASE_TTL_SECONDS` | `15` | `STORE=mariadb`: lease lifetime; a crashed leader is replaced after about this long |
+| `LEASE_RENEW_SECONDS` | `5` | `STORE=mariadb`: renewal interval, must be under half of the TTL |
 | `TZ` | `UTC` | IANA timezone used to evaluate cron expressions |
 | `CINDER_URL` | from catalog | Cinder endpoint override; `{project_id}` is substituted, e.g. `http://cinder:8776/v3/{project_id}` |
 | `CINDER_INTERFACE` | `public` | Catalog interface to use (`public`, `internal`, `admin`) |

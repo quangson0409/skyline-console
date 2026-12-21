@@ -16,8 +16,11 @@ Browser (console) --/scheduler-api--> reverse proxy / Vite --/api/v1--> backup-s
   schedule fires the scheduler authenticates with the application credential (`v3applicationcredential`), reads the
   Cinder endpoint from the service catalog (or `CINDER_URL`), creates the backup, waits until it is `available`,
   then applies retention.
-- State (schedules, run history of the last 50 runs per schedule) is one JSON file `DATA_DIR/state.json`,
-  written atomically. After a restart, interrupted runs are marked failed and overdue schedules fire once.
+- State (schedules, run history of the last 50 runs per schedule) is either one JSON file `DATA_DIR/state.json`,
+  written atomically (`STORE=file`, a single instance), or MariaDB (`STORE=mariadb`, the lab: one instance per
+  controller, only the holder of a lease row runs schedules and serves the API, and every write checks the lease in
+  the same transaction). After a restart or a failover, interrupted runs are marked failed and overdue schedules fire
+  once. See `backup-scheduler/README.md` and `deploy/README.md` (sections 1.3 and 3.9).
 - Runs never overlap per schedule. Scheduled backups are named `<schedule>-<YYYYMMDD-HHmmss>` and tagged with the
   description `scheduler:<schedule id>`; retention only deletes backups carrying that tag.
 
@@ -66,8 +69,9 @@ location /scheduler-api/ {
 ## Security notes
 
 - Application credentials are encrypted at rest with AES-256-GCM (key derived from `SCHEDULER_SECRET` with scrypt) in
-  `state.json` (file mode 0600). Anyone who can read both the file and the secret can use the credentials; keep the
-  data directory and the secret separate, and restrict access to the host/container.
+  `state.json` (file mode 0600) or in `skyline_scheduler.schedules`. Anyone who can read both the stored state and the
+  secret can use the credentials; keep the data (directory or database user) and the secret separate, and restrict
+  access to the hosts/containers.
 - The secret is shown only once by Keystone; the console passes it straight to the scheduler and never keeps it. It is
   never returned by the scheduler API or written to logs.
 - Console "Create application credential automatically" creates a Keystone application credential for the current user,

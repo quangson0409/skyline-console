@@ -12,7 +12,8 @@ The repo also holds two independent Node services that the console depends on in
 - `audit-proxy/`: reverse proxy in front of `/api`. It records every POST/PUT/PATCH/DELETE into MariaDB (SQLite in
   dev) and serves `/audit-api` for the Audit Logs page. Node >= 24, depends only on `mysql2`.
 - `backup-scheduler/`: Cinder volume backup schedules with retention, served under `/scheduler-api` → `/api/v1`.
-  Node >= 20, no npm dependencies.
+  Node >= 20. State in a JSON file (`STORE=file`, no npm dependency) or, for HA on the controllers, in MariaDB with
+  a leader lease (`STORE=mariadb`, `mysql2`).
 
 Read `docs/PORTING.md` before adding or porting any page. It is the authoritative guide to the building blocks.
 `docs/PORT_AUDIT.md` and `docs/ADMIN_AUDIT.md` list known gaps against legacy. `docs/BACKUP_SCHEDULER.md`,

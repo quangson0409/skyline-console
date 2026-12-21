@@ -1,3 +1,4 @@
+import { hostname } from 'node:os';
 import { resolve } from 'node:path';
 import { assertTimezone } from './cron.js';
 
@@ -27,8 +28,24 @@ export function loadConfig(env = process.env) {
     auditSecret: env.AUDIT_INTERNAL_SECRET || '',
     // base URL of audit-proxy (e.g. http://audit-proxy:8788): the scheduler reports run / per volume results there
     auditUrl: (env.AUDIT_URL || '').replace(/\/+$/, ''),
+    // file: state.json in DATA_DIR, one instance only. mariadb: shared state + leader lease, one instance per controller
+    store: env.STORE || 'file',
+    db: {
+      host: env.DB_HOST || '127.0.0.1',
+      port: int(env.DB_PORT, 3306),
+      user: env.DB_USER || 'scheduler_app',
+      password: env.DB_PASSWORD || '',
+      name: env.DB_NAME || 'skyline_scheduler',
+    },
+    // lease holder id: NODE_NAME (the controller) + a per process suffix added in index.js
+    nodeName: env.NODE_NAME || hostname(),
+    leaseTtlSeconds: int(env.LEASE_TTL_SECONDS, 15),
+    leaseRenewSeconds: int(env.LEASE_RENEW_SECONDS, 5),
   };
   if (!cfg.keystoneUrl) throw new Error('KEYSTONE_URL is required');
+  if (!['file', 'mariadb'].includes(cfg.store)) throw new Error("STORE must be 'file' or 'mariadb'");
+  if (cfg.store === 'mariadb' && !cfg.db.password) throw new Error('DB_PASSWORD is required with STORE=mariadb');
+  if (cfg.leaseRenewSeconds * 2 >= cfg.leaseTtlSeconds) throw new Error('LEASE_RENEW_SECONDS must be under half of LEASE_TTL_SECONDS');
   assertTimezone(cfg.timezone);
   return cfg;
 }

@@ -3,16 +3,18 @@
 # Run from the root of the repository (Git Bash / Linux / macOS). Needs SSH access to the deployment node; no Docker on
 # this machine. Images are always built on the deployment node (it has internet access and the registry).
 #
-# Lab mode (default): the three services on the deployment node 10.0.29.5, port 8080.
-#   deploy/redeploy.sh                       # test, upload, build and restart all three services
+# Lab mode (default): console + audit-proxy on the deployment node 10.0.29.5, port 8080. backup-scheduler is not
+# deployed there any more (HA Phase B: it runs on the controllers; the old instance is kept for rollback only).
+#   deploy/redeploy.sh                       # test, upload, build and restart console + audit-proxy
 #   deploy/redeploy.sh console               # only the console (UI changes)
-#   deploy/redeploy.sh backup-scheduler audit-proxy
 #
-# Controllers mode (HA Phase A): console + audit-proxy on lab-controller-00/01/02 behind Kolla HAProxy
-# (http://10.0.29.10:8090). Images are tagged <version>-<git sha>, copied to each node (docker save/load) and rolled out one
-# controller at a time; a node that does not come back healthy stops the rollout.
-#   TARGET=controllers deploy/redeploy.sh                # console + audit-proxy
+# Controllers mode (HA): console + audit-proxy (active/active, http://10.0.29.10:8090) and backup-scheduler
+# (leader/standby, http://10.0.29.10:8787) on lab-controller-00/01/02 behind Kolla HAProxy. Images are tagged
+# <version>-<git sha>, copied to each node (docker save/load) and rolled out one controller at a time; a node that does
+# not come back healthy stops the rollout.
+#   TARGET=controllers deploy/redeploy.sh                # all three services
 #   TARGET=controllers deploy/redeploy.sh console        # only the console
+#   TARGET=controllers deploy/redeploy.sh backup-scheduler
 #   TARGET=controllers NODES="10.0.29.12" deploy/redeploy.sh
 #
 #   SKIP_TESTS=1 deploy/redeploy.sh          # skip the local test run
@@ -34,12 +36,13 @@ SSH="ssh -o BatchMode=yes"
 declare -A TAG=( [audit-proxy]=1.0.0 [backup-scheduler]=1.0.0 [console]=2.0.0 )
 TARGETS=("$@")
 case "$TARGET" in
-  lab) [[ ${#TARGETS[@]} -gt 0 ]] || TARGETS=(audit-proxy backup-scheduler console) ;;
-  controllers)
+  lab)
     [[ ${#TARGETS[@]} -gt 0 ]] || TARGETS=(audit-proxy console)
     for t in "${TARGETS[@]}"; do
-      [[ "$t" != backup-scheduler ]] || { echo "backup-scheduler stays on the deployment node in HA Phase A" >&2; exit 1; }
+      # a second, file based scheduler next to the controllers' leader would fire every schedule twice
+      [[ "$t" != backup-scheduler ]] || { echo "backup-scheduler runs on the controllers (TARGET=controllers)" >&2; exit 1; }
     done ;;
+  controllers) [[ ${#TARGETS[@]} -gt 0 ]] || TARGETS=(audit-proxy backup-scheduler console) ;;
   *) echo "unknown TARGET: $TARGET (lab | controllers)" >&2; exit 1 ;;
 esac
 for t in "${TARGETS[@]}"; do [[ -n "${TAG[$t]:-}" ]] || { echo "unknown service: $t (audit-proxy | backup-scheduler | console)" >&2; exit 1; }; done
@@ -92,7 +95,7 @@ if [[ "$TARGET" == lab ]]; then
   $SSH "$HOST" "cd '$REMOTE_DIR' && $COMPOSE config -q && $COMPOSE up -d"
 
   echo "== 5/5 health"
-  $SSH "$HOST" "cd '$REMOTE_DIR'; for s in audit-proxy backup-scheduler; do
+  $SSH "$HOST" "cd '$REMOTE_DIR'; for s in audit-proxy; do
       c=\$($COMPOSE ps -q \$s); for i in \$(seq 1 40); do
         [ \"\$(docker inspect -f '{{.State.Health.Status}}' \$c)\" = healthy ] && break; sleep 2; done
       echo \"\$s: \$(docker inspect -f '{{.State.Health.Status}}' \$c)\"; done
@@ -107,9 +110,10 @@ fi
 # ---- controllers mode ------------------------------------------------------------------------------------------
 # Every controller command runs from the deployment node (its SSH key reaches the controllers); the script for one
 # node is sent on stdin, so nothing is quoted twice.
-SET_CONSOLE=""; SET_AUDIT=""
-has console     && SET_CONSOLE="$REGISTRY/skyline/console:${TAG[console]}"
-has audit-proxy && SET_AUDIT="$REGISTRY/skyline/audit-proxy:${TAG[audit-proxy]}"
+SET_CONSOLE=""; SET_AUDIT=""; SET_SCHED=""
+has console          && SET_CONSOLE="$REGISTRY/skyline/console:${TAG[console]}"
+has audit-proxy      && SET_AUDIT="$REGISTRY/skyline/audit-proxy:${TAG[audit-proxy]}"
+has backup-scheduler && SET_SCHED="$REGISTRY/skyline/backup-scheduler:${TAG[backup-scheduler]}"
 
 echo "== 4/5 rolling update: $NODES"
 for node in $NODES; do
@@ -124,8 +128,15 @@ for node in $NODES; do
         /etc/kolla/audit-proxy/maint.env root@$node:/etc/skyline-console/
       ssh -o BatchMode=yes root@$node 'chmod 0600 /etc/skyline-console/*.env'
     }
+    # scheduler_app password (backup-scheduler/scripts/provision-db.sh, HA Phase B)
+    ssh -o BatchMode=yes root@$node 'test -f /etc/skyline-console/scheduler-db.env' || {
+      test -f /etc/kolla/audit-proxy/scheduler-db.env || { echo 'run backup-scheduler/scripts/provision-db.sh first' >&2; exit 1; }
+      ssh -o BatchMode=yes root@$node 'install -d -m 0700 /etc/skyline-console'
+      scp -q -o BatchMode=yes -p /etc/kolla/audit-proxy/scheduler-db.env root@$node:/etc/skyline-console/
+      ssh -o BatchMode=yes root@$node 'chmod 0600 /etc/skyline-console/scheduler-db.env'
+    }
     # the registry needs a login the controllers do not have (Kolla passes it per pull): ship the image instead
-    for img in $SET_CONSOLE $SET_AUDIT; do
+    for img in $SET_CONSOLE $SET_AUDIT $SET_SCHED; do
       ssh -o BatchMode=yes root@$node \"docker image inspect \$img >/dev/null 2>&1\" \
         || docker save \$img | ssh -o BatchMode=yes root@$node 'docker load -q'
     done"
@@ -138,11 +149,13 @@ rm -f /tmp/docker-compose.controller.yml /tmp/audit-maint.sh
 # .env keeps the image of a service this run does not touch
 touch .env
 cur() { sed -n "s/^\$1=//p" .env; }
-console_img='${SET_CONSOLE}'; audit_img='${SET_AUDIT}'
+console_img='${SET_CONSOLE}'; audit_img='${SET_AUDIT}'; sched_img='${SET_SCHED}'
 [ -n "\$console_img" ] || console_img="\$(cur CONSOLE_IMAGE)"
 [ -n "\$audit_img" ] || audit_img="\$(cur AUDIT_PROXY_IMAGE)"
-[ -n "\$console_img" ] && [ -n "\$audit_img" ] || { echo "no image for console or audit-proxy yet: deploy both once" >&2; exit 1; }
-printf 'NODE_IP=%s\nCONSOLE_IMAGE=%s\nAUDIT_PROXY_IMAGE=%s\n' '$node' "\$console_img" "\$audit_img" > .env.new
+[ -n "\$sched_img" ] || sched_img="\$(cur SCHEDULER_IMAGE)"
+[ -n "\$console_img" ] && [ -n "\$audit_img" ] && [ -n "\$sched_img" ] \
+  || { echo "no image yet for console, audit-proxy or backup-scheduler: deploy all three once" >&2; exit 1; }
+printf 'NODE_IP=%s\nCONSOLE_IMAGE=%s\nAUDIT_PROXY_IMAGE=%s\nSCHEDULER_IMAGE=%s\n' '$node' "\$console_img" "\$audit_img" "\$sched_img" > .env.new
 mv .env.new .env
 C="docker compose -f docker-compose.controller.yml"
 \$C config -q
@@ -153,6 +166,12 @@ done
 code=\$(curl -s -o /dev/null -w '%{http_code}' http://$node:8091/audit-api/health)
 echo "health $node: \$code"
 [ "\$code" = 200 ] || { \$C ps; exit 1; }
+for i in \$(seq 1 30); do
+  [ "\$(curl -s -o /dev/null -w '%{http_code}' http://$node:8787/api/v1/health)" = 200 ] && break; sleep 2
+done
+role=\$(curl -s http://$node:8787/api/v1/health | sed -n 's/.*"role":"\([a-z]*\)".*/\1/p')
+echo "scheduler $node: \${role:-down}"
+[ -n "\$role" ] || { docker logs --tail 20 "\$(\$C ps -q backup-scheduler)"; exit 1; }
 echo '17 3 * * * root $REMOTE_DIR/audit-maint.sh' > /etc/cron.d/skyline-audit-maint
 chmod 0644 /etc/cron.d/skyline-audit-maint
 EOF
@@ -161,5 +180,6 @@ done
 echo "== 5/5 through the VIP"
 $SSH "$HOST" "curl -s -o /dev/null -w 'console via VIP     %{http_code}\n' http://$VIP:8090/ || true
   printf 'audit-health via VIP '; curl -s --max-time 5 http://$VIP:8090/audit-api/health || echo 'not reachable (HAProxy service not installed yet?)'; echo
-  curl -s -o /dev/null -w 'scheduler via VIP   %{http_code}\n' http://$VIP:8090/scheduler-api/health || true"
+  curl -s -o /dev/null -w 'scheduler via VIP   %{http_code}\n' http://$VIP:8090/scheduler-api/health || true
+  printf 'scheduler leader    '; curl -s --max-time 5 http://$VIP:8787/api/v1/leader || echo 'not reachable (skyline-scheduler.cfg not installed yet?)'; echo"
 echo "done: ${TARGETS[*]} at ${REV} on $NODES. In the browser press Ctrl+F5 to drop the cached JavaScript."

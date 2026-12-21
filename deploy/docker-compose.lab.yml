@@ -1,6 +1,9 @@
-# Lab deployment on the deployment node (10.0.29.5): console + audit-proxy + backup-scheduler.
-# The console publishes 8080; backup-scheduler publishes 8787 on the internal address for the controllers' audit-proxy
-# (HA Phase A, docker-compose.controller.yml); audit-proxy stays on the internal network.
+# Lab deployment on the deployment node (10.0.29.5): console + audit-proxy, port 8080.
+# Since HA Phase B, backup-scheduler runs on the three controllers (docker-compose.controller.yml, leader behind
+# http://10.0.29.10:8787). The single instance below is kept for rollback only: it is in the "standalone" profile, so
+# `up -d` never starts it. Never run it next to the controllers' schedulers: every schedule would fire twice.
+# Rollback (deploy/README.md, section 8.5): UPSTREAM_SCHEDULER=http://backup-scheduler:8787 in .env, then
+#   docker compose -f docker-compose.lab.yml --profile standalone up -d
 # The Kolla Skyline on the VIP (:9999) is untouched and remains the fallback UI.
 #
 #   cd /opt/skyline-console-new && docker compose -f docker-compose.lab.yml up -d
@@ -34,7 +37,8 @@ services:
       DB_USER: audit_app
       KEYSTONE_URL: http://10.0.29.10:5000
       UPSTREAM_API: http://10.0.29.10:9999
-      UPSTREAM_SCHEDULER: http://backup-scheduler:8787
+      # the scheduler leader on the controllers (HA Phase B); .env overrides it for a rollback
+      UPSTREAM_SCHEDULER: ${UPSTREAM_SCHEDULER:-http://10.0.29.10:8787}
       UPSTREAM_CINDER: http://10.0.29.10:8776
       RETENTION_DAYS: "180"
       # Kolla central logging (no auth on the lab): Network Logs detail "Log Entries" tab
@@ -48,6 +52,8 @@ services:
 
   backup-scheduler:
     <<: *common
+    # rollback only (see the header): `up -d` without --profile standalone leaves it out
+    profiles: [standalone]
     image: 10.0.29.5:5000/skyline/backup-scheduler:1.0.0
     env_file:
       - /etc/kolla/audit-proxy/scheduler.env
@@ -62,9 +68,8 @@ services:
       AUDIT_URL: http://audit-proxy:8788
     volumes:
       - backup-scheduler-data:/data
-    # HA Phase A: audit-proxy on the controllers reaches this single scheduler over the lab network
-    # (UPSTREAM_SCHEDULER=http://10.0.29.5:8787). Published on the node's internal address only; every request
-    # still carries a Keystone token that the scheduler validates itself.
+    # published on the node's internal address only, for the controllers' audit-proxy during a rollback; every
+    # request still carries a Keystone token that the scheduler validates itself
     ports:
       - "10.0.29.5:8787:8787"
     networks: [skyline-net]

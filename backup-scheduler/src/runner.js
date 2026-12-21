@@ -35,19 +35,22 @@ export class Runner {
     this.reports = new Set(); // audit reports still in flight
     this.timer = null;
     this.stopped = false;
+    // HA: false while this instance does not hold the leader lease (set by index.js); no new run, no new backup
+    this.guard = () => true;
   }
 
   start() {
-    // runs left "running" by a crash can never finish
+    this.stopped = false;
+    // runs left "running" by a crash or by a leader that lost its lease can never finish
     for (const run of this.store.allRuns()) {
       if (run.status === 'running') {
         run.status = 'error';
-        run.error = 'interrupted by service restart';
+        run.error = 'interrupted by service restart or failover';
         run.finished_at = new Date().toISOString();
         for (const it of run.items || []) {
           if (it.status === 'running' || it.status === 'pending') {
             it.status = 'error';
-            it.error = 'interrupted by service restart';
+            it.error = 'interrupted by service restart or failover';
           }
         }
         this.store.putRun(run);
@@ -66,9 +69,19 @@ export class Runner {
   }
 
   async stop() {
+    this.abort();
+    await Promise.allSettled([...this.running.values()]);
+  }
+
+  /** Stop at once without waiting: no new tick or backup; a run in progress stops at its next step. */
+  abort() {
     this.stopped = true;
     clearInterval(this.timer);
-    await Promise.allSettled([...this.running.values()]);
+  }
+
+  /** False once stop() / abort() was called or the leader lease is lost. */
+  active() {
+    return !this.stopped && this.guard();
   }
 
   /** Resolves once no run is in progress and every audit report sent so far has settled. */
@@ -92,11 +105,11 @@ export class Runner {
       const n = nextRun(parseCron(s.cron), fromMs, this.cfg.timezone);
       s.next_run = n ? new Date(n).toISOString() : null;
     }
-    this.store.putSchedule(s);
+    return this.store.putSchedule(s);
   }
 
   async tick(now = Date.now()) {
-    if (this.stopped) return;
+    if (!this.active()) return;
     for (const s of this.store.listSchedules()) {
       if (!s.enabled || !s.next_run || this.running.has(s.id)) continue;
       // backups of different schedules also run one after another: a due schedule waits for a free slot
@@ -212,9 +225,9 @@ export class Runner {
         continue;
       }
       item.started_at = new Date().toISOString();
-      if (this.stopped) {
+      if (!this.active()) {
         item.status = 'skipped';
-        item.error = 'service is stopping';
+        item.error = 'service is stopping or lost the leader lease';
       } else if (Date.now() > runDeadline) {
         item.status = 'skipped';
         item.error = `run time limit of ${this.cfg.runMaxHours} h reached`;
@@ -284,6 +297,7 @@ export class Runner {
       // eslint-disable-next-line no-await-in-loop
       const b = await cinder.getBackup(created.id);
       if (b.status === 'available') break;
+      if (!this.active()) throw new Error(`service stopped while backup ${created.id} was ${b.status}; it goes on in Cinder`);
       if (b.status === 'error') throw new Error(`backup ${created.id} ended in error${b.fail_reason ? `: ${b.fail_reason}` : ''}`);
       if (Date.now() > deadline) throw new Error(`timed out after ${Math.round(waitSeconds / 60)} min waiting for backup ${created.id} (status ${b.status})`);
       // eslint-disable-next-line no-await-in-loop

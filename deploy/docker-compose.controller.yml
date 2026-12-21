@@ -1,19 +1,23 @@
-# HA deployment on the three controllers (lab-controller-00/01/02 = 10.0.29.11/12/13), Phase A: console + audit-proxy
-# run active/active on every controller behind Kolla HAProxy on the VIP (deploy/haproxy/skyline-console-v2.cfg,
-# http://10.0.29.10:8090). backup-scheduler stays a single instance on the deployment node in this phase
-# (UPSTREAM_SCHEDULER below); see deploy/README.md, sections 1 and 3.6.
+# HA deployment on the three controllers (lab-controller-00/01/02 = 10.0.29.11/12/13):
+#   - console + audit-proxy run active/active behind Kolla HAProxy on the VIP (deploy/haproxy/skyline-console-v2.cfg,
+#     http://10.0.29.10:8090), Phase A;
+#   - backup-scheduler runs on every node but only the leader (MariaDB lease) works; HAProxy sends the API to it
+#     (deploy/haproxy/skyline-scheduler.cfg, http://10.0.29.10:8787), Phase B.
+# See deploy/README.md, sections 1, 3.6 and 3.9.
 #
 # deploy/redeploy.sh writes .env next to this file on each node:
 #   NODE_IP=10.0.29.11             the node's own address: the console port is published on it only, never on 0.0.0.0,
 #                                  because HAProxy binds the same host's VIP
 #   CONSOLE_IMAGE=10.0.29.5:5000/skyline/console:2.0.0-<git sha>
 #   AUDIT_PROXY_IMAGE=10.0.29.5:5000/skyline/audit-proxy:1.0.0-<git sha>
+#   SCHEDULER_IMAGE=10.0.29.5:5000/skyline/backup-scheduler:1.0.0-<git sha>
 #
 #   cd /opt/skyline-console-new && docker compose -f docker-compose.controller.yml up -d
 #
 # Secrets live in /etc/skyline-console (0600, identical on the three nodes), never in this file:
 #   db.env          DB_PASSWORD
 #   scheduler.env   SCHEDULER_SECRET, AUDIT_INTERNAL_SECRET (the same values as on the deployment node)
+#   scheduler-db.env DB_PASSWORD of scheduler_app (backup-scheduler/scripts/provision-db.sh)
 #   maint.env       DB_MAINT_PASSWORD (only read by deploy/audit-maint.sh)
 name: skyline-console
 
@@ -40,8 +44,8 @@ services:
       DB_USER: audit_app
       KEYSTONE_URL: http://10.0.29.10:5000
       UPSTREAM_API: http://10.0.29.10:9999
-      # Phase A: the single backup-scheduler on the deployment node (it validates the Keystone token itself)
-      UPSTREAM_SCHEDULER: http://10.0.29.5:8787
+      # the scheduler leader, through HAProxy on the VIP (it validates the Keystone token itself)
+      UPSTREAM_SCHEDULER: http://10.0.29.10:8787
       UPSTREAM_CINDER: http://10.0.29.10:8776
       RETENTION_DAYS: "180"
       OPENSEARCH_URL: http://10.0.29.10:9200
@@ -51,6 +55,35 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
+
+  backup-scheduler:
+    <<: *common
+    image: ${SCHEDULER_IMAGE:?set SCHEDULER_IMAGE in .env}
+    env_file:
+      - /etc/skyline-console/scheduler.env
+      - /etc/skyline-console/scheduler-db.env
+    environment:
+      PORT: "8787"
+      STORE: mariadb
+      DB_HOST: 10.0.29.10
+      DB_NAME: skyline_scheduler
+      DB_USER: scheduler_app
+      # lease holder name in the logs and in skyline_scheduler.leases
+      NODE_NAME: ${NODE_IP}
+      TZ: Asia/Ho_Chi_Minh
+      KEYSTONE_URL: http://10.0.29.10:5000
+      # automatic backups go through this node's audit-proxy, recorded as actor "backup-scheduler"
+      CINDER_URL: http://audit-proxy:8788/upstream/cinder/v3/{project_id}
+      AUDIT_URL: http://audit-proxy:8788
+    # HAProxy checks /api/v1/leader here; published on the node's own address only
+    ports:
+      - "${NODE_IP}:8787:8787"
+    networks: [skyline-net]
+    # a stopping leader ends its run step and frees the lease, so another node takes over at once
+    stop_grace_period: 20s
+    depends_on:
+      audit-proxy:
+        condition: service_healthy
 
   console:
     <<: *common
