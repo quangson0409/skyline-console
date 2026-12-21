@@ -1,5 +1,6 @@
 # Lab deployment on the deployment node (10.0.29.5): console + audit-proxy + backup-scheduler.
-# Only the console publishes a port (8080); audit-proxy and backup-scheduler stay on the internal network.
+# The console publishes 8080; backup-scheduler publishes 8787 on the internal address for the controllers' audit-proxy
+# (HA Phase A, docker-compose.controller.yml); audit-proxy stays on the internal network.
 # The Kolla Skyline on the VIP (:9999) is untouched and remains the fallback UI.
 #
 #   cd /opt/skyline-console-new && docker compose -f docker-compose.lab.yml up -d
@@ -9,12 +10,18 @@
 #   scheduler.env   SCHEDULER_SECRET, AUDIT_INTERNAL_SECRET
 name: skyline-console
 
-x-restart: &restart
+x-common: &common
   restart: unless-stopped
+  # stdout/stderr go to the node's rsyslog (programname = container name), which forwards them to the central
+  # OpenSearch (runbook 31, giai doan 2); `docker logs` keeps working through Docker's local log cache
+  logging:
+    driver: syslog
+    options:
+      tag: "{{.Name}}"
 
 services:
   audit-proxy:
-    <<: *restart
+    <<: *common
     image: 10.0.29.5:5000/skyline/audit-proxy:1.0.0
     env_file:
       - /etc/kolla/audit-proxy/db.env
@@ -30,6 +37,8 @@ services:
       UPSTREAM_SCHEDULER: http://backup-scheduler:8787
       UPSTREAM_CINDER: http://10.0.29.10:8776
       RETENTION_DAYS: "180"
+      # Kolla central logging (no auth on the lab): Network Logs detail "Log Entries" tab
+      OPENSEARCH_URL: http://10.0.29.10:9200
     networks: [skyline-net]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8788/audit-api/health"]
@@ -38,7 +47,7 @@ services:
       retries: 3
 
   backup-scheduler:
-    <<: *restart
+    <<: *common
     image: 10.0.29.5:5000/skyline/backup-scheduler:1.0.0
     env_file:
       - /etc/kolla/audit-proxy/scheduler.env
@@ -53,11 +62,16 @@ services:
       AUDIT_URL: http://audit-proxy:8788
     volumes:
       - backup-scheduler-data:/data
+    # HA Phase A: audit-proxy on the controllers reaches this single scheduler over the lab network
+    # (UPSTREAM_SCHEDULER=http://10.0.29.5:8787). Published on the node's internal address only; every request
+    # still carries a Keystone token that the scheduler validates itself.
+    ports:
+      - "10.0.29.5:8787:8787"
     networks: [skyline-net]
     depends_on: [audit-proxy]
 
   console:
-    <<: *restart
+    <<: *common
     image: 10.0.29.5:5000/skyline/console:2.0.0
     ports:
       - "8080:80"

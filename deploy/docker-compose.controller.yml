@@ -1,0 +1,66 @@
+# HA deployment on the three controllers (lab-controller-00/01/02 = 10.0.29.11/12/13), Phase A: console + audit-proxy
+# run active/active on every controller behind Kolla HAProxy on the VIP (deploy/haproxy/skyline-console-v2.cfg,
+# http://10.0.29.10:8090). backup-scheduler stays a single instance on the deployment node in this phase
+# (UPSTREAM_SCHEDULER below); see deploy/README.md, sections 1 and 3.6.
+#
+# deploy/redeploy.sh writes .env next to this file on each node:
+#   NODE_IP=10.0.29.11             the node's own address: the console port is published on it only, never on 0.0.0.0,
+#                                  because HAProxy binds the same host's VIP
+#   CONSOLE_IMAGE=10.0.29.5:5000/skyline/console:2.0.0-<git sha>
+#   AUDIT_PROXY_IMAGE=10.0.29.5:5000/skyline/audit-proxy:1.0.0-<git sha>
+#
+#   cd /opt/skyline-console-new && docker compose -f docker-compose.controller.yml up -d
+#
+# Secrets live in /etc/skyline-console (0600, identical on the three nodes), never in this file:
+#   db.env          DB_PASSWORD
+#   scheduler.env   SCHEDULER_SECRET, AUDIT_INTERNAL_SECRET (the same values as on the deployment node)
+#   maint.env       DB_MAINT_PASSWORD (only read by deploy/audit-maint.sh)
+name: skyline-console
+
+x-common: &common
+  restart: unless-stopped
+  # same as the deployment node: the node's rsyslog (programname = container name) forwards to OpenSearch
+  logging:
+    driver: syslog
+    options:
+      tag: "{{.Name}}"
+
+services:
+  audit-proxy:
+    <<: *common
+    image: ${AUDIT_PROXY_IMAGE:?set AUDIT_PROXY_IMAGE in .env}
+    env_file:
+      - /etc/skyline-console/db.env
+      - /etc/skyline-console/scheduler.env
+    environment:
+      PORT: "8788"
+      DB_DRIVER: mariadb
+      DB_HOST: 10.0.29.10
+      DB_NAME: skyline_audit
+      DB_USER: audit_app
+      KEYSTONE_URL: http://10.0.29.10:5000
+      UPSTREAM_API: http://10.0.29.10:9999
+      # Phase A: the single backup-scheduler on the deployment node (it validates the Keystone token itself)
+      UPSTREAM_SCHEDULER: http://10.0.29.5:8787
+      UPSTREAM_CINDER: http://10.0.29.10:8776
+      RETENTION_DAYS: "180"
+      OPENSEARCH_URL: http://10.0.29.10:9200
+    networks: [skyline-net]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8788/audit-api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  console:
+    <<: *common
+    image: ${CONSOLE_IMAGE:?set CONSOLE_IMAGE in .env}
+    ports:
+      - "${NODE_IP:?set NODE_IP in .env}:8091:80"
+    networks: [skyline-net]
+    depends_on:
+      audit-proxy:
+        condition: service_healthy
+
+networks:
+  skyline-net:
