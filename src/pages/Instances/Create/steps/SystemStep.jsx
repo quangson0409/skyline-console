@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Form, Input, theme } from 'antd';
 import { DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons';
-import { novaApi } from '@/api/nova';
-import { currentProjectId } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { currentProjectId } from '@/api/core/endpoints';
 import useActionRunner from '@/components/Action/useActionRunner';
 import { t } from '@/core/i18n';
 import { createKeypairAction, mapKeypair } from '@/pages/Compute/Keypairs/KeypairList';
 import { fetchHypervisors, cpuRender, memoryRender } from '@/pages/Compute/Hypervisors/HypervisorList';
 import { policyType } from '@/pages/Compute/ServerGroups/ServerGroupList';
 import TextareaFromFile from '@/components/form/TextareaFromFile';
-import SelectTable, { col, mapCol } from '@/components/SelectTable';
+import SelectTable, { col, mapCol } from '@/components/Tables/SelectTable';
 import {
   WrappedRadio,
   FormDivider,

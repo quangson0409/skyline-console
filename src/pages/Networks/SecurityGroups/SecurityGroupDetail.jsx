@@ -1,6 +1,6 @@
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
 import ResourceDetail from '@/components/ResourceDetail';
 import { formatTime, useIsAdminPage } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';

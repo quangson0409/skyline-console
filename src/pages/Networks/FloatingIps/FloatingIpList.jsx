@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Popover, List, Tag } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
-import { neutronApi, neutronResources } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
+import { neutronApi, neutronResources } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
 import ResourcePage, {
   statusColumn,
   timeColumn,
@@ -12,7 +12,7 @@ import ResourcePage, {
 } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { detailPath, listAll } from '@/pages/Network/common';
 import { floatingIpStatus, getLoadBalancer, getPortForwardingName, qosEnabled, fetchPfwEnabled } from './helpers';
 import {

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Select, Tag } from 'antd';
-import { keystoneApi } from '@/api/keystone';
-import { cinderApi } from '@/api/cinder';
+import { keystoneApi } from '@/api/identity/keystone';
+import { cinderApi } from '@/api/storage/cinder';
 import { useAuthStore } from '@/store/authStore';
-import { currentProjectId } from '@/api/endpoints';
+import { currentProjectId } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import { notifyLoadError } from '@/hooks/useResource';
 

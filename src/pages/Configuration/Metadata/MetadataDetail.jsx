@@ -1,6 +1,6 @@
 import React from 'react';
 import { Col, Row } from 'antd';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime } from '@/components/ResourcePage';

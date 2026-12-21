@@ -1,9 +1,9 @@
 import React from 'react';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import ResourcePage, { nameColumn, statusColumn, timeColumn, projectColumn } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { zoneTypes, zoneStatus, toFilterOptions, zoneDetailPath } from './common';
 import { createZoneAction, editZoneAction, deleteZoneAction, createRecordSetAction } from './actions';
 

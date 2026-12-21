@@ -4,7 +4,7 @@
  * Payloads are identical to the legacy onSubmit / store calls.
  */
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { withRefusalReason } from '../common';
 import {

@@ -150,6 +150,37 @@ auto-retry mutating requests. Polling hooks (`useServerPaging`, detail polling) 
 4. During steps 1–3, boot 5 VMs and create one Octavia LB. All succeed (service traffic not limited).
 5. Check HAProxy logs (`/var/log/kolla/haproxy/` via fluentd) and the Audit Logs page for the `Rate Limited` events.
 
+### 6. Lab rollout and results (2026-12-08)
+
+Observed peaks, 24 h of HAProxy logs (about 390k requests), before deny:
+
+| Source | Peak / 10 s | Peak token POST / min | Note |
+|---|---|---|---|
+| Controllers `.11`–`.13` (allow-listed) | 128 | 25 | Above 20/min, so the allow-list is required |
+| `10.0.29.5` (allow-listed) | 46 | 23 | Deployment node, backup-scheduler, console |
+| `10.0.29.4` | 34 | 4 | Proxmox host, mostly Octavia API |
+| `10.0.29.217` | 8 | - | SNAT of `demo-router` |
+| `192.168.11.27` | - | - | Workstation, Dashboards and noVNC only |
+
+The non-allow-listed peaks are 5–6× under the starting limits, so the observe-only day was skipped and the
+limits were kept: **200 / 10 s** and **20 token POST / min** per IP. The applied `globals.yml` uses inline ACLs
+(`{ dst_port 5000 } rl_ks_auth METH_POST`) instead of the three `rl_ks_*` / `rl_post` lines above; same effect.
+
+Rollout note: `ratelimit.cfg` must end with a newline. Without it HAProxy 2.8 stops with `Missing LF on last
+line, file might have been truncated` and the container restart-loops. On the lab, `.11` and `.12` looped while
+`.13` kept the old config and the VIP.
+
+Test result (from `192.168.11.27`, outside the allow-list; VIP on `.11`):
+
+1. 300 parallel `GET :5000/v3` in 762 ms: 200 × `200`, 100 × `429`. Nova `:8774` from the same IP is also `429`
+   (one counter for all API ports), with `Retry-After: 10`. After 11 s: `200` again. Denied requests are counted
+   too, so a client that keeps hammering stays blocked.
+2. 25 `POST /v3/auth/tokens` with an unknown user: 20 × `400`, then 5 × `429` with `Retry-After: 60`. `GET /v3` from
+   the same IP stays `200` meanwhile.
+3. 300 parallel `GET :5000/v3` from `10.0.29.5`: 300 × `200`, and `.5` never enters the stick table.
+
+Limits: the stick tables are local to each HAProxy (no `peers` section), so a VIP failover resets the counters.
+
 ## Approaches considered
 
 - (a) **HAProxy per-IP + audit-proxy per-user (chosen).** It covers both CLI/SDK clients and console users, keeps

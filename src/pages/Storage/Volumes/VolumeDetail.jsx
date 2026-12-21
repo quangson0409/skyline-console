@@ -12,7 +12,7 @@ import {
   fetchVolumeDetail,
   volumeActionConfigs,
   renderAttachments,
-} from './volumeShared';
+} from '../resources/volumes';
 import {
   fetchBackups,
   backupColumns,
@@ -21,14 +21,14 @@ import {
   createBackupAction,
   fetchBackupsPage,
   BACKUP_LIST_POLICY,
-} from '../Backups/BackupList';
+} from '../resources/backups';
 import {
   fetchSnapshots,
   snapshotColumns,
   snapshotActionConfigs,
   fetchSnapshotsPage,
   SNAPSHOT_LIST_POLICY,
-} from '../Snapshots/SnapshotList';
+} from '../resources/snapshots';
 import { filterTabsByPolicy } from '@/pages/Compute/_shared';
 
 /** Volume/Detail/BaseDetail */

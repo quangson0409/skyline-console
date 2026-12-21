@@ -1,0 +1,160 @@
+import React from 'react';
+import { Typography } from 'antd';
+import { Link } from 'react-router-dom';
+import { keystoneApi } from '@/api/identity/keystone';
+import { nameColumn } from '@/components/ResourcePage';
+import { t } from '@/core/i18n';
+import {
+  detailPath,
+  descriptionColumn,
+  listDomains,
+  listRoles,
+  listAllProjects,
+  safeList,
+  RoleLinks,
+  IdNameLink,
+} from '../common';
+
+/* ------------------------------ Data ------------------------------ */
+
+/** legacy GroupStore.updateUserGroup */
+export const updateUserGroup = (group, assigns, roles, domains, projects) => {
+  const projectMap = {};
+  assigns.forEach((ra) => {
+    const projectId = ra?.scope?.project?.id;
+    const roleId = ra?.role?.id;
+    if (ra?.group?.id === group.id && roleId && projectId) {
+      const roleItem = roles.find((it) => it.id === roleId);
+      if (!projectMap[projectId]) {
+        projectMap[projectId] = {
+          project: projects.find((it) => it.id === projectId) || { id: projectId },
+          roles: [roleItem],
+        };
+      } else {
+        projectMap[projectId].roles = [...projectMap[projectId].roles, roleItem];
+      }
+    }
+  });
+  const domain = domains.find((it) => it.id === group.domain_id);
+  return {
+    ...group,
+    projects: projectMap,
+    projectCount: Object.keys(projectMap).length,
+    domain,
+    domainName: domain?.name || group.domain_id,
+  };
+};
+
+/** legacy GroupStore list + listDidFetch */
+const fetchGroups = async ({ userId, projectId, roleId, domainId, withRole = true } = {}) => {
+  let items = userId
+    ? (await keystoneApi.listUserGroups(userId))?.groups || []
+    : (await keystoneApi.listGroups())?.groups || [];
+  if (!items.length) return items;
+  const params = {};
+  if (projectId) params['scope.project.id'] = projectId;
+  if (roleId) params['role.id'] = roleId;
+  const [assigns, roles, domains, projects] = await Promise.all([
+    withRole ? safeList(keystoneApi.listRoleAssignments(params), 'role_assignments') : [],
+    withRole ? listRoles() : [],
+    listDomains(),
+    withRole ? listAllProjects() : [],
+  ]);
+  if (domainId) items = items.filter((it) => it.domain_id === domainId);
+  const newItems = items.map((g) => updateUserGroup(g, assigns, roles, domains, projects));
+  if (projectId || roleId) return newItems.filter((it) => it.projectCount);
+  return newItems;
+};
+
+/** legacy detailDidFetch */
+export const fetchGroupDetail = async (id) => {
+  const res = await keystoneApi.getGroup(id);
+  const group = { id, ...(res?.group || {}) };
+  const [domains, users] = await Promise.all([listDomains(), safeList(keystoneApi.listGroupUsers(id), 'users')]);
+  return { ...updateUserGroup(group, [], [], domains, []), userCount: users.length };
+};
+
+/* ------------------------------ Columns ------------------------------ */
+
+/** mode: 'list' | 'user' | 'domain' | 'project' | 'role' */
+const groupColumns = ({ mode = 'list' } = {}) => {
+  const hide =
+    {
+      list: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      user: ['rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      domain: ['domainName', 'rolesInProjectDetailPage', 'projectsInRoleDetailPage'],
+      project: ['projects', 'projectsInRoleDetailPage'],
+      role: ['projects', 'rolesInProjectDetailPage'],
+    }[mode] || [];
+  return [
+    nameColumn({ title: t('User Group ID/Name'), linkTo: (r) => detailPath.group(r.id) }),
+    {
+      title: t('Project Scope (Project Name: Role Names)'),
+      dataIndex: 'projects',
+      key: 'projects',
+      width: 500,
+      render: (value) => {
+        const keys = Object.keys(value || {});
+        if (!keys.length) return '-';
+        return keys.map((pid) => {
+          const { project, roles = [] } = value[pid];
+          return (
+            <div key={pid}>
+              <Typography.Text strong>
+                <Link to={detailPath.project(project.id)}>{project.name || project.id}</Link>
+              </Typography.Text>
+              :{' '}
+              {roles
+                .filter(Boolean)
+                .map((r) => r.name)
+                .join(', ')}
+            </div>
+          );
+        });
+      },
+    },
+    {
+      title: t('Roles'),
+      dataIndex: 'rolesInProjectDetailPage',
+      key: 'rolesInProjectDetailPage',
+      render: (_, r) => <RoleLinks roles={Object.values(r.projects || {}).flatMap((p) => p.roles || [])} />,
+    },
+    {
+      title: t('Project Scope'),
+      dataIndex: 'projectsInRoleDetailPage',
+      key: 'projectsInRoleDetailPage',
+      render: (_, r) => {
+        const list = Object.values(r.projects || {});
+        if (!list.length) return '-';
+        return list.map(({ project }) => (
+          <div key={project.id} style={{ marginBottom: 4 }}>
+            <IdNameLink id={project.id} name={project.name} to={detailPath.project(project.id)} />
+          </div>
+        ));
+      },
+    },
+    {
+      title: t('Domain'),
+      dataIndex: 'domainName',
+      key: 'domainName',
+      render: (v, r) =>
+        r.domain_id ? <IdNameLink id={r.domain_id} name={v} to={detailPath.domain(r.domain_id)} /> : v || '-',
+    },
+    descriptionColumn(),
+  ].filter((c) => !hide.includes(c.dataIndex));
+};
+
+const groupFilters = ({ inDomain } = {}) => [
+  { name: 'name', label: t('User Group Name') },
+  ...(inDomain ? [] : [{ name: 'domainName', label: t('Domain Name') }]),
+];
+
+/**
+ * Props for a ResourcePage that lists user groups: `scope` narrows the fetch, `mode` picks the columns and
+ * `filters` the search fields.
+ */
+export const groupTable = ({ mode, scope, filters } = {}) => ({
+  fetch: () => fetchGroups(scope),
+  columns: () => groupColumns({ mode }),
+  filterParams: groupFilters(filters),
+});

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Button, Collapse, Divider, Empty, Space, Spin, Table } from 'antd';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, { formatTime, yesNo, IdNameCell } from '@/components/ResourcePage';
 import DetailCard from '@/components/DetailCard';

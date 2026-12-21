@@ -1,11 +1,12 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
-import { glanceApi } from '@/api/glance';
-import { skylineApi } from '@/api/skyline';
-import { sortParams, pageParams } from '@/api/paging';
+import { novaApi } from '@/api/compute/nova';
+import { glanceApi } from '@/api/storage/glance';
+import { skylineApi } from '@/api/console/skyline';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { useAuthStore } from '@/store/authStore';
+import { safeExternalUrl } from '@/utils/safeUrl';
 import { normalizeServer } from '@/pages/Instances/resources';
 
 // Server normalizer shared with the instance detail page and the legacy action checks
@@ -456,7 +457,7 @@ export function useInstances({ allProjects = false, remote = false, enabled = tr
   const openConsole = useCallback(async (id) => {
     try {
       const res = await novaApi.getVncConsole(id);
-      const url = res?.console?.url;
+      const url = safeExternalUrl(res?.console?.url);
       if (url) {
         window.open(url, '_blank', 'noopener,noreferrer');
         message.success(t('VNC console window opened!'));

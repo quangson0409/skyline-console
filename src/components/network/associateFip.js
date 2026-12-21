@@ -1,4 +1,4 @@
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
 import { isIPv4 } from './ip';

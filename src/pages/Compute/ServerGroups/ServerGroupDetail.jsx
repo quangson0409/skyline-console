@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import ResourceDetail from '@/components/ResourceDetail';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';

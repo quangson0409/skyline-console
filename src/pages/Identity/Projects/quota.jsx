@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Badge, Card, Col, Empty, Form, InputNumber, List, Row, Spin, Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { quotaApi } from '@/api/quota';
-import { hasEndpoint, loadEndpoints } from '@/api/endpoints';
+import { quotaApi } from '@/api/identity/quota';
+import { hasEndpoint, loadEndpoints } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import { hasAdminOnlyRole } from '../common';
 import { updateQuotaData } from '@/components/Quota/utils';

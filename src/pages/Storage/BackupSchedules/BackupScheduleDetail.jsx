@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Select, Table, Tag, Tooltip, Typography } from 'antd';
 import { Link } from 'react-router-dom';
-import { schedulerApi, isSchedulerUnavailable } from '@/api/scheduler';
-import { cinderApi } from '@/api/cinder';
+import { schedulerApi, isSchedulerUnavailable } from '@/api/console/scheduler';
+import { cinderApi } from '@/api/storage/cinder';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, { formatTime, CopyText } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';

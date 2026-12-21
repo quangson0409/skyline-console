@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Col, Form, Input, Row, Select, Space, Typography } from 'antd';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { isIP } from './ip';
 

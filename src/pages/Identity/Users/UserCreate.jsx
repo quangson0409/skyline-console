@@ -20,7 +20,7 @@ import {
   message,
 } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import {

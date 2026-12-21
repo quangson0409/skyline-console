@@ -1,8 +1,8 @@
 import { lazy } from 'react';
 
-const StackList = lazy(() => import('@/pages/Heat/Stack/StackList'));
-const StackDetail = lazy(() => import('@/pages/Heat/Stack/StackDetail'));
-const StackForm = lazy(() => import('@/pages/Heat/Stack/StackForm'));
+const StackList = lazy(() => import('@/pages/Services/Heat/Stack/StackList'));
+const StackDetail = lazy(() => import('@/pages/Services/Heat/Stack/StackDetail'));
+const StackForm = lazy(() => import('@/pages/Services/Heat/Stack/StackForm'));
 
 /**
  * Legacy pages/heat/routes/index.js.

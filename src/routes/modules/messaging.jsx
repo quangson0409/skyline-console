@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 
-const QueueList = lazy(() => import('@/pages/Messaging/Queues/QueueList'));
-const QueueDetail = lazy(() => import('@/pages/Messaging/Queues/QueueDetail'));
+const QueueList = lazy(() => import('@/pages/Services/Messaging/Queues/QueueList'));
+const QueueDetail = lazy(() => import('@/pages/Services/Messaging/Queues/QueueDetail'));
 
 /** Legacy pages/zaqar/routes/index.js (Zaqar); :id = queue name */
 export default [

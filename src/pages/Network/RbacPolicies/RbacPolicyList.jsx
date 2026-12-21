@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
 import ResourcePage, { IdNameCell, deleteAction } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';

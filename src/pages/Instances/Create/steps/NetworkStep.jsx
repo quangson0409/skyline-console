@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Modal, Table } from 'antd';
 import { Link } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
-import { currentProjectId } from '@/api/endpoints';
+import { neutronApi } from '@/api/network/neutron';
+import { currentProjectId } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
-import SelectTable, { col, mapCol, timeCol } from '@/components/SelectTable';
+import SelectTable, { col, mapCol, timeCol } from '@/components/Tables/SelectTable';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
 import NetworkSelect, { buildNetworkValue } from '../components/NetworkSelect';
 import AddSelect from '../components/AddSelect';

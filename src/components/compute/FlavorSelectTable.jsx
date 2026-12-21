@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Radio, theme } from 'antd';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import { t } from '@/core/i18n';
 import {
   flavorArchitectures,
@@ -17,7 +17,7 @@ import {
   cpuThreadPolicyMap,
   pageTypeMap,
 } from '@/pages/Compute/Flavors/helpers';
-import SelectTable, { col, mapCol } from '@/components/SelectTable';
+import SelectTable, { col, mapCol } from '@/components/Tables/SelectTable';
 
 /** Legacy resources/nova/flavor getBaseColumns (default-visible columns only) */
 const baseColumns = () => [

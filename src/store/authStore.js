@@ -1,10 +1,10 @@
 import { create } from 'zustand';
-import { skylineApi } from '@/api/skyline';
-import apiClient from '@/api/client';
+import { skylineApi } from '@/api/console/skyline';
+import apiClient from '@/api/core/client';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { saveEndpoints, serviceBase } from '@/api/endpoints';
-import { resetNeutronExtensions } from '@/api/neutronExtensions';
+import { saveEndpoints, serviceBase } from '@/api/core/endpoints';
+import { resetNeutronExtensions } from '@/api/network/neutronExtensions';
 import { usePolicyStore } from '@/core/policy';
 
 export const formatErrorMessage = (err) => {
@@ -92,7 +92,8 @@ const parseProfile = (res = {}) => {
   return {
     token: res.keystone_token || res.token || '',
     expiresAt,
-    region: res.region || 'RegionOne',
+    // no hard-coded fallback: the region always comes from skyline (profile.region / contrib/regions)
+    region: res.region || '',
     regions: Array.isArray(res.regions) && res.regions.length ? res.regions : null,
     projects,
     currentProject,
@@ -123,8 +124,8 @@ export const useAuthStore = create((set, get) => ({
 
   currentProject: readJSON('keystone_current_project', EMPTY_PROJECT),
   projects: readJSON('keystone_projects', []),
-  currentRegion: localStorage.getItem('keystone_region') || 'RegionOne',
-  regions: readJSON('skyline_regions', ['RegionOne']),
+  currentRegion: localStorage.getItem('keystone_region') || '',
+  regions: readJSON('skyline_regions', []),
   baseDomains: readJSON('skyline_base_domains', []),
   // Legacy rootStore semantics: hasAdminPageRole = system-scope admin/reader role,
   // hasAdminRole mirrors it, hasAdminOnlyRole = project role "admin".
@@ -144,7 +145,7 @@ export const useAuthStore = create((set, get) => ({
     resetNeutronExtensions();
     localStorage.setItem('keystone_username', p.user.username);
     localStorage.setItem('keystone_domain', p.user.domain);
-    localStorage.setItem('keystone_region', p.region);
+    if (p.region) localStorage.setItem('keystone_region', p.region);
     localStorage.setItem('keystone_current_project', JSON.stringify(p.currentProject));
     localStorage.setItem('keystone_projects', JSON.stringify(p.projects));
     localStorage.setItem('skyline_user', JSON.stringify(p.user));
@@ -155,7 +156,7 @@ export const useAuthStore = create((set, get) => ({
       ...(p.token ? { token: p.token, expiresAt: p.expiresAt } : {}),
       isAuthenticated: true,
       backendConnected: true,
-      currentRegion: p.region,
+      ...(p.region ? { currentRegion: p.region } : {}),
       ...(p.regions ? { regions: p.regions } : {}),
       user: p.user,
       projects: p.projects,
@@ -163,7 +164,24 @@ export const useAuthStore = create((set, get) => ({
       baseDomains: p.baseDomains,
       hasAdminOnlyRole: p.roles.includes('admin'),
     });
-    await Promise.all([get().refreshSystemRoles(p.user.id), usePolicyStore.getState().load()]);
+    await Promise.all([
+      get().refreshSystemRoles(p.user.id),
+      usePolicyStore.getState().load(),
+      p.regions ? null : get().loadRegions(),
+    ]);
+  },
+
+  /** Region list from the keystone catalog (skyline contrib/regions); the profile does not carry it */
+  loadRegions: async () => {
+    try {
+      const res = await skylineApi.getRegions();
+      const regions = Array.isArray(res) ? res.filter(Boolean) : [];
+      if (!regions.length) return;
+      localStorage.setItem('skyline_regions', JSON.stringify(regions));
+      set({ regions });
+    } catch {
+      // keep the cached list; the header falls back to the current region
+    }
   },
 
   /** Legacy getUserSystemRoles: only system-scope admin/reader may open administrator pages */
@@ -304,6 +322,9 @@ export const useAuthStore = create((set, get) => ({
         'skyline_system_reader_only',
         'keystone_current_project',
         'keystone_projects',
+        'keystone_region',
+        'skyline_regions',
+        'skyline_endpoints',
       ].forEach((k) => localStorage.removeItem(k));
       set({
         token: '',

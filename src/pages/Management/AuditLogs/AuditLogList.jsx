@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Button, Result, Tag, Tooltip, Typography } from 'antd';
 import ResourcePage, { formatTime, useIsAdminPage } from '@/components/ResourcePage';
-import { auditApi, isAuditUnavailable } from '@/api/audit';
+import { auditApi, isAuditUnavailable } from '@/api/console/audit';
 import { t } from '@/core/i18n';
 
 const { Text } = Typography;

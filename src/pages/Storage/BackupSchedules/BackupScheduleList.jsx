@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Switch, Tag, Tooltip, Typography } from 'antd';
-import { cinderApi } from '@/api/cinder';
-import { schedulerApi, isSchedulerUnavailable } from '@/api/scheduler';
+import { cinderApi } from '@/api/storage/cinder';
+import { schedulerApi, isSchedulerUnavailable } from '@/api/console/scheduler';
 import ResourcePage, { nameColumn, projectColumn, formatTime } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';

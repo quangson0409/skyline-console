@@ -5,7 +5,7 @@
 import React from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 import { instancePasswordRule } from '@/pages/Instances/Create/utils';
 import {
   checkStatus,
@@ -50,16 +50,19 @@ export function buildStatusActions(isAdminPage = false) {
       const item = toList(target)[0];
       // open the window synchronously (inside the click) so it is not blocked as a popup
       const win = window.open('', '_blank');
+      // no noopener above (it would return null); cut the opener link so the console page cannot redirect us
+      if (win) win.opener = null;
       try {
+        // getRemoteConsoleUrl only returns http(s) URLs (safeExternalUrl)
         const { url } = await getRemoteConsoleUrl(item);
-        if (win) win.location.href = url;
-        else window.open(url, '_blank');
+        if (win) win.location.assign(url);
+        else window.open(url, '_blank', 'noopener,noreferrer');
       } catch (err) {
         const msg = consoleErrorMessage(err);
         message.error(`${t('You are not allowed to jump to the console.')}${msg ? ` ${msg}` : ''}`);
         // fallback: the Console tab of the instance detail page
         const fallback = `${instanceDetailPath(item.id, isAdminPage)}?tab=console`;
-        if (win) win.location.href = fallback;
+        if (win) win.location.assign(fallback);
       }
     },
   });

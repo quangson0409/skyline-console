@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Col, Collapse, List, Row, Tooltip } from 'antd';
 import { CheckCircleTwoTone, InfoCircleTwoTone, SyncOutlined } from '@ant-design/icons';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import { MonitorPage } from './charts';
 import { fetchMetric, resultOf } from './lib';

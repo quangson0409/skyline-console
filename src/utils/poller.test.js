@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPoller } from './poller';
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A run that stays in flight until the test settles it: finish(value) resolves the oldest open call. */
+const heldRun = () => {
+  const open = [];
+  const run = vi.fn(() => new Promise((resolve) => open.push(resolve)));
+  const finish = (value) => open.shift()(value);
+  return { run, finish };
+};
 
 describe('createPoller', () => {
   beforeEach(() => {
@@ -12,38 +18,32 @@ describe('createPoller', () => {
   });
 
   it('never overlaps', async () => {
-    let inFlight = 0;
-    let maxInFlight = 0;
-    const run = vi.fn(async () => {
-      inFlight += 1;
-      maxInFlight = Math.max(maxInFlight, inFlight);
-      await sleep(12000);
-      inFlight -= 1;
-      return 'ok';
-    });
+    const { run, finish } = heldRun();
     const onResult = vi.fn();
     const poller = createPoller({ run, intervalMs: 5000, onResult });
     poller.start();
+    // the first run is still in flight: however long it takes, no second run starts
     await vi.advanceTimersByTimeAsync(30000);
+    expect(run).toHaveBeenCalledTimes(1);
+    finish('ok');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(onResult).toHaveBeenCalledWith('ok');
+    expect(run).toHaveBeenCalledTimes(2);
     poller.stop();
-    expect(run.mock.calls.length).toBeGreaterThan(0);
-    expect(run.mock.calls.length).toBeLessThanOrEqual(3);
-    expect(maxInFlight).toBe(1);
   });
 
   it('schedules each run intervalMs after the previous one settles', async () => {
-    const run = vi.fn(async () => {
-      await sleep(1000);
-      return 1;
-    });
+    const { run, finish } = heldRun();
     const poller = createPoller({ run, intervalMs: 5000 });
     poller.start();
     await vi.advanceTimersByTimeAsync(0);
     expect(run).toHaveBeenCalledTimes(1);
-    // first run settles at 1 s, next fires at 6 s
-    await vi.advanceTimersByTimeAsync(5900);
+    await vi.advanceTimersByTimeAsync(1000);
+    // the first run settles at 1 s, so the next fires at 6 s
+    finish(1);
+    await vi.advanceTimersByTimeAsync(4999);
     expect(run).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1);
     expect(run).toHaveBeenCalledTimes(2);
     poller.stop();
   });
@@ -73,15 +73,13 @@ describe('createPoller', () => {
   });
 
   it('stop() during an in-flight run drops its result and schedules nothing', async () => {
-    const run = vi.fn(async () => {
-      await sleep(3000);
-      return 'late';
-    });
+    const { run, finish } = heldRun();
     const onResult = vi.fn();
     const poller = createPoller({ run, intervalMs: 5000, onResult });
     poller.start();
     await vi.advanceTimersByTimeAsync(1000);
     poller.stop();
+    finish('late');
     await vi.advanceTimersByTimeAsync(60000);
     expect(onResult).not.toHaveBeenCalled();
     expect(run).toHaveBeenCalledTimes(1);

@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { glanceApi } from '@/api/glance';
-import { cinderApi } from '@/api/cinder';
-import apiClient from '@/api/client';
-import { serviceBase, currentProjectId, versionHeaders } from '@/api/endpoints';
+import { glanceApi } from '@/api/storage/glance';
+import { cinderApi } from '@/api/storage/cinder';
+import apiClient from '@/api/core/client';
+import { serviceBase, currentProjectId, versionHeaders } from '@/api/core/endpoints';
 import ResourcePage, {
   nameColumn,
   statusColumn,
@@ -17,7 +17,7 @@ import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';
 import { withQuota } from '@/components/Quota/utils';
 import { fetchCinderQuota as fetchCinderQuotaData, volumeQuotaItems } from '@/components/Quota/services';
-import { KpiCards } from '@/components/MetricCards';
+import { KpiCards } from '@/components/charts/MetricCards';
 import {
   imageStatus,
   imageFormats,

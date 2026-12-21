@@ -74,7 +74,7 @@ function startFake() {
         if (rest === '/backups' && req.method === 'POST') {
           const r = body.backup;
           state.created.push(r);
-          const bk = { id: `bk-${++state.seq}`, name: r.name, description: r.description, volume_id: r.volume_id, status: 'creating', polls: 0, has_dependent_backups: false, created_at: new Date(Date.now() + state.seq * 1000).toISOString() };
+          const bk = { id: `bk-${++state.seq}`, name: r.name, description: r.description, volume_id: r.volume_id, status: 'creating', polls: 0, has_dependent_backups: false, created_at: new Date(Date.UTC(2026, 0, 1) + state.seq * 1000).toISOString() };
           state.backups.push(bk);
           return send(202, { backup: { id: bk.id, name: bk.name } });
         }
@@ -103,16 +103,6 @@ function startFake() {
   });
   return new Promise((r) => server.listen(0, '127.0.0.1', () => r({ server, state, url: `http://127.0.0.1:${server.address().port}` })));
 }
-
-const waitFor = async (fn, ms = 15000) => {
-  const end = Date.now() + ms;
-  for (;;) {
-    const v = await fn();
-    if (v) return v;
-    if (Date.now() > end) throw new Error('timeout waiting for condition');
-    await new Promise((r) => setTimeout(r, 100));
-  }
-};
 
 test('scheduler end to end', async (t) => {
   const fake = await startFake();
@@ -196,10 +186,12 @@ test('scheduler end to end', async (t) => {
 
   await t.test('timer fires a due schedule: backup created with tag and name', async () => {
     const s = svc.store.getSchedule(schedule.id);
-    s.next_run = new Date(Date.now() - 1000).toISOString();
+    s.next_run = '2030-01-01T00:00:00.000Z';
     svc.store.putSchedule(s);
-    await waitFor(() => svc.store.listRuns(schedule.id).some((r) => r.status === 'success'));
+    await svc.runner.tick(Date.parse('2030-01-01T00:00:30Z'));
+    await svc.runner.idle();
     const run = svc.store.listRuns(schedule.id)[0];
+    assert.equal(run.status, 'success');
     assert.equal(run.trigger, 'schedule');
     assert.ok(run.backup_id);
     assert.equal(fake.state.created.length, 1);
@@ -208,7 +200,7 @@ test('scheduler end to end', async (t) => {
     assert.equal(c.incremental, true);
     assert.equal(c.force, false);
     assert.match(c.name, /^nightly-\d{8}-\d{6}$/);
-    assert.ok(Date.parse(svc.store.getSchedule(schedule.id).next_run) > Date.now());
+    assert.equal(svc.store.getSchedule(schedule.id).next_run, '2030-01-01T00:01:00.000Z');
   });
 
   await t.test('retention keeps newest 2 and never deletes foreign backups', async () => {
@@ -216,7 +208,8 @@ test('scheduler end to end', async (t) => {
     for (let i = 0; i < 3; i++) {
       const r = await api('POST', `/schedules/${schedule.id}/run`);
       assert.equal(r.status, 202);
-      await waitFor(() => svc.store.listRuns(schedule.id).filter((x) => x.status !== 'running').length === 2 + i);
+      await svc.runner.idle();
+      assert.equal(svc.store.listRuns(schedule.id).filter((x) => x.status !== 'running').length, 2 + i);
     }
     const mine = fake.state.backups.filter((b) => b.description === `scheduler:${schedule.id}`);
     assert.equal(mine.length, 2);
@@ -231,7 +224,8 @@ test('scheduler end to end', async (t) => {
     assert.equal(first.status, 202);
     const second = await api('POST', `/schedules/${schedule.id}/run`);
     assert.equal(second.status, 409);
-    await waitFor(() => svc.store.listRuns(schedule.id)[0].status !== 'running');
+    await svc.runner.idle();
+    assert.notEqual(svc.store.listRuns(schedule.id)[0].status, 'running');
   });
 
   await t.test('in-use volume needs force_in_use', async () => {
@@ -241,12 +235,14 @@ test('scheduler end to end', async (t) => {
       });
     const a = (await mk(false)).json.schedule;
     await api('POST', `/schedules/${a.id}/run`);
-    await waitFor(() => svc.store.listRuns(a.id)[0].status === 'error');
+    await svc.runner.idle();
+    assert.equal(svc.store.listRuns(a.id)[0].status, 'error');
     assert.match(svc.store.listRuns(a.id)[0].error, /in-use/);
-    await waitFor(() => audit.events.some((e) => e.resource_id === a.id && e.outcome === 'failed' && /in-use/.test(e.error)));
+    assert.ok(audit.events.some((e) => e.resource_id === a.id && e.outcome === 'failed' && /in-use/.test(e.error)));
     const b = (await mk(true)).json.schedule;
     await api('POST', `/schedules/${b.id}/run`);
-    await waitFor(() => svc.store.listRuns(b.id)[0].status === 'success');
+    await svc.runner.idle();
+    assert.equal(svc.store.listRuns(b.id)[0].status, 'success');
     assert.equal(fake.state.created.at(-1).force, true);
     await api('DELETE', `/schedules/${a.id}`);
     await api('DELETE', `/schedules/${b.id}`);
@@ -265,7 +261,7 @@ test('scheduler end to end', async (t) => {
     const before = fake.state.created.length;
     await svc.stop();
     const s = JSON.parse(readFileSync(join(dataDir, 'state.json'), 'utf8')).schedules[schedule.id];
-    s.next_run = new Date(Date.now() - 5000).toISOString(); // became due while the service was down
+    s.next_run = '2000-01-01T00:00:00.000Z'; // became due while the service was down
     const { writeFileSync } = await import('node:fs');
     const st = JSON.parse(readFileSync(join(dataDir, 'state.json'), 'utf8'));
     st.schedules[schedule.id] = s;
@@ -275,13 +271,16 @@ test('scheduler end to end', async (t) => {
     const list = (await api('GET', '/schedules')).json.schedules;
     assert.equal(list.length, 1);
     assert.equal(list[0].id, schedule.id);
-    await waitFor(() => fake.state.created.length === before + 1 && svc.store.listRuns(schedule.id)[0].status === 'success');
+    await svc.runner.idle();
+    assert.equal(fake.state.created.length, before + 1);
+    assert.equal(svc.store.listRuns(schedule.id)[0].status, 'success');
     assert.ok((await api('GET', `/schedules/${schedule.id}/runs`)).json.runs.length >= 5);
     // wrong secret cannot decrypt
     await svc.stop();
     svc = await startService({ ...env, SCHEDULER_SECRET: 'another-secret-another-secret' }, silent);
     await api('POST', `/schedules/${schedule.id}/run`);
-    await waitFor(() => svc.store.listRuns(schedule.id)[0].status === 'error');
+    await svc.runner.idle();
+    assert.equal(svc.store.listRuns(schedule.id)[0].status, 'error');
     await svc.stop();
     svc = await startService(env, silent);
   });
@@ -298,7 +297,8 @@ test('scheduler end to end', async (t) => {
     svc.store.putSchedule(st);
     fake.state.stuck = true;
     await api('POST', `/schedules/${id}/run`);
-    await waitFor(() => svc.store.listRuns(id)[0].status === 'error', 20000);
+    await svc.runner.idle();
+    assert.equal(svc.store.listRuns(id)[0].status, 'error');
     assert.match(svc.store.listRuns(id)[0].error, /timed out/);
     fake.state.stuck = false;
     assert.equal((await api('PATCH', `/schedules/${id}`, { body: { timeout_minutes: 30 } })).json.schedule.timeout_minutes, 30);
@@ -325,7 +325,7 @@ test('scheduler end to end', async (t) => {
     assert.equal(s.force_in_use, true);
     const before = fake.state.created.length;
     await api('POST', `/schedules/${s.id}/run`);
-    await waitFor(() => svc.store.listRuns(s.id)[0].status !== 'running');
+    await svc.runner.idle();
     const run = svc.store.listRuns(s.id)[0];
     assert.equal(run.status, 'partial');
     const byVol = Object.fromEntries(run.items.filter((i) => i.volume_id).map((i) => [i.volume_id, i]));
@@ -338,7 +338,7 @@ test('scheduler end to end', async (t) => {
     assert.match(noVol.error, /no attached volumes/);
     assert.equal(fake.state.created.length - before, 3); // boot, data, bad: sequential, failure did not stop the rest
     // every volume and the run itself are reported to audit-proxy, failures and skips included
-    await waitFor(() => audit.events.some((e) => e.action === 'Backup Schedule Run (manual)' && e.resource_id === s.id));
+    assert.ok(audit.events.some((e) => e.action === 'Backup Schedule Run (manual)' && e.resource_id === s.id));
     const mine = audit.events.filter((e) => e.on_behalf_of?.startsWith(`schedule ${s.id}`));
     const runEv = mine.find((e) => e.action === 'Backup Schedule Run (manual)');
     assert.deepEqual([runEv.outcome, runEv.resource_name, runEv.user_id, runEv.project_id], ['partial', 'fleet', 'u1', 'p1']);

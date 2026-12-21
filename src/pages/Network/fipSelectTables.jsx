@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { Form } from 'antd';
-import SelectTable from '@/components/SelectTable';
+import SelectTable from '@/components/Tables/SelectTable';
 import { t } from '@/core/i18n';
 
 const single = (value) => ({ selectedRowKeys: value ? [value] : [] });

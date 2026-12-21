@@ -1,6 +1,6 @@
 /** VPN Gateways tab (legacy containers/VPN/VPNGateway) */
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, {
   nameColumn,
   statusColumn,

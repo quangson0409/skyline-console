@@ -5,7 +5,7 @@
 import React from 'react';
 import { Breadcrumb, Card, Result, Tabs } from 'antd';
 import { useSearchParams } from 'react-router-dom';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { useTranslation } from '@/core/i18n';
 import VpnServicesTab from './VpnServicesTab';
 import EndpointGroupsTab from './EndpointGroupsTab';

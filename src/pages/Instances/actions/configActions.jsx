@@ -5,7 +5,7 @@
 import React from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import { useAuthStore } from '@/store/authStore';
 import FlavorSelectTable from '@/components/compute/FlavorSelectTable';
 import { getGiBValue, quotaItem, withQuota } from '@/components/Quota/utils';

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import { createPoller } from '@/utils/poller';
 import { createBuffer, diagRates } from '@/utils/vmMetrics';
 

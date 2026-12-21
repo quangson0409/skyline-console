@@ -5,7 +5,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, { nameColumn, textColumn, timeColumn } from '@/components/ResourcePage';
 import { adminSuffix } from '@/pages/Network/common';
 import { t } from '@/core/i18n';

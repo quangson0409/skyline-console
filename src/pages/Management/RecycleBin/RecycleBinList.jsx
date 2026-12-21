@@ -1,8 +1,5 @@
 import React from 'react';
 import { Tooltip } from 'antd';
-import { skylineApi } from '@/api/skyline';
-import apiClient from '@/api/client';
-import { serviceBase, versionHeaders } from '@/api/endpoints';
 import ResourcePage, {
   nameColumn,
   projectColumn,
@@ -13,48 +10,9 @@ import ResourcePage, {
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { sinceTime } from '@/components/ResourcePage/helpers';
-import { sortParams, pageParams } from '@/api/paging';
+import { recycleApi, recycleServerSide, fetchRecycleServers } from './recycleData';
 
 /** Legacy pages/management/containers/RecycleBin (soft-deleted instances, tenant + administrator) */
-
-const serverAction = (id, body) =>
-  apiClient.post(`${serviceBase('nova')}/servers/${id}/action`, body, versionHeaders('nova'));
-
-export const recycleApi = {
-  /** legacy ServerStore.restore */
-  restore: (id) => serverAction(id, { restore: null }),
-  /** legacy ServerStore.forceDelete */
-  forceDelete: (id) => serverAction(id, { forceDelete: null }),
-};
-
-const normalizeRecycleServer = (it) => ({
-  ...it,
-  fixed_addresses: it.fixed_addresses || [],
-  floating_addresses: it.floating_addresses || [],
-  reclaim_timestamp: it.reclaim_timestamp ? Number(it.reclaim_timestamp) * 1000 : it.reclaim_timestamp,
-});
-
-export const fetchRecycleServers = async ({ isAdmin } = {}) => {
-  const params = { limit: 1000, sort_keys: 'updated_at', sort_dirs: 'desc' };
-  if (isAdmin) params.all_projects = true;
-  const res = await skylineApi.listRecycleServers(params);
-  const list = res?.recycle_servers || res?.servers || [];
-  return list.map(normalizeRecycleServer);
-};
-
-/**
- * Server-side list (legacy RecycleBin container isFilterByBackend / isSortByBackend, RecycleBinStore):
- * skyline /extension/recycle_servers?limit&marker&sort_keys&sort_dirs (+ all_projects) with the
- * name / project_name filters. No count -> "has next" paging.
- */
-export const fetchRecycleServersPage = async ({ ctx = {}, limit, marker, filters = {}, sortKey, sortDir } = {}) => {
-  const params = { ...pageParams({ limit, marker }), ...filters, ...sortParams('skyline', sortKey, sortDir) };
-  if (ctx.isAdmin) params.all_projects = true;
-  const res = await skylineApi.extensionPage('recycle_servers', 'recycle_servers', params);
-  return { ...res, items: res.items.map(normalizeRecycleServer) };
-};
-
-export const recycleServerSide = { defaultSortKey: 'updated_at', fetchPage: fetchRecycleServersPage };
 
 const runEach = (fn) => async (target) => {
   const list = Array.isArray(target) ? target : [target];
@@ -99,7 +57,7 @@ export default function RecycleBinList() {
       searchFields={['name', 'id', 'project_name']}
       columns={({ isAdmin }) =>
         [
-          // sortKey: legacy backend sort keys (skyline /extension/recycle_servers sort_keys)
+          // sortKey: legacy backend sort keys, also valid Nova sort_key values
           {
             ...nameColumn({
               linkTo: (r) => `/management/${isAdmin ? 'recycle-bin-admin' : 'recycle-bin'}/detail/${r.id}`,

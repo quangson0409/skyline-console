@@ -16,8 +16,8 @@ import {
   Steps,
   message,
 } from 'antd';
-import { novaApi } from '@/api/nova';
-import { hasEndpoint } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';

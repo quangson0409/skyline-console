@@ -5,8 +5,8 @@ import DetailCard from '@/components/DetailCard';
 import { t } from '@/core/i18n';
 import { RoleLinks } from '../common';
 import { fetchRoleDetail, roleRowActions } from './RoleList';
-import { fetchUsers, userColumns, userFilters } from '../Users/UserList';
-import { fetchGroups, groupColumns, groupFilters } from '../UserGroups/UserGroupList';
+import { userTable } from '../resources/users';
+import { groupTable } from '../resources/groups';
 
 export default function RoleDetail() {
   return (
@@ -40,9 +40,7 @@ export default function RoleDetail() {
               embedded
               aliasPolicy="keystone:identity:list_users"
               deps={[d.id]}
-              fetch={() => fetchUsers({ roleId: d.id, withProjectRole: true, withSystemRole: true })}
-              columns={() => userColumns({ mode: 'role' })}
-              filterParams={userFilters()}
+              {...userTable({ mode: 'role', scope: { roleId: d.id, withProjectRole: true, withSystemRole: true } })}
             />
           ),
         },
@@ -54,9 +52,7 @@ export default function RoleDetail() {
               embedded
               aliasPolicy="keystone:identity:list_groups"
               deps={[d.id]}
-              fetch={() => fetchGroups({ roleId: d.id })}
-              columns={() => groupColumns({ mode: 'role' })}
-              filterParams={groupFilters()}
+              {...groupTable({ mode: 'role', scope: { roleId: d.id } })}
             />
           ),
         },

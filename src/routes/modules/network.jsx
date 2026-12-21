@@ -21,6 +21,10 @@ const RbacPolicyList = lazy(() => import('@/pages/Network/RbacPolicies/RbacPolic
 const RbacPolicyDetail = lazy(() => import('@/pages/Network/RbacPolicies/RbacPolicyDetail'));
 const NetworkLogList = lazy(() => import('@/pages/Network/NetworkLog/NetworkLogList'));
 const NetworkLogDetail = lazy(() => import('@/pages/Network/NetworkLog/NetworkLogDetail'));
+// Port mirroring (Tap-as-a-Service)
+const PortMirroringPage = lazy(() => import('@/pages/Network/PortMirroring/PortMirroringPage'));
+const TapServiceDetail = lazy(() => import('@/pages/Network/PortMirroring/TapServiceDetail'));
+const TapMirrorDetail = lazy(() => import('@/pages/Network/PortMirroring/TapMirrorDetail'));
 // Routers
 const RouterList = lazy(() => import('@/pages/Network/Router/RouterList'));
 const RouterDetail = lazy(() => import('@/pages/Network/Router/RouterDetail'));
@@ -90,4 +94,8 @@ export default [
 
   { path: 'network/network-log-admin', component: NetworkLogList },
   { path: 'network/network-log-admin/detail/:id', component: NetworkLogDetail },
+
+  ...both('port-mirroring', PortMirroringPage),
+  ...both('port-mirroring/tap-service/detail/:id', TapServiceDetail),
+  ...both('port-mirroring/tap-mirror/detail/:id', TapMirrorDetail),
 ];

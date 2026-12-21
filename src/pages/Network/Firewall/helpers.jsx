@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Table, Tabs, Input, Checkbox, Space } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { yesNo, IdNameCell } from '@/components/ResourcePage';
 import { adminSuffix, detailPath, networkLink, routerLink, instanceLink } from '../common';

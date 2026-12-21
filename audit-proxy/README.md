@@ -76,6 +76,9 @@ Local development / tests use SQLite: `DB_DRIVER=sqlite SQLITE_PATH=./data/audit
 | `RATE_LIMIT_BURST` | `60` | bucket size: requests allowed in a burst |
 | `RATE_LIMIT_LOGIN_PER_MIN` | `10` | login attempts per minute per client IP |
 | `RATE_LIMIT_EXEMPT_ROLES` | (empty) | comma-separated Keystone roles that are never limited |
+| `OPENSEARCH_URL` | (empty = 503) | central log store searched by `/audit-api/network-logs` (Kolla OpenSearch, `http://<vip>:9200`) |
+| `OPENSEARCH_INDEX` | `flog-*` | index pattern of the Kolla logs |
+| `OPENSEARCH_USER` `OPENSEARCH_PASSWORD[_FILE]` | (none) | basic auth, when the store requires it |
 
 Rate limit buckets: a request with a token whose identity is cached is charged to that Keystone user; an unknown or
 invalid token, or no token, is charged to the client IP. The login bucket (`RATE_LIMIT_LOGIN_PER_MIN`, per client IP)
@@ -92,6 +95,11 @@ event at most once per minute per bucket and key; its error gives the number of 
 
 `GET /audit-api/events?limit=50&before_id=<id>&action=&user=&project=&service=&outcome=&source=&resource_id=&q=&from=&to=`
 returns `{ events, has_more, next_before_id, is_admin }`, newest first. Administrators see everyone; other users only their own events.
+`GET /audit-api/network-logs/<log id>/entries?limit=100&before=<ms>&verdict=allow|drop&direction=to-lport|from-lport&ip=&port=&from=&to=`
+returns the packets logged by one Neutron network log object (ML2/OVN `acl_log` lines of `ovn-controller`, tagged
+`name="neutron-<log id>"`), newest first and parsed into fields: `{ entries, total, total_is_lower_bound, has_more,
+next_before }`. Admins only (`ADMIN_ROLE`). The browser never reaches OpenSearch itself: it has no auth on the lab.
+
 `GET /audit-api/health` needs no token.
 
 `POST /audit-api/internal/events` (header `X-Audit-Secret` = `AUDIT_INTERNAL_SECRET`) lets a trusted service report what it did on its own,

@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime, useIsAdminPage } from '@/components/ResourcePage';

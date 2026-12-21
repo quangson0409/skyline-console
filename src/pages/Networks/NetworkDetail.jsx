@@ -3,14 +3,14 @@
  * Detail / Subnets / Ports) incl. admin DHCP agents, project name and IP usage.
  */
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime, useIsAdminPage } from '@/components/ResourcePage';
 import { PortsEmbedded } from '@/pages/Network/Port/PortList';
 import { networkStatus, yesNoText, policyTabs } from '@/pages/Network/common';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import { editNetworkAction, createSubnetAction, deleteNetworkAction } from './NetworkParts/actions';
 import { SubnetsEmbedded } from './NetworkParts/SubnetTab';

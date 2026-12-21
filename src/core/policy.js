@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import apiClient from '@/api/client';
+import apiClient from '@/api/core/client';
 
 /**
  * Policy layer - port of legacy resources/skyline/policy.js.

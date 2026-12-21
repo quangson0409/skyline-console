@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { message } from 'antd';
-import { isRateLimitedError, rateLimitedFor } from '@/api/rateLimit';
+import { isRateLimitedError, rateLimitedFor } from '@/api/core/rateLimit';
 
 export const getErrorMessage = (err, fallback = 'Request failed') => {
   const data = err?.response?.data;

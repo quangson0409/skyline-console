@@ -1,7 +1,7 @@
 import React from 'react';
 import { Tooltip } from 'antd';
-import { novaApi } from '@/api/nova';
-import { placementApi } from '@/api/placement';
+import { novaApi } from '@/api/compute/nova';
+import { placementApi } from '@/api/compute/placement';
 import ResourceDetail from '@/components/ResourceDetail';
 import { t } from '@/core/i18n';
 import InstanceTable from '../_shared/InstanceTable';

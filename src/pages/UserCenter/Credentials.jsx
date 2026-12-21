@@ -1,7 +1,7 @@
 import React from 'react';
 import { Checkbox, DatePicker, Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import ResourcePage, { nameColumn, IdNameCell, formatTime, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { nameRule } from '@/components/form/rules';

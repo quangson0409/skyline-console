@@ -1,5 +1,5 @@
 import React from 'react';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import InstanceList from '@/pages/Instances/InstanceList';
 
 /**

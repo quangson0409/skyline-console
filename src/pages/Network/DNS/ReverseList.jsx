@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import ResourcePage, { statusColumn, textColumn } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { zoneStatus } from './common';

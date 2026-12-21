@@ -16,8 +16,8 @@ import {
   message,
 } from 'antd';
 import { Link } from 'react-router-dom';
-import { keystoneApi } from '@/api/keystone';
-import { schedulerApi, isSchedulerUnavailable } from '@/api/scheduler';
+import { keystoneApi } from '@/api/identity/keystone';
+import { schedulerApi, isSchedulerUnavailable } from '@/api/console/scheduler';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
 import { deleteAction, formatTime, IdNameCell } from '@/components/ResourcePage';

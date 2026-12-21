@@ -5,8 +5,8 @@
  */
 import React from 'react';
 import { Form, Input, Select, Typography } from 'antd';
-import { octaviaApi } from '@/api/octavia';
-import { neutronApi } from '@/api/neutron';
+import { octaviaApi } from '@/api/network/octavia';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { loadAssociateFipData } from '@/components/network/associateFip';
 import { FixedIpSelectTable, FipSelectTable } from '../fipSelectTables';

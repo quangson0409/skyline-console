@@ -5,8 +5,8 @@ import ResourcePage, { formatTime } from '@/components/ResourcePage';
 import DetailCard from '@/components/DetailCard';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import { volumeStatus, fetchVolumes, volumeColumns, volumeActionConfigs } from '../Volumes/volumeShared';
-import { fetchSnapshotDetail, snapshotActionConfigs } from './SnapshotList';
+import { volumeStatus, fetchVolumes, volumeColumns, volumeActionConfigs } from '../resources/volumes';
+import { fetchSnapshotDetail, snapshotActionConfigs } from '../resources/snapshots';
 import { filterTabsByPolicy } from '@/pages/Compute/_shared';
 
 export default function SnapshotDetail() {

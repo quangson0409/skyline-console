@@ -1,10 +1,10 @@
 import React from 'react';
-import { cinderApi } from '@/api/cinder';
-import { keystoneApi } from '@/api/keystone';
+import { cinderApi } from '@/api/storage/cinder';
+import { keystoneApi } from '@/api/identity/keystone';
 import { nameColumn, IdNameCell, textColumn, boolColumn, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { renderSpecs } from '../shared';
-import { selectTableField } from '@/components/SelectTable';
+import { selectTableField } from '@/components/Tables/SelectTable';
 import { nameRule } from '@/pages/Compute/_shared/nameRules';
 
 /* ------------------------------------------------------------------ resources/cinder/volume-type */

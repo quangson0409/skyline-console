@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import { useAuthStore } from '@/store/authStore';
 
 export const normalizeSnapshot = (snap, volumeMap = {}) => {

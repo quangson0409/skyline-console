@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Space, Tabs, Tag, theme } from 'antd';
-import { neutronApi } from '@/api/neutron';
-import { currentProjectId } from '@/api/endpoints';
+import { neutronApi } from '@/api/network/neutron';
+import { currentProjectId } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
-import SelectTable, { col, mapCol, yesNoCol, timeCol } from '@/components/SelectTable';
+import SelectTable, { col, mapCol, yesNoCol, timeCol } from '@/components/Tables/SelectTable';
 
 export const networkStatus = () => ({
   ACTIVE: t('Active'),

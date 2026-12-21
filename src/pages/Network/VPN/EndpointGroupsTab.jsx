@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Form, Popover } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, { nameColumn, textColumn, projectColumn, useIsAdminPage } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';

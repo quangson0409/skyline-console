@@ -4,9 +4,9 @@ import { QuestionCircleOutlined } from '@ant-design/icons';
 import { t } from '@/core/i18n';
 
 /* Shared building blocks moved to src/components (re-exported for existing imports) */
-export { KeysSelectTable as SelectTable, selectTableField } from '@/components/SelectTable';
+export { KeysSelectTable as SelectTable, selectTableField } from '@/components/Tables/SelectTable';
 export { default as FileInput } from '@/components/form/FileInput';
-export { MetricCards } from '@/components/MetricCards';
+export { MetricCards } from '@/components/charts/MetricCards';
 
 /** Legacy "volume" label: name(type | sizeGiB) */
 export const volumeLabel = (v = {}) => `${v.name || v.id}(${v.volume_type || '-'} | ${v.size}GiB)`;

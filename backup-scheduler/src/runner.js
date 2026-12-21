@@ -32,6 +32,7 @@ export class Runner {
     this.key = key;
     this.log = log;
     this.running = new Map(); // schedule id -> Promise
+    this.reports = new Set(); // audit reports still in flight
     this.timer = null;
     this.stopped = false;
   }
@@ -70,6 +71,20 @@ export class Runner {
     await Promise.allSettled([...this.running.values()]);
   }
 
+  /** Resolves once no run is in progress and every audit report sent so far has settled. */
+  async idle() {
+    while (this.running.size || this.reports.size) {
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.allSettled([...this.running.values(), ...this.reports]);
+    }
+  }
+
+  /** Fire and forget: a run never waits for audit-proxy, but idle() does. */
+  report(events) {
+    const p = reportEvents(this.cfg, events, this.log).finally(() => this.reports.delete(p));
+    this.reports.add(p);
+  }
+
   /** (Re)compute next_run for an enabled schedule; clear it when disabled. Persists. */
   refreshNextRun(s, fromMs = Date.now()) {
     if (!s.enabled) s.next_run = null;
@@ -80,9 +95,8 @@ export class Runner {
     this.store.putSchedule(s);
   }
 
-  async tick() {
+  async tick(now = Date.now()) {
     if (this.stopped) return;
-    const now = Date.now();
     for (const s of this.store.listSchedules()) {
       if (!s.enabled || !s.next_run || this.running.has(s.id)) continue;
       // backups of different schedules also run one after another: a due schedule waits for a free slot
@@ -137,7 +151,7 @@ export class Runner {
         }
         this.running.delete(schedule.id);
         this.log('info', `run ${run.id} finished status=${run.status}${run.error ? ` error=${run.error}` : ''}`);
-        reportEvents(this.cfg, [runEvent(schedule, { ...run, counts: this.counts(run) })], this.log);
+        this.report([runEvent(schedule, { ...run, counts: this.counts(run) })]);
       });
     this.running.set(schedule.id, p);
     return run;
@@ -194,7 +208,7 @@ export class Runner {
     const runDeadline = Date.now() + this.cfg.runMaxHours * 3600 * 1000;
     for (const item of run.items) {
       if (item.status !== 'pending') {
-        reportEvents(this.cfg, [itemEvent(schedule, run, item)], this.log); // skipped while building the list
+        this.report([itemEvent(schedule, run, item)]); // skipped while building the list
         continue;
       }
       item.started_at = new Date().toISOString();
@@ -219,7 +233,7 @@ export class Runner {
       }
       item.finished_at = new Date().toISOString();
       this.store.putRun(run);
-      reportEvents(this.cfg, [itemEvent(schedule, run, item)], this.log);
+      this.report([itemEvent(schedule, run, item)]);
     }
 
     const c = this.counts(run);

@@ -6,8 +6,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Result } from 'antd';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
 import { t } from '@/core/i18n';
 
 export const adminSuffix = (isAdmin) => (isAdmin ? '-admin' : '');

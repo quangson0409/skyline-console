@@ -15,8 +15,8 @@ The repo also holds two independent Node services that the console depends on in
   Node >= 20, no npm dependencies.
 
 Read `docs/PORTING.md` before adding or porting any page. It is the authoritative guide to the building blocks.
-`docs/PORT_AUDIT.md` and `docs/ADMIN_AUDIT.md` list known gaps against legacy. `docs/BACKUP_SCHEDULER.md` and
-`deploy/README.md` (Vietnamese) cover the side services and the lab deployment.
+`docs/PORT_AUDIT.md` and `docs/ADMIN_AUDIT.md` list known gaps against legacy. `docs/BACKUP_SCHEDULER.md`,
+`docs/NETWORK_LOGS.md` and `deploy/README.md` (Vietnamese) cover the side services and the lab deployment.
 
 ## Commands
 
@@ -27,11 +27,11 @@ npm run build      # -> dist/
 npm run lint       # ESLint (eslint.config.js), src/ only; must stay at 0 errors and 0 warnings
 npm run format     # Prettier (.prettierrc.json: single quotes, width 120, es5 commas); format:check in CI
 npm test           # Vitest, src/**/*.test.{js,jsx} (pure logic: api helpers, menu gating, probe rules)
-npx vitest run src/api/paging.test.js   # a single test file
+npx vitest run src/api/core/paging.test.js   # a single test file
 ```
 - Dev proxy env vars: `AUDIT_PROXY_URL` (send `/api` and `/audit-api` through a local audit-proxy) and `SCHEDULER_URL`
   (backup-scheduler, default `:8787`). See `vite.config.js`.
-- Tests that import modules using `@/store/authStore` mock it and stub `globalThis.localStorage` (see `src/api/endpoints.test.js`).
+- Tests that import modules using `@/store/authStore` mock it and stub `globalThis.localStorage` (see `src/api/core/endpoints.test.js`).
 - Pages are checked by building into a private directory and running the Playwright smoke script. It mocks every
   `/api` call and fakes an admin token, then prints OK/FAIL per path (a page without `h1.page-title`, such as
   `/network/topo`, reports FAIL even when it renders fine):
@@ -56,14 +56,14 @@ The script runs the local tests first. `SKIP_TESTS=1` skips them.
 
 ## Architecture
 
-**Request path.** `src/api/client.js` is the single axios instance (`baseURL: /api`). It attaches `X-Auth-Token`
+**Request path.** `src/api/core/client.js` is the single axios instance (`baseURL: /api`). It attaches `X-Auth-Token`
 from `localStorage.keystone_token` and an `X-Openstack-Request-Id` that must match `req-<uuid>`. It unwraps
 `response.data`, and on a 401 or an expired token it redirects to `/auth/login?redirect=...`. In production, nginx
 sends `/api`, `/scheduler-api` and `/audit-api` to audit-proxy (`nginx.conf`).
 
 **Service endpoints.** Skyline's login/profile payload returns the per-region service `endpoints`, stored in
 `localStorage.skyline_endpoints`. In `src/api/<service>.js`, resolve every URL with `serviceBase('nova')` /
-`serviceEndpoint(...)` from `src/api/endpoints.js` **per call, never at import time**, because the region and
+`serviceEndpoint(...)` from `src/api/core/endpoints.js` **per call, never at import time**, because the region and
 endpoints change after login. Microversion headers come from `versionHeaders(service)`. Use `hasEndpoint()` to
 gate optional services.
 

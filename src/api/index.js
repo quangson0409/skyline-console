@@ -1,10 +1,10 @@
-import apiClient from './client';
-import novaApi from './nova';
-import glanceApi from './glance';
-import cinderApi from './cinder';
-import neutronApi from './neutron';
-import keystoneApi from './keystone';
-import skylineApi from './skyline';
+import apiClient from './core/client';
+import novaApi from './compute/nova';
+import glanceApi from './storage/glance';
+import cinderApi from './storage/cinder';
+import neutronApi from './network/neutron';
+import keystoneApi from './identity/keystone';
+import skylineApi from './console/skyline';
 
 export const client = {
   http: apiClient,

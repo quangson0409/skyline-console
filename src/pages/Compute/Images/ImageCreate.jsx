@@ -18,7 +18,7 @@ import {
   message,
 } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 import { getErrorMessage } from '@/hooks/useResource';
 import { isAdminPathname, formatSize } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';

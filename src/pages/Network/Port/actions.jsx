@@ -5,11 +5,11 @@
 import { nameRule } from '@/components/form/rules';
 import { FixedIpSelectTable, FipSelectTable } from '../fipSelectTables';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
-import { KeysSelectTable } from '@/components/SelectTable';
+import { KeysSelectTable } from '@/components/Tables/SelectTable';
 import { useAuthStore } from '@/store/authStore';
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
 import { deleteAction, formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { quotaItem, withQuota } from '@/components/Quota/utils';

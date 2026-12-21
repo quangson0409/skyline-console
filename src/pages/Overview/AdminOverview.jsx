@@ -16,7 +16,7 @@ import {
 } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { useAdminOverview } from '@/hooks/useOverview';
 import { OverviewCard, UsageCircle, NO_VALUE, isNum } from './components';
 

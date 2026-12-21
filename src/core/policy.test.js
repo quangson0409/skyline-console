@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/api/client', () => ({ default: {} }));
+vi.mock('@/api/core/client', () => ({ default: {} }));
 vi.mock('@/store/authStore', () => ({ useAuthStore: { getState: () => ({}) } }));
 
 const { toActualRule } = await import('./policy');

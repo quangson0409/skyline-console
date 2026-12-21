@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Input, Table, Tag, Typography } from 'antd';
-import { cinderApi } from '@/api/cinder';
-import { novaApi } from '@/api/nova';
+import { cinderApi } from '@/api/storage/cinder';
+import { novaApi } from '@/api/compute/nova';
 import { t } from '@/core/i18n';
 
 const { Text } = Typography;

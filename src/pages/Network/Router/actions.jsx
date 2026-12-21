@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Form, Select, Tag, Space } from 'antd';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { withQuota } from '@/components/Quota/utils';

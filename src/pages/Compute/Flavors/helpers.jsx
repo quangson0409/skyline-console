@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Input, InputNumber, Space, Table, Tag } from 'antd';
 import { DeleteOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
-import apiClient from '@/api/client';
-import { novaApi } from '@/api/nova';
-import { glanceApi } from '@/api/glance';
-import { keystoneApi } from '@/api/keystone';
+import apiClient from '@/api/core/client';
+import { novaApi } from '@/api/compute/nova';
+import { glanceApi } from '@/api/storage/glance';
+import { keystoneApi } from '@/api/identity/keystone';
 import { nameColumn, textColumn, deleteAction, IdNameCell } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { notifyLoadError } from '@/hooks/useResource';
-import { MetadataPicker } from '@/components/MetadataEditor/MetadataTransfer';
+import { MetadataPicker } from '@/components/form/MetadataEditor/MetadataTransfer';
 
 /* ------------------------------------------------------------------ */
 /* Port of legacy src/resources/nova/flavor.js                         */
@@ -504,7 +504,7 @@ export function NumaNodesInput({ value, onChange, maxCount = 8, minCount = 1 }) 
   );
 }
 
-/** Port of legacy "metadata-transfer" (moved to src/components/MetadataEditor) */
+/** Port of legacy "metadata-transfer" (moved to src/components/form/MetadataEditor) */
 export { MetadataPicker };
 
 /* ------------------------------------------------------------------ */

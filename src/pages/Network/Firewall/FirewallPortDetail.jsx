@@ -4,7 +4,7 @@ import ResourceDetail from '@/components/ResourceDetail';
 import { formatTime, yesNo } from '@/components/ResourcePage';
 import { useIsAdminPage } from '@/components/ResourcePage/helpers';
 import DetailCard from '@/components/DetailCard';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { adminSuffix, networkLink } from '../common';
 import { portStatus, firewallTabPath } from './helpers';

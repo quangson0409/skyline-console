@@ -5,8 +5,8 @@
 import { nameRule as sharedNameRule } from '@/components/form/rules';
 import React, { useEffect } from 'react';
 import { Alert, Form, Input, InputNumber, Select } from 'antd';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
 import { deleteAction } from '@/components/ResourcePage';
 import { listAll } from '@/pages/Network/common';
 import { isCidr, isIPv4, isIPv6 } from '@/components/network/ip';

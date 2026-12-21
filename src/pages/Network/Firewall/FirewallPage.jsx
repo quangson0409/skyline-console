@@ -1,6 +1,6 @@
 import React from 'react';
 import { Breadcrumb, Card, Result, Tabs } from 'antd';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ResourcePage, {
   nameColumn,

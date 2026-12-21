@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, { formatTime, yesNo } from '@/components/ResourcePage';
 import DetailCard from '@/components/DetailCard';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import { t } from '@/core/i18n';
 import {
   controls,

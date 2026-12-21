@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Form, Grid, InputNumber, Result, notification } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { novaApi } from '@/api/nova';
-import { quotaApi } from '@/api/quota';
-import { currentProjectId, hasEndpoint } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { quotaApi } from '@/api/identity/quota';
+import { currentProjectId, hasEndpoint } from '@/api/core/endpoints';
 import { useAuthStore } from '@/store/authStore';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import WizardShell, { listCrumb } from '@/components/Wizard/WizardShell';
-import SelectTable from '@/components/SelectTable';
+import WizardShell, { listCrumb } from '@/components/form/Wizard/WizardShell';
+import SelectTable from '@/components/Tables/SelectTable';
 import FlavorSelectTable from '@/components/compute/FlavorSelectTable';
 import {
   formLayout,

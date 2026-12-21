@@ -6,15 +6,10 @@ import { t } from '@/core/i18n';
 import { CredentialsTable } from '@/pages/UserCenter/Credentials';
 import { TOTPConfig } from '@/pages/UserCenter/TOTP';
 import { EnabledBadge, detailPath } from '../common';
-import { fetchUserDetail, userRowActions } from './UserList';
-import {
-  fetchProjects,
-  projectColumns,
-  projectFilters,
-  setDefaultProjectAction,
-  removeDefaultProjectAction,
-} from '../Projects/ProjectList';
-import { fetchGroups, groupColumns, groupFilters } from '../UserGroups/UserGroupList';
+import { userRowActions, setDefaultProjectAction, removeDefaultProjectAction } from './UserList';
+import { fetchUserDetail } from '../resources/users';
+import { projectTable } from '../resources/projects';
+import { groupTable } from '../resources/groups';
 
 export default function UserDetail() {
   const navigate = useNavigate();
@@ -62,9 +57,7 @@ export default function UserDetail() {
               embedded
               aliasPolicy="keystone:identity:list_projects"
               deps={[d.id]}
-              fetch={() => fetchProjects({ userId: d.id })}
-              columns={() => projectColumns({ mode: 'user' })}
-              filterParams={projectFilters()}
+              {...projectTable({ mode: 'user', scope: { userId: d.id } })}
               primaryActions={d.default_project_id ? [removeDefaultProjectAction(d, ctx.refetch)] : []}
               rowActions={{ firstAction: null, moreActions: [{ action: setDefaultProjectAction(d, ctx.refetch) }] }}
             />
@@ -78,9 +71,7 @@ export default function UserDetail() {
               embedded
               aliasPolicy="keystone:identity:list_groups"
               deps={[d.id]}
-              fetch={() => fetchGroups({ userId: d.id })}
-              columns={() => groupColumns({ mode: 'user' })}
-              filterParams={groupFilters()}
+              {...groupTable({ mode: 'user', scope: { userId: d.id } })}
             />
           ),
         },

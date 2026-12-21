@@ -1,8 +1,8 @@
 import React from 'react';
 import { DatePicker } from 'antd';
-import { barbicanApi, refId } from '@/api/barbican';
+import { barbicanApi, refId } from '@/api/services/barbican';
 import { t } from '@/core/i18n';
-import { TextareaFromFile, toIso, disabledPastDate } from '@/pages/KeyManager/common';
+import { TextareaFromFile, toIso, disabledPastDate } from '@/pages/Services/KeyManager/common';
 import { noChineseRule, nameRule } from '@/components/form/rules';
 import { certificateMode } from './common';
 

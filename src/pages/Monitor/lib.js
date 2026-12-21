@@ -1,4 +1,4 @@
-import { monitorApi } from '@/api/monitor';
+import { monitorApi } from '@/api/console/monitor';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
 import { getErrorMessage } from '@/hooks/useResource';

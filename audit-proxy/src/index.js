@@ -6,7 +6,7 @@ import { createApp } from './server.js';
 
 export const log = (level, msg) => console[level === 'error' ? 'error' : 'log'](`${new Date().toISOString()} ${level.toUpperCase()} ${msg}`);
 
-/** Build and start the service. Returns { server, store, cfg, stop }. */
+/** Build and start the service. Returns { server, store, resolver, cfg, stop }. */
 export async function startService(env = process.env, logger = log) {
   const cfg = loadConfig(env);
   const store = await openStore(cfg, logger);
@@ -22,7 +22,7 @@ export async function startService(env = process.env, logger = log) {
     server.closeAllConnections?.();
     await store.close();
   };
-  return { server, store, cfg, stop };
+  return { server, store, resolver, cfg, stop };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

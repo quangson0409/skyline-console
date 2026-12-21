@@ -7,13 +7,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Breadcrumb, Button, Card, Form, Input, InputNumber, Radio, Select, Space, Steps, Switch, message } from 'antd';
 import { Link, useNavigate } from 'react-router-dom';
-import { octaviaApi } from '@/api/octavia';
-import { neutronApi } from '@/api/neutron';
+import { octaviaApi } from '@/api/network/octavia';
+import { neutronApi } from '@/api/network/neutron';
 import { useAuthStore } from '@/store/authStore';
 import { getErrorMessage } from '@/hooks/useResource';
 import { IdNameCell } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import SelectTable, { col, yesNoCol } from '@/components/SelectTable';
+import SelectTable, { col, yesNoCol } from '@/components/Tables/SelectTable';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
 import { IpDistributor, ipDistributorRule } from '@/components/network/IpDistributor';
 import {

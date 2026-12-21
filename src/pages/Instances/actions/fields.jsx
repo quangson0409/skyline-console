@@ -5,14 +5,14 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Form, Select, Space, Tag, Tooltip, Typography } from 'antd';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
-import { cinderApi } from '@/api/cinder';
-import { glanceApi } from '@/api/glance';
-import { currentProjectId } from '@/api/endpoints';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
+import { cinderApi } from '@/api/storage/cinder';
+import { glanceApi } from '@/api/storage/glance';
+import { currentProjectId } from '@/api/core/endpoints';
 import { IdNameCell, formatSize } from '@/components/ResourcePage/helpers';
 import { t } from '@/core/i18n';
-import SelectTable, { col, mapCol, unitCol, timeCol } from '@/components/SelectTable';
+import SelectTable, { col, mapCol, unitCol, timeCol } from '@/components/Tables/SelectTable';
 import { getImageColumns } from '@/pages/Instances/Create/steps/BaseStep';
 import {
   canImageCreateInstance,
@@ -28,7 +28,7 @@ import { getInterfaceWithReason, getPortsAndReasons } from '@/pages/Networks/Flo
 import { listAll } from '@/pages/Network/common';
 import { isIPv4, isIPv6 } from '@/components/network/ip';
 import { portStatus } from '@/pages/Network/Port/helpers';
-import { volumeStatus } from '@/pages/Storage/Volumes/volumeShared';
+import { volumeStatus } from '@/pages/Storage/resources/volumes';
 
 /** antd rule: a select-table value must contain at least one selected row */
 export const selectTableRule = (label) => ({

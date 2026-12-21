@@ -1,12 +1,12 @@
 import { lazy } from 'react';
 
-const InstanceList = lazy(() => import('@/pages/Database/Instances/InstanceList'));
-const InstanceCreate = lazy(() => import('@/pages/Database/Instances/InstanceCreate'));
-const InstanceDetail = lazy(() => import('@/pages/Database/Instances/InstanceDetail'));
-const BackupList = lazy(() => import('@/pages/Database/Backups/BackupList'));
-const BackupDetail = lazy(() => import('@/pages/Database/Backups/BackupDetail'));
-const ConfigurationList = lazy(() => import('@/pages/Database/Configurations/ConfigurationList'));
-const ConfigurationDetail = lazy(() => import('@/pages/Database/Configurations/ConfigurationDetail'));
+const InstanceList = lazy(() => import('@/pages/Services/Database/Instances/InstanceList'));
+const InstanceCreate = lazy(() => import('@/pages/Services/Database/Instances/InstanceCreate'));
+const InstanceDetail = lazy(() => import('@/pages/Services/Database/Instances/InstanceDetail'));
+const BackupList = lazy(() => import('@/pages/Services/Database/Backups/BackupList'));
+const BackupDetail = lazy(() => import('@/pages/Services/Database/Backups/BackupDetail'));
+const ConfigurationList = lazy(() => import('@/pages/Services/Database/Configurations/ConfigurationList'));
+const ConfigurationDetail = lazy(() => import('@/pages/Services/Database/Configurations/ConfigurationDetail'));
 
 /** Legacy pages/database/routes/index.jsx (Trove) */
 export default [

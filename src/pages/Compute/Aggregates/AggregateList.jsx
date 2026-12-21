@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Breadcrumb, Input, Space, Table, Tabs, Tag, Tooltip, message } from 'antd';
 import { BlockOutlined } from '@ant-design/icons';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import ResourcePage, { deleteAction, yesNo, IdNameCell } from '@/components/ResourcePage';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
@@ -13,8 +13,8 @@ import { usePolicyStore } from '@/core/policy';
 /** legacy HostAggregate tab containers `get policy()` */
 const AGGREGATE_LIST_POLICY = 'os_compute_api:os-aggregates:index';
 const AZ_LIST_POLICY = 'os_compute_api:os-availability-zone:detail';
-import { KpiCards } from '@/components/MetricCards';
-import MetadataEditor, { fetchMetadefs, metadataWithRemovals } from '@/components/MetadataEditor';
+import { KpiCards } from '@/components/charts/MetricCards';
+import MetadataEditor, { fetchMetadefs, metadataWithRemovals } from '@/components/form/MetadataEditor';
 import { fetchComputeHosts, serviceState, serviceStatus } from '../Hypervisors/HypervisorList';
 
 /* ------------------------------------------------------------------ */

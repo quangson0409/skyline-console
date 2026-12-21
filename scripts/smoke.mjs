@@ -15,8 +15,10 @@ await page.route('**/api/**', (route) => {
   // Generic: respond with every plural key a page may read, containing one sample item
   const keys = ['backups','volumes','snapshots','volume_types','qos_specs','pools','servers','flavors','images','keypairs','server_groups','aggregates','hypervisors','networks','subnets','ports','routers','floatingips','security_groups','policies','rbac_policies','projects','users','groups','roles','domains','role_assignments','containers','stacks','loadbalancers','listeners','pools','members','zones','recordsets','secrets','containers','firewall_groups','firewall_policies','firewall_rules','vpnservices','ikepolicies','ipsecpolicies','ipsec_site_connections','endpoint_groups','shares','share_networks','share_types','share_servers','share_groups','share_group_types','share_instances','clusters','clustertemplates','capsules','hosts','services','segments','notifications','queues','instances','configurations','datastores','nodes','resource_providers','limits','availabilityZoneInfo','availability_zones','metadefs','namespaces','extensions','trunks','qos_policies','bandwidth_limit_rules','dscp_marking_rules','minimum_bandwidth_rules','data','queues','subscriptions','events','resources','backend_pools','storage_pools'];
   const body = Object.fromEntries(keys.map((k) => [k, [sample]]));
-  // neutron extensions: the 'logging' alias gates the Network Logs pages
-  body.extensions = [sample, { ...sample, id: 'logging', alias: 'logging', name: 'Logging' }];
+  // neutron extensions: 'logging' gates the Network Logs pages, 'taas' / 'tap-mirror' / 'taas-vlan-filter' Port Mirroring
+  const ext = (alias) => ({ ...sample, id: alias, alias, name: alias });
+  body.extensions = [sample, ...['logging', 'taas', 'tap-mirror', 'taas-vlan-filter'].map(ext)];
+  Object.assign(body, { tap_services: [sample], tap_flows: [sample], tap_mirrors: [sample], tap_service: sample, tap_mirror: sample });
   Object.assign(body, { backup: sample, volume: sample, server: sample, project: sample, user: sample, network: sample, router: sample, port: sample, stack: sample, loadbalancer: sample, zone: sample, share: sample, cluster: sample, instance: sample, quota_set: {}, quota: {} });
   return route.fulfill({ status: 200, json: body });
 });

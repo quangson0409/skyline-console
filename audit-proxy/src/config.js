@@ -31,6 +31,14 @@ export function loadConfig(env = process.env) {
     flushMs: int(env.FLUSH_MS, 1000),
     maxQueue: int(env.MAX_QUEUE, 10000),
     exportMax: int(env.EXPORT_MAX, 10000),
+    // central log search for /audit-api/network-logs (empty = the endpoint answers 503)
+    opensearchUrl: (env.OPENSEARCH_URL || '').replace(/\/+$/, ''),
+    opensearchIndex: env.OPENSEARCH_INDEX || 'flog-*',
+    opensearchAuth: (() => {
+      const user = env.OPENSEARCH_USER;
+      const pass = secret(env, 'OPENSEARCH_PASSWORD');
+      return user ? `Basic ${Buffer.from(`${user}:${pass || ''}`).toString('base64')}` : undefined;
+    })(),
     rateLimit: {
       enabled: !['false', '0'].includes(String(env.RATE_LIMIT_ENABLED ?? '').trim().toLowerCase()),
       rps: int(env.RATE_LIMIT_RPS, 20),

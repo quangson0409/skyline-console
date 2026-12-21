@@ -163,6 +163,11 @@ export const getTenantMenu = (t = (s) => s) => [
         label: t('Firewalls'),
       },
       {
+        key: '/network/port-mirroring',
+        path: '/network/port-mirroring',
+        label: t('Port Mirroring'),
+      },
+      {
         key: '/network/dns/zones',
         path: '/network/dns/zones',
         label: t('DNS Zones'),
@@ -432,6 +437,11 @@ export const getAdminMenu = (t = (s) => s) => [
         key: '/network/network-log-admin',
         path: '/network/network-log-admin',
         label: t('Network Logs'),
+      },
+      {
+        key: '/network/port-mirroring-admin',
+        path: '/network/port-mirroring-admin',
+        label: t('Port Mirroring'),
       },
       {
         key: '/network/rbac-policies-admin',
@@ -745,6 +755,8 @@ export const MENU_ENDPOINTS = {
   '/network/firewall-admin': 'neutron_firewall',
   '/network/dns-admin': 'designate',
   '/network/network-log-admin': 'neutron-ext:logging',
+  '/network/port-mirroring': 'neutron-ext:taas',
+  '/network/port-mirroring-admin': 'neutron-ext:taas',
   '/ha': 'masakari',
   '/optimization': 'watcher',
 };

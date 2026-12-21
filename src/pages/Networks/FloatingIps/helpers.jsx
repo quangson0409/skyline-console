@@ -6,9 +6,9 @@
 import React, { useMemo, useState } from 'react';
 import { Input, Table, Space, Spin, Tag } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import apiClient from '@/api/client';
-import { serviceBase, hasEndpoint, currentProjectId } from '@/api/endpoints';
-import { neutronApi } from '@/api/neutron';
+import apiClient from '@/api/core/client';
+import { serviceBase, hasEndpoint, currentProjectId } from '@/api/core/endpoints';
+import { neutronApi } from '@/api/network/neutron';
 import { t } from '@/core/i18n';
 import { listAll } from '@/pages/Network/common';
 import { isIPv4 } from '@/components/network/ip';

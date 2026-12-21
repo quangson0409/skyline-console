@@ -1,7 +1,7 @@
 import React from 'react';
-import { glanceApi } from '@/api/glance';
-import { cinderApi } from '@/api/cinder';
-import { hasEndpoint } from '@/api/endpoints';
+import { glanceApi } from '@/api/storage/glance';
+import { cinderApi } from '@/api/storage/cinder';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { nameRule, imageNameRule } from '../_shared/nameRules';
@@ -20,7 +20,11 @@ import {
   ProjectSelect,
   fetchVolumeTypeOptions,
 } from './helpers';
-import { KeyValueList, MetadataTransfer, loadMetadefProperties } from '@/components/MetadataEditor/MetadataTransfer';
+import {
+  KeyValueList,
+  MetadataTransfer,
+  loadMetadefProperties,
+} from '@/components/form/MetadataEditor/MetadataTransfer';
 
 const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj || {}, key);
 const origin = (item) => item?.originData || item || {};

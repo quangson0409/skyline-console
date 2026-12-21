@@ -1,6 +1,6 @@
 import React from 'react';
 import { Progress, Tooltip } from 'antd';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import ResourcePage, { textColumn } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 

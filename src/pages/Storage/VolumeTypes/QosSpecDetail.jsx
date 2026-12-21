@@ -1,7 +1,7 @@
 import React from 'react';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage from '@/components/ResourcePage';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import { t } from '@/core/i18n';
 import {
   consumerTypes,

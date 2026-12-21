@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 
 const DEMO_FLAVORS = [
   { key: '1', id: '1', name: 'm1.tiny', vcpus: 1, ram: 512, disk: 1, swap: 0, isPublic: true },

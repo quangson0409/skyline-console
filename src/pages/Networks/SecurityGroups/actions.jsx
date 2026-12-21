@@ -6,9 +6,9 @@
 import React from 'react';
 import { AutoComplete, Form, Input } from 'antd';
 import { IdNameCell } from '@/components/ResourcePage/helpers';
-import { neutronApi, neutronResources } from '@/api/neutron';
-import { quotaApi } from '@/api/quota';
-import { currentProjectId } from '@/api/endpoints';
+import { neutronApi, neutronResources } from '@/api/network/neutron';
+import { quotaApi } from '@/api/identity/quota';
+import { currentProjectId } from '@/api/core/endpoints';
 import ResourcePage from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { withQuota } from '@/components/Quota/utils';

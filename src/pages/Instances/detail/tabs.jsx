@@ -17,10 +17,10 @@ import {
 import ResourcePage, { formatTime, IdNameCell } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { useAuthStore } from '@/store/authStore';
-import { novaApi } from '@/api/nova';
-import { cinderApi } from '@/api/cinder';
+import { novaApi } from '@/api/compute/nova';
+import { cinderApi } from '@/api/storage/cinder';
 import { t } from '@/core/i18n';
-import { volumeColumns, volumeActionConfigs, updateVolume } from '@/pages/Storage/Volumes/volumeShared';
+import { volumeColumns, volumeActionConfigs, updateVolume } from '@/pages/Storage/resources/volumes';
 import {
   fetchInstanceSnapshots,
   snapshotColumns,

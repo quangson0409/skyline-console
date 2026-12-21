@@ -3,7 +3,7 @@
  * (allocation pools / DNS / host routes parsing + validation) and the
  * NetworkStore.createSubnet payload builder.
  */
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { isIPv4, isIPv6, isCidr } from '@/components/network/ip';
 import { t } from '@/core/i18n';
 

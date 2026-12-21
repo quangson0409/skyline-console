@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Breadcrumb, Button, Card, Form, Input, InputNumber, Select, Space, Spin, Steps, Switch, message } from 'antd';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ironicApi } from '@/api/ironic';
-import { placementApi } from '@/api/placement';
-import { glanceApi } from '@/api/glance';
+import { ironicApi } from '@/api/compute/ironic';
+import { placementApi } from '@/api/compute/placement';
+import { glanceApi } from '@/api/storage/glance';
 import { getErrorMessage } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';

@@ -1,13 +1,13 @@
 import { lazy } from 'react';
 
 /* Instance-HA (legacy pages/ha/routes/index.js) */
-const SegmentList = lazy(() => import('@/pages/HA/Segments/SegmentList'));
-const SegmentCreate = lazy(() => import('@/pages/HA/Segments/SegmentCreate'));
-const SegmentDetail = lazy(() => import('@/pages/HA/Segments/SegmentDetail'));
-const HostList = lazy(() => import('@/pages/HA/Hosts/HostList'));
-const HostDetail = lazy(() => import('@/pages/HA/Hosts/HostDetail'));
-const NotificationList = lazy(() => import('@/pages/HA/Notifications/NotificationList'));
-const NotificationDetail = lazy(() => import('@/pages/HA/Notifications/NotificationDetail'));
+const SegmentList = lazy(() => import('@/pages/Services/HA/Segments/SegmentList'));
+const SegmentCreate = lazy(() => import('@/pages/Services/HA/Segments/SegmentCreate'));
+const SegmentDetail = lazy(() => import('@/pages/Services/HA/Segments/SegmentDetail'));
+const HostList = lazy(() => import('@/pages/Services/HA/Hosts/HostList'));
+const HostDetail = lazy(() => import('@/pages/Services/HA/Hosts/HostDetail'));
+const NotificationList = lazy(() => import('@/pages/Services/HA/Notifications/NotificationList'));
+const NotificationDetail = lazy(() => import('@/pages/Services/HA/Notifications/NotificationDetail'));
 
 /* Monitor Center (legacy pages/monitor/routes/index.js) */
 const MonitorOverview = lazy(() => import('@/pages/Monitor/Overview'));
@@ -29,16 +29,16 @@ const AuditLogList = lazy(() => import('@/pages/Management/AuditLogs/AuditLogLis
 const RecycleBinDetail = lazy(() => import('@/pages/Management/RecycleBin/RecycleBinDetail'));
 
 /* Optimization (Watcher - OpenStack Optimization Service) */
-const AuditTemplateList = lazy(() => import('@/pages/Optimization/AuditTemplates/AuditTemplateList'));
-const AuditTemplateDetail = lazy(() => import('@/pages/Optimization/AuditTemplates/AuditTemplateDetail'));
-const AuditList = lazy(() => import('@/pages/Optimization/Audits/AuditList'));
-const AuditDetail = lazy(() => import('@/pages/Optimization/Audits/AuditDetail'));
-const ActionPlanList = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanList'));
-const ActionPlanDetail = lazy(() => import('@/pages/Optimization/ActionPlans/ActionPlanDetail'));
-const GoalList = lazy(() => import('@/pages/Optimization/Goals/GoalList'));
-const GoalDetail = lazy(() => import('@/pages/Optimization/Goals/GoalDetail'));
-const StrategyList = lazy(() => import('@/pages/Optimization/Strategies/StrategyList'));
-const StrategyDetail = lazy(() => import('@/pages/Optimization/Strategies/StrategyDetail'));
+const AuditTemplateList = lazy(() => import('@/pages/Services/Optimization/AuditTemplates/AuditTemplateList'));
+const AuditTemplateDetail = lazy(() => import('@/pages/Services/Optimization/AuditTemplates/AuditTemplateDetail'));
+const AuditList = lazy(() => import('@/pages/Services/Optimization/Audits/AuditList'));
+const AuditDetail = lazy(() => import('@/pages/Services/Optimization/Audits/AuditDetail'));
+const ActionPlanList = lazy(() => import('@/pages/Services/Optimization/ActionPlans/ActionPlanList'));
+const ActionPlanDetail = lazy(() => import('@/pages/Services/Optimization/ActionPlans/ActionPlanDetail'));
+const GoalList = lazy(() => import('@/pages/Services/Optimization/Goals/GoalList'));
+const GoalDetail = lazy(() => import('@/pages/Services/Optimization/Goals/GoalDetail'));
+const StrategyList = lazy(() => import('@/pages/Services/Optimization/Strategies/StrategyList'));
+const StrategyDetail = lazy(() => import('@/pages/Services/Optimization/Strategies/StrategyDetail'));
 
 export default [
   { path: 'ha/segments-admin', component: SegmentList },

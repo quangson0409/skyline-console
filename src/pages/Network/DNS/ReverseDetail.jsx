@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { t } from '@/core/i18n';

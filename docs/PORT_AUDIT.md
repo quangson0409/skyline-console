@@ -148,14 +148,14 @@ Files: `src/pages/Storage/**`, `src/routes/modules/storage.jsx`. All 20 legacy r
 - **CSV export** on every list.
 
 **Missing / limited vs legacy**
-- **Backup Restore pre-checks (P0).** `restoreBackupAction` (`Backups/BackupList.jsx`) lacks:
+- **Backup Restore pre-checks (P0).** `restoreBackupAction` (`resources/backups.jsx`) lacks:
   - the legacy `checkVolume` (volume must be available or in-use)
   - `checkInstance` (every attached instance must be SHUTOFF)
   - the Instance label row
   - blocking submit when the checks fail
 
   Without them, a user can restore onto a running in-use volume.
-- **New-only "Create Snapshot" primary action** (`Snapshots/SnapshotList.jsx`): no `policy` (readers see it), no quota, and an unfiltered volume select with `force: true`.
+- **New-only "Create Snapshot" primary action** (`resources/snapshots.jsx`): no `policy` (readers see it), no quota, and an unfiltered volume select with `force: true`.
 - **Admin "Project ID" filter is missing** on Volume, Snapshot and Backup (legacy `adminPageHasProjectFilter`).
 - **Volume:**
   - Create: no `canImageCreateInstance` image filter and no OS tabs; snapshot picker unpaged; no preview of the multi-count names.
@@ -179,7 +179,7 @@ Files: `src/pages/Storage/**`, `src/routes/modules/storage.jsx`. All 20 legacy r
 
 ### 2.3 Share (Manila)
 
-Files: `src/pages/Share/**`, `src/routes/modules/share.jsx`. All 22 legacy routes are mapped. The menu has 3 project and 8 admin entries behind `manilav2`. About 35 actions carry their legacy `policy`. Share Create quota (`shares`, `gigabytes`) is ported, and Extend gains a quota chart.
+Files: `src/pages/Services/Share/**`, `src/routes/modules/share.jsx`. All 22 legacy routes are mapped. The menu has 3 project and 8 admin entries behind `manilav2`. About 35 actions carry their legacy `policy`. Share Create quota (`shares`, `gigabytes`) is ported, and Extend gains a quota chart.
 
 | Container | Status | Notes |
 |---|---|---|
@@ -193,7 +193,7 @@ Files: `src/pages/Share/**`, `src/routes/modules/share.jsx`. All 22 legacy route
 ### 2.4 Network, Octavia, Designate, Barbican
 
 Files:
-- Pages: `src/pages/Network/**`, `src/pages/Networks/**`, `src/pages/KeyManager/**`
+- Pages: `src/pages/Network/**`, `src/pages/Networks/**`, `src/pages/Services/KeyManager/**`
 - Routes: `src/routes/modules/{network,octavia,dns,barbican}.jsx`
 
 All 74 network and 2 barbican legacy routes exist. The round-1 placeholders for LB, DNS and Certificate are fully ported. About 120 `policy:` fields are spread across the network pages.
@@ -351,7 +351,7 @@ Files:
 Files:
 - Pages: `src/pages/{Configuration,Management,Monitor}/**`
 - Routes: `src/routes/modules/admin-extra.jsx`
-- API: `src/api/monitor.js`
+- API: `src/api/console/monitor.js`
 
 - **SystemInfo:**
   - Services, Compute, Neutron Agents, Cinder and Heat tabs, with the endpoint conditions.
@@ -499,14 +499,14 @@ All redirected to `/base/overview`. The admin guard is committed and works.
    - In `src/pages/Instances/InstanceDetail.jsx:420`, make `can()` call `checkActionPolicy(action, …)` (subscribe to `usePolicyStore` rules).
    - Gate the inline SG attach/detach and rule create/delete (`:518, 619, 681, 698`) with `os_compute_api:os-security-groups:add` / `:remove` and `create_security_group_rule` / `delete_security_group_rule`.
 2. **SSO return bootstrap.** When there is no localStorage token and the path is not `/auth/*`, try `skylineApi.getProfile()` and `applyProfile` (cookie session) before redirecting. Do it in `src/layouts/MainLayout.jsx:45-80` or `src/main.jsx`, following legacy `core/index.jsx:65`.
-3. **Backup Restore pre-checks** in `src/pages/Storage/Backups/BackupList.jsx` (`restoreBackupAction`):
+3. **Backup Restore pre-checks** in `src/pages/Storage/resources/backups.jsx` (`restoreBackupAction`):
    - load the volume and its attached servers
    - show the Instance row
    - block submit unless the volume is available, or in-use with every attached instance SHUTOFF
 4. **Write actions without a policy:**
-   - `src/pages/Storage/Snapshots/SnapshotList.jsx` `createSnapshotAction`: add `volume:create_snapshot` and the `snapshots` / `snapshots_<type>` quota, or drop the action.
+   - `src/pages/Storage/resources/snapshots.jsx` `createSnapshotAction`: add `volume:create_snapshot` and the `snapshots` / `snapshots_<type>` quota, or drop the action.
    - `src/pages/Networks/NetworkParts/actions.jsx:385` `quickCreateNetworkAction`: add `['create_network','create_subnet','create_router']`.
-   - `src/pages/KeyManager/Secret/actions.jsx` Download Payload: add `barbican:secret:decrypt` (or `:get`).
+   - `src/pages/Services/KeyManager/Secret/actions.jsx` Download Payload: add `barbican:secret:decrypt` (or `:get`).
 
 ### P1: legacy behaviour still missing
 
@@ -527,7 +527,7 @@ All redirected to `/base/overview`. The admin guard is committed and works.
 4. **Embedded instance lists with actions and backend paging.** Make `src/pages/Instances/InstanceList.jsx` accept `embedded` + `extraParams`, and use it in `src/pages/Compute/_shared/InstanceTable.jsx` (Hypervisor, Server Group) and `src/pages/Compute/Flavors/FlavorDetail.jsx:138`.
 5. **QoS detail Floating IPs tab** (`src/pages/Network/QoSPolicy/QosPolicyDetail.jsx:160-165, 254-261`): add `associateAction` and `createPortForwardingAction` from `Networks/FloatingIps/actions.jsx`, plus the resource name and the port-forwarding popover.
 6. **Admin Project ID filter.** Add it automatically in `ResourcePage` when `isAdmin`, or per page in:
-   - `Storage/Volumes/volumeShared.jsx` (`volumeFilters`), `Storage/Snapshots/SnapshotList.jsx`, `Storage/Backups/BackupList.jsx`
+   - `Storage/resources/volumes.jsx` (`volumeFilters`), `Storage/resources/snapshots.jsx`, `Storage/resources/backups.jsx`
    - `Network/Port/PortList.jsx:99`, `Networks/SecurityGroups/SecurityGroupList.jsx:126`, `Network/Firewall/FirewallPage.jsx:441/484/519`
 7. **Shared `nameRule`.**
    - Move the rule from `Network/LoadBalancers/helpers.jsx:163` into `src/components/form/rules.js`.
@@ -552,7 +552,7 @@ All redirected to `/base/overview`. The admin guard is committed and works.
     - Phone country-code widget with libphonenumber (`Identity/common.jsx:202`, `UserCreate.jsx`).
 12. **Storage and Share:**
     - Volume detail Backups tab: Create Backup primary action (`Storage/Volumes/VolumeDetail.jsx`).
-    - Server-paged instance picker for Volume Attach (`volumeShared.jsx`).
+    - Server-paged instance picker for Volume Attach (`Storage/resources/volumes.jsx`).
     - Volume Create image filter and OS tabs, plus a paged snapshot picker.
     - ShareNetwork Create: `NetworkSelectTable` (`Share/ShareNetwork/shareNetworkShared.jsx:165`).
 13. **Instance list Image column.** Bring it back (OS icon + `image_name`), at least as a hideable column (`src/pages/Instances/InstanceList.jsx:28`).
@@ -571,7 +571,7 @@ All redirected to `/base/overview`. The admin guard is committed and works.
    - Backup detail "Volume Info" card.
    - Swift `getCheckboxProps` for folders, and no auto-refresh (`Storage/Containers/ContainerDetail.jsx`).
 4. **Sync tabs with `?tab=`** in `Compute/Aggregates/AggregateList.jsx:449`, `Compute/Images/ImageList.jsx:121` and the Flavor list.
-5. **Magnum template detail:** resolve the network / flavor / image references by name (list with a `name` filter) instead of GET-by-id, which gives 4× 404 live (`src/pages/ContainerInfra/ClusterTemplates/*Detail*`).
+5. **Magnum template detail:** resolve the network / flavor / image references by name (list with a `name` filter) instead of GET-by-id, which gives 4× 404 live (`src/pages/Services/ContainerInfra/ClusterTemplates/*Detail*`).
 6. **Admin-role probe:** cache `system/users/{id}/roles` per token, or skip it for project-scoped users (`src/store/authStore.js` `refreshSystemRoles`). Use antd `App.useApp()` message instead of static `message`. Remove the `Spin tip` and `Card bordered` deprecations.
 7. **Error notifications** with expandable detail (legacy Notify) in `src/components/Action/useActionRunner.jsx` / `ActionModal.jsx`. `NeutronAgentDetail.jsx`: report partial failures instead of `Promise.allSettled` plus a success toast.
 8. **Legacy deep links:** redirect `/identity/project[-admin]/create|edit/:id`, `/identity/user-admin/edit/:id` and `/identity/user-group-admin/create|edit/:id` to the list with the modal open (`src/routes/modules/identity.jsx`).

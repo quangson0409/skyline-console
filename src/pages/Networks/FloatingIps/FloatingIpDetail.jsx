@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, { formatTime, useIsAdminPage } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';

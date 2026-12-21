@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime, CopyText } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { backupStatus, backupRowActions } from './BackupList';
+import { backupStatus, backupRowActions } from '../resources/backups';
 
 /** legacy BackupStore.fetchDetail + detailDidFetch (volume name) */
 export const fetchBackupDetail = async (id) => {

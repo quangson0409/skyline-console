@@ -4,9 +4,10 @@ import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { detailPath } from '../common';
-import { fetchGroupDetail, groupRowActions } from './UserGroupList';
-import { fetchProjects, projectColumns, projectFilters } from '../Projects/ProjectList';
-import { fetchUsers, userColumns, userFilters } from '../Users/UserList';
+import { groupRowActions } from './UserGroupList';
+import { fetchGroupDetail } from '../resources/groups';
+import { projectTable } from '../resources/projects';
+import { userTable } from '../resources/users';
 
 export default function UserGroupDetail() {
   return (
@@ -36,9 +37,7 @@ export default function UserGroupDetail() {
               embedded
               aliasPolicy="keystone:identity:list_projects"
               deps={[d.id]}
-              fetch={() => fetchProjects({ groupId: d.id })}
-              columns={() => projectColumns({ mode: 'group' })}
-              filterParams={projectFilters()}
+              {...projectTable({ mode: 'group', scope: { groupId: d.id } })}
             />
           ),
         },
@@ -50,9 +49,7 @@ export default function UserGroupDetail() {
               embedded
               aliasPolicy="keystone:identity:list_users"
               deps={[d.id]}
-              fetch={() => fetchUsers({ groupId: d.id, withProjectRole: false, withSystemRole: true })}
-              columns={() => userColumns({ mode: 'group' })}
-              filterParams={userFilters()}
+              {...userTable({ mode: 'group', scope: { groupId: d.id, withProjectRole: false, withSystemRole: true } })}
             />
           ),
         },

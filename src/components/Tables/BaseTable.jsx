@@ -3,7 +3,7 @@ import { Table, Input, Button, Space, Card, Tooltip, Typography, Switch, Paginat
 import { SearchOutlined, ReloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { t } from '@/core/i18n';
 import ResourceEmptyState from '@/components/Common/ResourceEmptyState';
-import MagicInput from '@/components/MagicInput';
+import MagicInput from '@/components/Tables/MagicInput';
 import ItemActionButtons from '@/components/Action/ItemActionButtons';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import { useLocation } from 'react-router-dom';

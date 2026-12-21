@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { useAuthStore } from '@/store/authStore';
 
 let cache = null;

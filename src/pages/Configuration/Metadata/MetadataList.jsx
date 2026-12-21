@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Checkbox, Input, Table } from 'antd';
-import apiClient from '@/api/client';
-import { serviceBase } from '@/api/endpoints';
-import { glanceApi } from '@/api/glance';
+import apiClient from '@/api/core/client';
+import { serviceBase } from '@/api/core/endpoints';
+import { glanceApi } from '@/api/storage/glance';
 import ResourcePage, { boolColumn, textColumn, timeColumn } from '@/components/ResourcePage';
 import TextareaFromFile from '@/components/form/TextareaFromFile';
 import { t } from '@/core/i18n';

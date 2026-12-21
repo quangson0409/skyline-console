@@ -4,7 +4,8 @@ import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime, yesNo } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { fetchNetworkLogDetail, logDashboardUrl, networkLogRowActions } from './helpers';
+import { fetchNetworkLogDetail, networkLogRowActions } from './helpers';
+import NetworkLogEntries from './NetworkLogEntries';
 
 function DetailInfoTab({ detail: d }) {
   return (
@@ -55,27 +56,15 @@ export default function NetworkLogDetail() {
       backPath="/network/network-log-admin"
       title={(d) => d.name || d.id}
       fetch={(id) => fetchNetworkLogDetail(id)}
-      info={(d) => {
-        const url = logDashboardUrl(import.meta.env.VITE_LOG_DASHBOARD_URL, d);
-        const items = [
-          { label: t('ID'), value: d.id, copyable: true },
-          { label: t('Project ID'), value: d.project_id, copyable: true },
-          { label: t('Enabled'), value: yesNo(d.enabled) },
-        ];
-        if (url) {
-          items.push({
-            label: t('View logs'),
-            value: url,
-            render: () => (
-              <a href={url} target="_blank" rel="noreferrer">
-                {t('View logs')}
-              </a>
-            ),
-          });
-        }
-        return items;
-      }}
-      tabs={(d) => [{ key: 'networkLogDetailAdmin', label: t('Detail'), render: () => <DetailInfoTab detail={d} /> }]}
+      info={(d) => [
+        { label: t('ID'), value: d.id, copyable: true },
+        { label: t('Project ID'), value: d.project_id, copyable: true },
+        { label: t('Enabled'), value: yesNo(d.enabled) },
+      ]}
+      tabs={(d) => [
+        { key: 'networkLogDetailAdmin', label: t('Detail'), render: () => <DetailInfoTab detail={d} /> },
+        { key: 'entries', label: t('Log Entries'), render: () => <NetworkLogEntries logId={d.id} /> },
+      ]}
       actions={networkLogRowActions()}
     />
   );

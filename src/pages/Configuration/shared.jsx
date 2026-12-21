@@ -10,5 +10,5 @@ export const sinceTime = (value) => baseSinceTime(value);
 
 /* Shared building blocks moved to src/components (re-exported for existing imports) */
 export { JsonBlock } from '@/components/CodeBlock';
-export { SearchSelectTable as SelectTable, selectTableRequired } from '@/components/SelectTable';
+export { SearchSelectTable as SelectTable, selectTableRequired } from '@/components/Tables/SelectTable';
 export { jsonRule } from '@/components/form/rules';

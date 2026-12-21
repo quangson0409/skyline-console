@@ -1,6 +1,6 @@
 /** IPsec Site Connections tab (legacy containers/VPN/IPsecSiteConnection) */
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, {
   nameColumn,
   statusColumn,

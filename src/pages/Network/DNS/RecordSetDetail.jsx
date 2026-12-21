@@ -1,7 +1,7 @@
 import React from 'react';
 import { Row, Col } from 'antd';
 import { Link, useParams } from 'react-router-dom';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime } from '@/components/ResourcePage';

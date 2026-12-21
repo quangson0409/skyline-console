@@ -4,9 +4,9 @@ import ResourcePage, { useIsAdminPage } from '@/components/ResourcePage';
 import useActionRunner from '@/components/Action/useActionRunner';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import { MetricCards } from '@/components/MetricCards';
+import { MetricCards } from '@/components/charts/MetricCards';
 import { useRemoteCounts } from '@/hooks/useServerPaging';
-import { cinderApi } from '@/api/cinder';
+import { cinderApi } from '@/api/storage/cinder';
 import {
   fetchVolumes,
   volumeColumns,
@@ -15,7 +15,7 @@ import {
   createVolumeAction,
   volumeServerSide,
   VOLUME_LIST_POLICY,
-} from './volumeShared';
+} from '../resources/volumes';
 
 /** KPI cards: backend counts (extension count + /volumes/summary), the current page as fallback */
 function VolumeMetrics({ data, countBy, isAdmin, projectId, total }) {

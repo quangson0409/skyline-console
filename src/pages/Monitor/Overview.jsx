@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Col, Progress, Row, Segmented, Spin } from 'antd';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import {
   MonitorPage,

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Input, Space, message } from 'antd';
 import { InfoCircleFilled } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
 import { getProfile } from '@/pages/Identity/common';

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('@/core/i18n', () => ({ t: (key) => key }));
-vi.mock('@/api/neutron', () => ({
+vi.mock('@/api/network/neutron', () => ({
   neutronApi: {
     listQosRuleTypes: vi.fn(),
     listExtensions: vi.fn(),
@@ -10,10 +10,10 @@ vi.mock('@/api/neutron', () => ({
     deleteMinimumBandwidthRule: vi.fn(),
   },
 }));
-vi.mock('@/api/keystone', () => ({ keystoneApi: {} }));
+vi.mock('@/api/identity/keystone', () => ({ keystoneApi: {} }));
 vi.mock('@/store/authStore', () => ({ useAuthStore: Object.assign(() => ({}), { getState: () => ({}) }) }));
 
-const { neutronApi } = await import('@/api/neutron');
+const { neutronApi } = await import('@/api/network/neutron');
 const {
   hasBandwidthRule,
   loadQosCapabilities,

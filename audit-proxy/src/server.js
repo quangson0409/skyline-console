@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { createProxy, safeEqual } from './proxy.js';
+import { isLogId, parseEntryQuery, searchEntries } from './netlog.js';
 
 const json = (res, status, body) => {
   const text = JSON.stringify(body);
@@ -25,7 +26,7 @@ export function resolveRoute(cfg, url) {
   return null;
 }
 
-export function createApp({ cfg, store, resolver, log }) {
+export function createApp({ cfg, store, resolver, log, fetchImpl = fetch }) {
   const proxy = createProxy({ cfg, resolver, store, log });
 
   /** GET /audit-api/events: admins see everything, other users only their own events */
@@ -86,6 +87,24 @@ export function createApp({ cfg, store, resolver, log }) {
     return json(res, 202, { accepted });
   }
 
+  /** GET /audit-api/network-logs/<log id>/entries: packets logged by one Neutron log object (admins only) */
+  async function networkLogEntries(req, res, url, id) {
+    const token = req.headers['x-auth-token'];
+    const identity = token ? await resolver.resolve(token) : null;
+    if (!identity) return json(res, 401, { error: 'invalid or missing token' });
+    if (!identity.roles.includes(cfg.adminRole)) return json(res, 403, { error: 'admin role required' });
+    if (!isLogId(id)) return json(res, 400, { error: 'invalid log id' });
+    if (!cfg.opensearchUrl) return json(res, 503, { error: 'log search is not configured' });
+    const { error, params } = parseEntryQuery(url.searchParams);
+    if (error) return json(res, 400, { error });
+    try {
+      return json(res, 200, await searchEntries(cfg, id, params, fetchImpl));
+    } catch (e) {
+      log('error', `network log search failed: ${e.cause?.code || e.message}`);
+      return json(res, 502, { error: 'log search failed' });
+    }
+  }
+
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://audit');
@@ -94,6 +113,8 @@ export function createApp({ cfg, store, resolver, log }) {
       }
       if (url.pathname === '/audit-api/events' && req.method === 'GET') return await events(req, res, url);
       if (url.pathname === '/audit-api/internal/events' && req.method === 'POST') return await internalEvents(req, res);
+      const netlog = /^\/audit-api\/network-logs\/([^/]+)\/entries$/.exec(url.pathname);
+      if (netlog && req.method === 'GET') return await networkLogEntries(req, res, url, netlog[1]);
       if (url.pathname.startsWith('/audit-api/')) return json(res, 404, { error: 'not found' });
       const route = resolveRoute(cfg, req.url);
       if (!route || route.kind === 'disabled') return json(res, 404, { error: 'not found' });

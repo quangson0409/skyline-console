@@ -1,6 +1,6 @@
 /** IPsec Site Connection detail (legacy containers/VPN/IPsecSiteConnection/Detail) */
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime } from '@/components/ResourcePage';

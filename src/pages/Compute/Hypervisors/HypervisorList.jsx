@@ -1,14 +1,14 @@
 import React from 'react';
 import { Breadcrumb, Progress, Tabs, Tag, Tooltip } from 'antd';
-import { novaApi } from '@/api/nova';
-import { placementApi } from '@/api/placement';
+import { novaApi } from '@/api/compute/nova';
+import { placementApi } from '@/api/compute/placement';
 import ResourcePage, { nameColumn, statusColumn } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { canSeeTab } from '../_shared';
 import { usePolicyStore } from '@/core/policy';
 import { useSearchParams } from 'react-router-dom';
 import { getGiBValue, sinceTime } from '../_shared';
-import { KpiCards } from '@/components/MetricCards';
+import { KpiCards } from '@/components/charts/MetricCards';
 
 /* ------------------------------------------------------------------ */
 /* helpers (legacy resources/nova/service.js + stores/nova/hypervisor) */

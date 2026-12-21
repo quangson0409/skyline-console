@@ -1,5 +1,5 @@
 import React from 'react';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import ResourcePage, { nameColumn, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { detailPath, descriptionColumn, editableRole, withPagePolicy } from '../common';

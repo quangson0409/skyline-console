@@ -1,5 +1,5 @@
-import { quotaApi } from '@/api/quota';
-import { currentProjectId } from '@/api/endpoints';
+import { quotaApi } from '@/api/identity/quota';
+import { currentProjectId } from '@/api/core/endpoints';
 import { t } from '@/core/i18n';
 import { quotaItem, updateNovaQuota, updateQuotaData, withQuota } from './utils';
 

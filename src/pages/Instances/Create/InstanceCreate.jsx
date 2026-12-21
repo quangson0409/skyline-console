@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Form, Grid, InputNumber, message, notification } from 'antd';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { novaApi } from '@/api/nova';
-import { quotaApi } from '@/api/quota';
-import { currentProjectId, hasEndpoint } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { quotaApi } from '@/api/identity/quota';
+import { currentProjectId, hasEndpoint } from '@/api/core/endpoints';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
-import WizardShell, { listCrumb } from '@/components/Wizard/WizardShell';
+import WizardShell, { listCrumb } from '@/components/form/Wizard/WizardShell';
 import QuotaPanel from '@/components/Quota/QuotaPanel';
 import { formLayout, mobileFormLayout } from '@/components/form/fields';
 import BaseStep, { getBaseDefaults } from './steps/BaseStep';

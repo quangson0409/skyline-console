@@ -1,11 +1,11 @@
 import React from 'react';
 import { Row, Col } from 'antd';
 import { useParams } from 'react-router-dom';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import ResourcePage, { nameColumn, statusColumn, timeColumn, formatTime } from '@/components/ResourcePage';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { t } from '@/core/i18n';
 import {
   zoneTypes,

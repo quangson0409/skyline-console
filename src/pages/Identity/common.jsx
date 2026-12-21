@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { Badge, Form, message, Select, Table, Tag, Tooltip } from 'antd';
+import { Badge, Checkbox, Form, message, Select, Table, Tag, Tooltip } from 'antd';
 import { Link } from 'react-router-dom';
-import { keystoneApi } from '@/api/keystone';
-import { skylineApi } from '@/api/skyline';
+import { keystoneApi } from '@/api/identity/keystone';
+import { skylineApi } from '@/api/console/skyline';
 import { IdNameCell } from '@/components/ResourcePage';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
@@ -200,6 +200,27 @@ export function DomainSelect({ form, options = [], allOptions = [], value, onCha
     />
   );
 }
+
+/** Domain select with legacy "Show All Domains" toggle */
+export const domainFormItems = async (item = {}) => {
+  const [options, all] = await Promise.all([fetchDomainOptions(item), listDomains()]);
+  const allOptions = all.map((d) => ({ label: d.name, value: d.id }));
+  return [
+    {
+      name: 'domain_id',
+      label: t('Domain'),
+      required: true,
+      render: ({ form }) => <DomainSelect form={form} options={options} allOptions={allOptions} />,
+    },
+    { name: 'showAllDomains', type: 'checkbox', render: () => <Checkbox>{t('Show All Domains')}</Checkbox> },
+  ];
+};
+
+/** name field whose duplicate check depends on the selected domain_id */
+export const nameInDomainRule =
+  (check) =>
+  ({ getFieldValue }) =>
+    check(() => getFieldValue('domain_id'));
 
 /** legacy role resources: immutable roles cannot be edited / deleted */
 export const editableRole = (item) => {

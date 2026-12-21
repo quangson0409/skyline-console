@@ -1,6 +1,6 @@
 import React from 'react';
 import { Table, Card } from 'antd';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import ResourcePage, {
   nameColumn,

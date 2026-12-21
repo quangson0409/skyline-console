@@ -21,7 +21,7 @@ Browser (console) --/scheduler-api--> reverse proxy / Vite --/api/v1--> backup-s
 - Runs never overlap per schedule. Scheduled backups are named `<schedule>-<YYYYMMDD-HHmmss>` and tagged with the
   description `scheduler:<schedule id>`; retention only deletes backups carrying that tag.
 
-Console files: `src/api/scheduler.js`, `src/pages/Storage/BackupSchedules/*`, routes `storage/backup-schedule[-admin]`
+Console files: `src/api/console/scheduler.js`, `src/pages/Storage/BackupSchedules/*`, routes `storage/backup-schedule[-admin]`
 (+ `/detail/:id`), locale `src/locales/modules/backup-schedule.en.json`. When the service cannot be reached the pages show
 "Backup scheduler service is not available".
 

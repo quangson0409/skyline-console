@@ -1,22 +1,22 @@
 import { lazy } from 'react';
 
 // Magnum - legacy pages/container-infra/routes/index.js
-const ClusterList = lazy(() => import('@/pages/ContainerInfra/Clusters/ClusterList'));
-const ClusterDetail = lazy(() => import('@/pages/ContainerInfra/Clusters/ClusterDetail'));
-const ClusterCreate = lazy(() => import('@/pages/ContainerInfra/Clusters/ClusterCreate'));
-const TemplateList = lazy(() => import('@/pages/ContainerInfra/ClusterTemplates/TemplateList'));
-const TemplateDetail = lazy(() => import('@/pages/ContainerInfra/ClusterTemplates/TemplateDetail'));
-const TemplateForm = lazy(() => import('@/pages/ContainerInfra/ClusterTemplates/TemplateForm'));
+const ClusterList = lazy(() => import('@/pages/Services/ContainerInfra/Clusters/ClusterList'));
+const ClusterDetail = lazy(() => import('@/pages/Services/ContainerInfra/Clusters/ClusterDetail'));
+const ClusterCreate = lazy(() => import('@/pages/Services/ContainerInfra/Clusters/ClusterCreate'));
+const TemplateList = lazy(() => import('@/pages/Services/ContainerInfra/ClusterTemplates/TemplateList'));
+const TemplateDetail = lazy(() => import('@/pages/Services/ContainerInfra/ClusterTemplates/TemplateDetail'));
+const TemplateForm = lazy(() => import('@/pages/Services/ContainerInfra/ClusterTemplates/TemplateForm'));
 
 // Zun - legacy pages/container-service/routes/index.js
-const ContainerList = lazy(() => import('@/pages/ContainerService/Containers/ContainerList'));
-const ContainerDetail = lazy(() => import('@/pages/ContainerService/Containers/ContainerDetail'));
-const ContainerCreate = lazy(() => import('@/pages/ContainerService/Containers/ContainerCreate'));
-const CapsuleList = lazy(() => import('@/pages/ContainerService/Capsules/CapsuleList'));
-const CapsuleDetail = lazy(() => import('@/pages/ContainerService/Capsules/CapsuleDetail'));
-const HostList = lazy(() => import('@/pages/ContainerService/Hosts/HostList'));
-const HostDetail = lazy(() => import('@/pages/ContainerService/Hosts/HostDetail'));
-const ServiceList = lazy(() => import('@/pages/ContainerService/Services/ServiceList'));
+const ContainerList = lazy(() => import('@/pages/Services/ContainerService/Containers/ContainerList'));
+const ContainerDetail = lazy(() => import('@/pages/Services/ContainerService/Containers/ContainerDetail'));
+const ContainerCreate = lazy(() => import('@/pages/Services/ContainerService/Containers/ContainerCreate'));
+const CapsuleList = lazy(() => import('@/pages/Services/ContainerService/Capsules/CapsuleList'));
+const CapsuleDetail = lazy(() => import('@/pages/Services/ContainerService/Capsules/CapsuleDetail'));
+const HostList = lazy(() => import('@/pages/Services/ContainerService/Hosts/HostList'));
+const HostDetail = lazy(() => import('@/pages/Services/ContainerService/Hosts/HostDetail'));
+const ServiceList = lazy(() => import('@/pages/Services/ContainerService/Services/ServiceList'));
 
 export default [
   // Clusters

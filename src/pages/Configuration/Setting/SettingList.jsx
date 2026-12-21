@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import { skylineApi } from '@/api/skyline';
+import { skylineApi } from '@/api/console/skyline';
 import ResourcePage, { textColumn } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { JsonBlock } from '@/components/CodeBlock';

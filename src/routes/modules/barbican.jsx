@@ -1,8 +1,8 @@
 import { lazy } from 'react';
 
 // Barbican - port of legacy pages/barbican (key-manager/*) and pages/network/containers/Certificate
-const SecretList = lazy(() => import('@/pages/KeyManager/Secret/SecretList'));
-const SecretDetail = lazy(() => import('@/pages/KeyManager/Secret/SecretDetail'));
+const SecretList = lazy(() => import('@/pages/Services/KeyManager/Secret/SecretList'));
+const SecretDetail = lazy(() => import('@/pages/Services/KeyManager/Secret/SecretDetail'));
 const CertificateList = lazy(() => import('@/pages/Network/Certificate/CertificateList'));
 const CertificateContainerDetail = lazy(() => import('@/pages/Network/Certificate/CertificateContainerDetail'));
 const CertificateSecretDetail = lazy(() => import('@/pages/Network/Certificate/CertificateSecretDetail'));

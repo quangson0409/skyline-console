@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 
 const DEMO_IMAGES = [
   {

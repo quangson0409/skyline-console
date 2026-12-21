@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { message } from 'antd';
-import { isRateLimitedError } from '@/api/rateLimit';
+import { isRateLimitedError } from '@/api/core/rateLimit';
 import { getErrorMessage } from './useResource';
 
 /**

@@ -1,2 +1,2 @@
-/** Moved to src/components/MetadataEditor/MetadataTransfer (kept for existing imports) */
-export * from '@/components/MetadataEditor/MetadataTransfer';
+/** Moved to src/components/form/MetadataEditor/MetadataTransfer (kept for existing imports) */
+export * from '@/components/form/MetadataEditor/MetadataTransfer';

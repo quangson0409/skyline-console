@@ -1,13 +1,13 @@
 import React from 'react';
 import { Tag } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import ResourcePage, { nameColumn, projectColumn, deleteAction, useIsAdminPage } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
 import { nameRule } from '../_shared/nameRules';
 import { quotaItem, withQuota } from '@/components/Quota/utils';
-import { KpiCards } from '@/components/MetricCards';
+import { KpiCards } from '@/components/charts/MetricCards';
 
 /** legacy resources/nova/server-group.js */
 export const policyType = () => ({

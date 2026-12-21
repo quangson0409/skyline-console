@@ -1,5 +1,5 @@
 import React from 'react';
-import { designateApi } from '@/api/designate';
+import { designateApi } from '@/api/network/designate';
 import { t } from '@/core/i18n';
 import {
   ZONE_TYPE_ENUM,

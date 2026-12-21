@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Popover, Row, Col, Skeleton } from 'antd';
-import { swiftApi, swiftAccountUrl } from '@/api/swift';
-import { hasEndpoint } from '@/api/endpoints';
+import { swiftApi, swiftAccountUrl } from '@/api/storage/swift';
+import { hasEndpoint } from '@/api/core/endpoints';
 import ResourcePage, { formatSize, formatTime, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 

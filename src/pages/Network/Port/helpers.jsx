@@ -5,13 +5,13 @@
  */
 import React from 'react';
 import { Col, Form, Input, Row, Select } from 'antd';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
-import { hasEndpoint } from '@/api/endpoints';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
-import { skylineApi } from '@/api/skyline';
-import { sortParams, pageParams } from '@/api/paging';
+import { skylineApi } from '@/api/console/skyline';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { isIPv4, isIPv6, isCidr } from '../common';
 
 /* ---------------- resources/neutron/port.jsx ---------------- */

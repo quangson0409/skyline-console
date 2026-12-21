@@ -7,8 +7,6 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-ARG VITE_LOG_DASHBOARD_URL=
-ENV VITE_LOG_DASHBOARD_URL=$VITE_LOG_DASHBOARD_URL
 RUN npm run build
 
 FROM nginx:alpine

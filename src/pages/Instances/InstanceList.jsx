@@ -6,7 +6,7 @@ import { useInstances, instanceServerSide, fetchServersPage, fetchServersByUuids
 import { useServerPaging } from '@/hooks/useServerPaging';
 import { useResource } from '@/hooks/useResource';
 import { useAuthStore } from '@/store/authStore';
-import { hasEndpoint } from '@/api/endpoints';
+import { hasEndpoint } from '@/api/core/endpoints';
 import { checkActionPolicy, usePolicyStore } from '@/core/policy';
 import Status from '@/components/Status';
 import BaseTable from '@/components/Tables/BaseTable';

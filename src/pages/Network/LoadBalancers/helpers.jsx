@@ -7,13 +7,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
-import apiClient from '@/api/client';
-import { serviceBase } from '@/api/endpoints';
-import { octaviaApi } from '@/api/octavia';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
+import apiClient from '@/api/core/client';
+import { serviceBase } from '@/api/core/endpoints';
+import { octaviaApi } from '@/api/network/octavia';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
 import { t } from '@/core/i18n';
-import { pageParams } from '@/api/paging';
+import { pageParams } from '@/api/core/paging';
 import { adminSuffix } from '@/pages/Network/common';
 
 /* ---------------- status maps ---------------- */

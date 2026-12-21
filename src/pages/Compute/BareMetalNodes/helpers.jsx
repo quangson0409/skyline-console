@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Input, Space } from 'antd';
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
-import { ironicApi } from '@/api/ironic';
+import { ironicApi } from '@/api/compute/ironic';
 import { t } from '@/core/i18n';
 
 /** Port of legacy resources/ironic/ironic.js */

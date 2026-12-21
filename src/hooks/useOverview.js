@@ -1,11 +1,11 @@
 import { useState, useCallback, useEffect } from 'react';
-import { novaApi } from '@/api/nova';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
-import { placementApi } from '@/api/placement';
-import { cinderApi } from '@/api/cinder';
-import { quotaApi } from '@/api/quota';
-import { hasEndpoint, currentProjectId } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
+import { placementApi } from '@/api/compute/placement';
+import { cinderApi } from '@/api/storage/cinder';
+import { quotaApi } from '@/api/identity/quota';
+import { hasEndpoint, currentProjectId } from '@/api/core/endpoints';
 import { useAuthStore } from '@/store/authStore';
 
 /**

@@ -1,11 +1,11 @@
 import React from 'react';
 import { Tag, message } from 'antd';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 import ResourcePage, { nameColumn, deleteAction, CopyText } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { quotaItem, withQuota } from '@/components/Quota/utils';
 import { downloadText } from '../_shared';
-import { KpiCards } from '@/components/MetricCards';
+import { KpiCards } from '@/components/charts/MetricCards';
 import TextareaFromFile from '@/components/form/TextareaFromFile';
 
 export const keypairNameRegex = /^[a-zA-Z][\w_-]{0,127}$/;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import SelectLang from '@/components/SelectLang';
+import SelectLang from '@/components/shell/SelectLang';
 import { useTranslation } from '@/core/i18n';
 
 export default function AuthLayout() {

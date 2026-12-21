@@ -1,6 +1,6 @@
 import React from 'react';
 import { Divider } from 'antd';
-import { ironicApi } from '@/api/ironic';
+import { ironicApi } from '@/api/compute/ironic';
 import { deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import {

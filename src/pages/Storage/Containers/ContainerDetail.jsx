@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb, Popover, Row, Col, Skeleton, Space, message } from 'antd';
 import { FolderOutlined, FileOutlined, RightOutlined } from '@ant-design/icons';
 import { create } from 'zustand';
-import { swiftApi, getPublicObjectUrl } from '@/api/swift';
+import { swiftApi, getPublicObjectUrl } from '@/api/storage/swift';
 import ResourcePage, { formatSize, formatTime } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { downloadBlob, copyToClipboard } from '../shared';

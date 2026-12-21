@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tabs, Tag } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 import ResourcePage, { nameColumn, statusColumn, timeColumn, formatSize, IdNameCell } from '@/components/ResourcePage';
 import { useIsAdminPage } from '@/components/ResourcePage/helpers';
 import { useProjectMap } from '@/hooks/useProjectMap';

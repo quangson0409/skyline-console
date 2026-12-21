@@ -7,7 +7,7 @@ import {
   PlusOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
 import { getProfile } from '@/pages/Identity/common';

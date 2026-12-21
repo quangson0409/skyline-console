@@ -1,12 +1,12 @@
 import React from 'react';
 import { Breadcrumb, Card, Tabs, Tag, Tooltip } from 'antd';
 import { useSearchParams } from 'react-router-dom';
-import apiClient from '@/api/client';
-import { serviceBase, versionHeaders, currentProjectId, hasEndpoint } from '@/api/endpoints';
-import { keystoneApi } from '@/api/keystone';
-import { novaApi } from '@/api/nova';
-import { cinderApi } from '@/api/cinder';
-import { neutronApi } from '@/api/neutron';
+import apiClient from '@/api/core/client';
+import { serviceBase, versionHeaders, currentProjectId, hasEndpoint } from '@/api/core/endpoints';
+import { keystoneApi } from '@/api/identity/keystone';
+import { novaApi } from '@/api/compute/nova';
+import { cinderApi } from '@/api/storage/cinder';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, { nameColumn, textColumn } from '@/components/ResourcePage';
 import Status from '@/components/Status';
 import { useTranslation, t } from '@/core/i18n';

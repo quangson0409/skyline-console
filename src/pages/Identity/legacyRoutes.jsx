@@ -1,9 +1,12 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import LegacyFormRoute from './LegacyFormRoute';
-import ProjectList, { createProjectAction, editProjectAction, fetchProjectDetail } from './Projects/ProjectList';
-import UserList, { editUserAction, fetchUserDetail } from './Users/UserList';
-import UserGroupList, { createGroupAction, editGroupAction, fetchGroupDetail } from './UserGroups/UserGroupList';
+import ProjectList, { createProjectAction, editProjectAction } from './Projects/ProjectList';
+import UserList, { editUserAction } from './Users/UserList';
+import UserGroupList, { createGroupAction, editGroupAction } from './UserGroups/UserGroupList';
+import { fetchProjectDetail } from './resources/projects';
+import { fetchUserDetail } from './resources/users';
+import { fetchGroupDetail } from './resources/groups';
 
 /** legacy deep links of the identity modal forms (see LegacyFormRoute) */
 const useProjectListPath = () =>

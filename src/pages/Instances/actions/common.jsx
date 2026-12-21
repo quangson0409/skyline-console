@@ -5,10 +5,11 @@
 import React, { useEffect, useState } from 'react';
 import { Checkbox } from 'antd';
 import { t, useLocaleStore } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
-import { cinderApi } from '@/api/cinder';
-import { currentProjectId } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { cinderApi } from '@/api/storage/cinder';
+import { currentProjectId } from '@/api/core/endpoints';
 import { useAuthStore } from '@/store/authStore';
+import { safeExternalUrl } from '@/utils/safeUrl';
 import { isIronicInstance } from '../resources';
 
 export const toList = (target) => (Array.isArray(target) ? target : [target]).filter(Boolean);
@@ -75,7 +76,8 @@ export const getRemoteConsoleUrl = async (item, kind) => {
     try {
       // eslint-disable-next-line no-await-in-loop
       const res = await novaApi.createRemoteConsoleV(item.id, CONSOLE_TYPES[k]);
-      const url = res?.remote_console?.url;
+      // only http(s): the URL is opened in a window / iframe of this origin
+      const url = safeExternalUrl(res?.remote_console?.url);
       if (url) return { url: `${url}${url.includes('?') ? '&' : '?'}language=${consoleLanguage()}`, kind: k };
     } catch (err) {
       lastError = err;

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Col, Popover, Row, Spin, Table, Typography } from 'antd';
-import apiClient from '@/api/client';
-import { serviceBase } from '@/api/endpoints';
-import { neutronApi } from '@/api/neutron';
+import apiClient from '@/api/core/client';
+import { serviceBase } from '@/api/core/endpoints';
+import { neutronApi } from '@/api/network/neutron';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import ResourcePage, {
@@ -18,7 +18,7 @@ import { t } from '@/core/i18n';
 import { getErrorMessage } from '@/hooks/useResource';
 import { sinceTime } from '../shared';
 import { JsonBlock } from '@/components/CodeBlock';
-import { SearchSelectTable as SelectTable, selectTableRequired } from '@/components/SelectTable';
+import { SearchSelectTable as SelectTable, selectTableRequired } from '@/components/Tables/SelectTable';
 import { agentRowActions, agentStateText, agentStatusText } from './SystemInfo';
 
 /** Legacy pages/configuration/containers/SystemInfo/NeutronAgent/Detail (+ Network / Router tabs) */

@@ -34,13 +34,17 @@ let svcLimited; // second instance with low rate limits
 let base;
 let baseLimited;
 let upstreamSeen;
+let releaseSlow; // the Keystone answer for tok-slow is held until the test calls this
+const slowAnswer = new Promise((r) => {
+  releaseSlow = r;
+});
 
 before(async () => {
   keystone = await listen(async (req, res) => {
     const u = USERS[req.headers['x-subject-token']];
     keystoneCalls[req.headers['x-subject-token']] = (keystoneCalls[req.headers['x-subject-token']] || 0) + 1;
     if (!u) return res.writeHead(404).end();
-    if (req.headers['x-subject-token'] === 'tok-slow') await new Promise((r) => setTimeout(r, 2000));
+    if (req.headers['x-subject-token'] === 'tok-slow') await slowAnswer;
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(
       JSON.stringify({
@@ -48,7 +52,7 @@ before(async () => {
           user: { id: u.id, name: u.name },
           project: { id: 'p1', name: 'demo' },
           roles: u.roles.map((n) => ({ name: n })),
-          expires_at: new Date(Date.now() + 3600000).toISOString(),
+          expires_at: '2099-01-01T00:00:00Z',
         },
       })
     );
@@ -330,10 +334,13 @@ test('forged X-Forwarded-For is ignored for client_ip', async () => {
 });
 
 test('slow keystone does not delay proxying', async () => {
-  const t0 = Date.now();
+  await svcLimited.resolver.idle();
   const r = await callLimited(NOVA, { headers: { 'x-auth-token': 'tok-slow' } });
   assert.equal(r.status, 200);
-  assert.ok(Date.now() - t0 < 500, `took ${Date.now() - t0} ms`);
+  // the response arrived while Keystone still holds the token lookup
+  assert.equal(svcLimited.resolver.inflight.size, 1);
+  releaseSlow();
+  await svcLimited.resolver.idle();
 });
 
 test('429 on a request with a body closes the connection', async () => {
@@ -364,7 +371,7 @@ test('parallel requests with one uncached token cause one keystone lookup', asyn
   const hdr = { 'x-auth-token': 'tok-fan', 'x-real-ip': '6.6.6.6' };
   const rs = await Promise.all(Array.from({ length: 6 }, () => callLimited(NOVA, { headers: hdr })));
   assert.ok(rs.some((r) => r.status === 429));
-  await new Promise((r) => setTimeout(r, 150));
+  await svcLimited.resolver.idle();
   assert.equal(keystoneCalls['tok-fan'], 1);
 });
 

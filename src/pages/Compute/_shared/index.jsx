@@ -2,7 +2,7 @@ import { t } from '@/core/i18n';
 import { sinceTimeClamp } from '@/components/ResourcePage/helpers';
 import { checkActionPolicy as checkTab } from '@/core/policy';
 
-export { KpiCards } from '@/components/MetricCards';
+export { KpiCards } from '@/components/charts/MetricCards';
 
 /** Browser download of a text blob (legacy FileSaver.saveAs) */
 export const downloadText = (content, filename, type = 'text/plain;charset=utf-8') => {

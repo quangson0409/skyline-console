@@ -25,23 +25,23 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Breadcrumb, Modal, Spin, message } from 'antd';
 import { ApartmentOutlined, DesktopOutlined, GlobalOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
-import { novaApi } from '@/api/nova';
+import { neutronApi } from '@/api/network/neutron';
+import { novaApi } from '@/api/compute/nova';
 import { useAuthStore } from '@/store/authStore';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import useActionRunner from '@/components/Action/useActionRunner';
 import { t } from '@/core/i18n';
-import { createRouterAction } from '../Router/actions';
+import { createRouterAction } from '@/pages/Network/Router/actions';
 import { checkActionPolicy, usePolicyStore } from '@/core/policy';
 import { createNetworkAction, createSubnetAction } from '@/pages/Networks/NetworkParts/actions';
 
-import { fetchTopology, buildVerticalTopologyModel } from './topologyData';
-import { computeVerticalV4Layout } from './topologyLayout';
-import TopologyHeaderBar from './TopologyHeaderBar';
-import TopologySubHeader from './TopologySubHeader';
-import TopologyLeftPane from './TopologyLeftPane';
-import TopologyCenterPane from './TopologyCenterPane';
-import TopologyRightPane from './TopologyRightPane';
+import { fetchTopology, buildVerticalTopologyModel } from './model/topologyData';
+import { computeVerticalV4Layout } from './model/topologyLayout';
+import TopologyHeaderBar from './panes/TopologyHeaderBar';
+import TopologySubHeader from './panes/TopologySubHeader';
+import TopologyLeftPane from './panes/TopologyLeftPane';
+import TopologyCenterPane from './panes/TopologyCenterPane';
+import TopologyRightPane from './panes/TopologyRightPane';
 import SdnLinkModal from './SdnLinkModal';
 
 /* ---------------- Main Topology Page ---------------- */

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Form, Input, message } from 'antd';
 import { useNavigate, useParams } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import { checkPolicyRule, usePolicyStore } from '@/core/policy';
 import { PolicyGuard } from '../common';
 import { t } from '@/core/i18n';

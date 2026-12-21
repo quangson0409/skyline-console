@@ -25,7 +25,7 @@ import {
 } from 'antd';
 import { CaretRightOutlined, PauseOutlined } from '@ant-design/icons';
 import { t } from '@/core/i18n';
-import { monitorApi } from '@/api/monitor';
+import { monitorApi } from '@/api/console/monitor';
 import { LineChart } from '@/components/charts';
 import { defaultFormat } from '@/components/charts/LineChart';
 import { resultOf } from '@/components/charts/format';

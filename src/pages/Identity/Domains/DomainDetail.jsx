@@ -4,9 +4,9 @@ import ResourcePage from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { EnabledBadge } from '../common';
 import { fetchDomainDetail, domainRowActions } from './DomainList';
-import { fetchProjects, projectColumns, projectFilters } from '../Projects/ProjectList';
-import { fetchUsers, userColumns, userFilters } from '../Users/UserList';
-import { fetchGroups, groupColumns, groupFilters } from '../UserGroups/UserGroupList';
+import { projectTable } from '../resources/projects';
+import { userTable } from '../resources/users';
+import { groupTable } from '../resources/groups';
 
 export default function DomainDetail() {
   return (
@@ -33,9 +33,7 @@ export default function DomainDetail() {
               embedded
               aliasPolicy="keystone:identity:list_projects"
               deps={[d.id]}
-              fetch={() => fetchProjects({ domainId: d.id })}
-              columns={() => projectColumns({ mode: 'domain' })}
-              filterParams={projectFilters({ inDomain: true })}
+              {...projectTable({ mode: 'domain', scope: { domainId: d.id }, filters: { inDomain: true } })}
             />
           ),
         },
@@ -47,9 +45,11 @@ export default function DomainDetail() {
               embedded
               aliasPolicy="keystone:identity:list_users"
               deps={[d.id]}
-              fetch={() => fetchUsers({ domainId: d.id, withProjectRole: false, withSystemRole: true })}
-              columns={() => userColumns({ mode: 'domain' })}
-              filterParams={userFilters({ inDomain: true })}
+              {...userTable({
+                mode: 'domain',
+                scope: { domainId: d.id, withProjectRole: false, withSystemRole: true },
+                filters: { inDomain: true },
+              })}
             />
           ),
         },
@@ -61,9 +61,7 @@ export default function DomainDetail() {
               embedded
               aliasPolicy="keystone:identity:list_groups"
               deps={[d.id]}
-              fetch={() => fetchGroups({ domainId: d.id })}
-              columns={() => groupColumns({ mode: 'domain' })}
-              filterParams={groupFilters({ inDomain: true })}
+              {...groupTable({ mode: 'domain', scope: { domainId: d.id }, filters: { inDomain: true } })}
             />
           ),
         },

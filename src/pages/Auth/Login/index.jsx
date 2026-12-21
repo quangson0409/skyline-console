@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, Input, Button, Alert, Select } from 'antd';
-import { skylineApi } from '@/api/skyline';
+import { skylineApi } from '@/api/console/skyline';
 import { UserOutlined, LockOutlined, GlobalOutlined } from '@ant-design/icons';
 import { useAuthStore, formatErrorMessage } from '@/store/authStore';
 import { useTranslation } from '@/core/i18n';
@@ -177,8 +177,22 @@ export default function Login() {
             }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M4 18 L12 6 L20 18 Z" stroke="#ffffff" strokeWidth="2.4" strokeLinejoin="round" />
-              <circle cx="12" cy="13" r="2.2" fill="#ffffff" />
+              <path d="M12 3.5 L20.5 8 L12 12.5 L3.5 8 Z" fill="#ffffff" />
+              <path
+                d="M3.5 12.25 L12 16.75 L20.5 12.25"
+                stroke="#ffffff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M3.5 16.25 L12 20.75 L20.5 16.25"
+                stroke="#ffffff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity="0.7"
+              />
             </svg>
           </div>
           <div>

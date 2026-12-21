@@ -6,11 +6,11 @@
 import React from 'react';
 import { InputNumber, Slider, Space } from 'antd';
 import { Link } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
-import { keystoneApi } from '@/api/keystone';
+import { neutronApi } from '@/api/network/neutron';
+import { keystoneApi } from '@/api/identity/keystone';
 import { nameColumn, projectColumn, timeColumn, yesNo, deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { detailPath } from '../common';
 import { nameRule } from '@/components/form/rules';
 

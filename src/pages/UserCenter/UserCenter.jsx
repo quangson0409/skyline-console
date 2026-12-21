@@ -2,7 +2,7 @@ import React from 'react';
 import { Avatar, Breadcrumb, Button, Card, Col, Descriptions, Row, Space } from 'antd';
 import { KeyOutlined, LockOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { useResource } from '@/hooks/useResource';
 import { t } from '@/core/i18n';
 import { getProfile } from '@/pages/Identity/common';

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { message } from 'antd';
 import { t } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
+import { novaApi } from '@/api/compute/nova';
 
 const DEMO_KEYPAIRS = [
   {

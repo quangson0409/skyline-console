@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { glanceApi } from '@/api/glance';
+import { glanceApi } from '@/api/storage/glance';
 import ResourceDetail from '@/components/ResourceDetail';
 import DetailCard from '@/components/DetailCard';
 import { formatTime, formatSize, CopyText, yesNo } from '@/components/ResourcePage';

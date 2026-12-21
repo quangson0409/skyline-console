@@ -6,7 +6,7 @@ import React from 'react';
 import { Breadcrumb, Popover, Tabs, Tag } from 'antd';
 import { GlobalOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, {
   nameColumn,
   statusColumn,
@@ -19,7 +19,7 @@ import { useProjectMap } from '@/hooks/useProjectMap';
 import { useAuthStore } from '@/store/authStore';
 import { detailPath, networkStatus } from '@/pages/Network/common';
 import { t } from '@/core/i18n';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import {
   createNetworkAction,
   quickCreateNetworkAction,

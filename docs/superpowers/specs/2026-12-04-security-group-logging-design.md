@@ -19,8 +19,8 @@ to end.
 
 ## Non-goals
 
-- An in-console viewer for the log lines. Lines live in `ovn-controller` logs on each chassis and in OpenSearch; the
-  console links to OpenSearch Dashboards instead (see 3).
+- Full-text search or charts over the log lines. The console lists one log object's packets with simple filters
+  (see 3); anything else stays in OpenSearch Dashboards.
 - Logging for firewall groups (FWaaS v2 `firewall_group` resource type). FWaaS is not enabled on the lab.
 - Project-user access. Neutron's default policy makes the logging API admin-only; this stays.
 
@@ -77,16 +77,39 @@ to end.
   - Enabled: on by default.
 - **Edit:** name, description, enabled (the only mutable fields in the API).
 - **Delete:** confirm, batch allowed.
-- **Detail:** fields above plus a "View logs" button.
+- **Detail:** fields above plus a "Log Entries" tab (see 3).
 - **Audit:** the existing audit-proxy records these POST/PUT/DELETE calls; add mapper entries so they show as
   "Create/Update/Delete Network Log".
 
 ### 3. Viewing log lines
 
-"View logs" opens OpenSearch Dashboards Discover in a new tab, with a query on the log object's name. The URL
-base is a build-time variable `VITE_LOG_DASHBOARD_URL` (my call: the console has no runtime config, and Skyline's
-settings API only accepts keys predefined in its own config). Empty means the button is hidden. The lab build in
-`deploy/redeploy.sh` sets it to `http://10.0.29.10:5601`. No proxying of OpenSearch through the console.
+Changed on 2026-12-07 at the user's request: the lines are shown in the console, not in OpenSearch Dashboards.
+
+- The detail page has a **Log Entries** tab: time, compute host, verdict, direction (ingress = `to-lport`,
+  egress = `from-lport`), protocol, source and destination `ip:port`, TCP flags or ICMP type/code. Filters:
+  verdict, direction, IP (source or destination), port. Newest first, 100 per page with "Load more", manual
+  refresh and an optional 10 s auto refresh.
+- Data path: console → `GET /audit-api/network-logs/<id>/entries` → audit-proxy (admin role required) →
+  OpenSearch `flog-*` (`OPENSEARCH_URL`, lab `http://10.0.29.10:9200`). The query matches
+  `programname: ovn_controller` and `Payload: "neutron-<log id>"`; audit-proxy parses each `acl_log` line into
+  fields. The browser never talks to OpenSearch: it has no auth on the lab and no CORS.
+- The log object's name never appears in the lines: ML2/OVN tags them `name="neutron-<log object id>"`.
+- History starts when a log object is enabled (OVN logs nothing before) and is bounded by the OpenSearch
+  retention (lab: 7 days soft, 8 days hard).
+- `VITE_LOG_DASHBOARD_URL` and the "View logs" link are removed.
+
+### 3a. ML2/OVN facts (Neutron admin guide, checked on the lab 2026-12-07)
+
+- `[network_log] rate_limit` / `burst_limit` belong in `ml2_conf.ini` per the guide; the lab put them in
+  `neutron.conf`, which neutron-server also reads. The OVN NB `meter-band` shows `rate=100`, `burst_size=25`.
+- Port targets (`target_id`) are not supported on ML2/OVN.
+- One ACL drops the traffic of every security group, so a log object with event `DROP` or `ALL` also logs the
+  dropped packets of other security groups. The Log Entries tab says so.
+- Kolla 22 already ships `ovn-controller.log` (input `10-openvswitch`), but parses its UTC time as local time, so
+  lines land 7 hours early. The lab fixes it with the custom filter
+  `/etc/kolla/config/fluentd/filter/02-ovn-controller-utc.conf`; fluentd is its own role in Kolla 22
+  (`kolla-ansible reconfigure -t fluentd`, not `-t common`). The custom input `20-ovn-controller.conf` from the
+  first plan was removed: it would have tailed the same file twice.
 
 ### 4. Test case (for the review document)
 

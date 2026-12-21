@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { barbicanApi, refId } from '@/api/barbican';
+import { barbicanApi, refId } from '@/api/services/barbican';
 import { formatTime, IdNameCell } from '@/components/ResourcePage';
 import Status from '@/components/Status';
 import { t } from '@/core/i18n';
@@ -10,7 +10,7 @@ import {
   fetchListeners,
   attachListeners,
   fetchDecodedPayload,
-} from '@/pages/KeyManager/common';
+} from '@/pages/Services/KeyManager/common';
 
 /** Port of legacy resources/octavia/lb.jsx (certificate parts) + resources/octavia/secrets.jsx */
 export const certificateMode = () => ({

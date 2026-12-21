@@ -4,12 +4,12 @@
  */
 import React from 'react';
 import { t } from '@/core/i18n';
-import { novaApi } from '@/api/nova';
-import { neutronApi } from '@/api/neutron';
-import { hasEndpoint } from '@/api/endpoints';
+import { novaApi } from '@/api/compute/nova';
+import { neutronApi } from '@/api/network/neutron';
+import { hasEndpoint } from '@/api/core/endpoints';
 import NetworkSelectTable from '@/components/network/NetworkSelectTable';
 import { isIpInRangeAll, isIPv4, isIpv6, ipTypeOptions } from '@/pages/Instances/Create/utils';
-import { isOsDisk } from '@/pages/Storage/Volumes/volumeShared';
+import { isOsDisk } from '@/pages/Storage/resources/volumes';
 import { isActiveOrShutOff, isNotDeleting, isNotError, isNotLocked, allowAttachVolumeInstance } from '../resources';
 import { define, hasAdminRole, instanceLabel, tipsAlert, loadServerVolumes } from './common';
 import {

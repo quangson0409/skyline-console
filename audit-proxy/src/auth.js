@@ -33,6 +33,14 @@ export class TokenResolver {
     return p;
   }
 
+  /** Resolves once every Keystone lookup started so far has settled. */
+  async idle() {
+    while (this.inflight.size) {
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.allSettled([...this.inflight.values()]);
+    }
+  }
+
   async lookup(token, key) {
     let identity = null;
     let ttl = 10000; // negative / failed lookups are retried soon

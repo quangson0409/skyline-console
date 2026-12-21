@@ -1,5 +1,5 @@
 import React from 'react';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, {
   nameColumn,
   statusColumn,
@@ -11,7 +11,7 @@ import ResourcePage, {
 } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
 import { t } from '@/core/i18n';
-import { sortParams, pageParams } from '@/api/paging';
+import { sortParams, pageParams } from '@/api/core/paging';
 import { detailPath, listAll } from '../common';
 import { routerStatus, mapRouter, createRouterAction, deleteRouterBatchAction, routerRowActions } from './actions';
 

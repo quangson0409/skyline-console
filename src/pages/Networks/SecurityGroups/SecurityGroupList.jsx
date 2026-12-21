@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Drawer, Tag } from 'antd';
-import { neutronResources, neutronApi } from '@/api/neutron';
-import { pageParams } from '@/api/paging';
+import { neutronResources, neutronApi } from '@/api/network/neutron';
+import { pageParams } from '@/api/core/paging';
 import ResourcePage, { nameColumn, timeColumn, projectColumn, useIsAdminPage } from '@/components/ResourcePage';
 import { useProjectMap } from '@/hooks/useProjectMap';
-import { keystoneApi } from '@/api/keystone';
+import { keystoneApi } from '@/api/identity/keystone';
 import { t } from '@/core/i18n';
 import { detailPath } from '@/pages/Network/common';
 import {

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Descriptions, Popover } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import ResourcePage, {
   nameColumn,
   textColumn,

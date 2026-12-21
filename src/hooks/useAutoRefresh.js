@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { rateLimitedFor } from '@/api/rateLimit';
+import { rateLimitedFor } from '@/api/core/rateLimit';
 
 /**
  * Port of the legacy list "watcher" (containers/List: dataDurationTransition / dataDurationAuto):

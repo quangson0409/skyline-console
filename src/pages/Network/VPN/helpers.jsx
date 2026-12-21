@@ -4,7 +4,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Col, Empty, Form, Input, Row, Spin, Table, Tag } from 'antd';
-import { neutronApi } from '@/api/neutron';
+import { neutronApi } from '@/api/network/neutron';
 import Status from '@/components/Status';
 import { CopyText, formatTime, IdNameCell } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
