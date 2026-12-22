@@ -3,6 +3,7 @@ import { novaApi } from '@/api/compute/nova';
 import { neutronApi } from '@/api/network/neutron';
 import { keystoneApi } from '@/api/identity/keystone';
 import { placementApi } from '@/api/compute/placement';
+import { hostBreakdown, hostResources } from './virtualResource';
 import { cinderApi } from '@/api/storage/cinder';
 import { quotaApi } from '@/api/identity/quota';
 import { hasEndpoint, currentProjectId } from '@/api/core/endpoints';
@@ -202,15 +203,22 @@ async function fetchPlatformInfo() {
   };
 }
 
-/** legacy hypervisorStore.getVirtualResource (hypervisors + placement allocation ratios) */
+/**
+ * legacy hypervisorStore.getVirtualResource (hypervisors + placement allocation ratios). Capacity also removes
+ * the placement `reserved` amount (kept for the host OS) and the used amount is the placement usage when
+ * placement answers: see hooks/virtualResource.js.
+ */
 async function fetchHypervisorUsage() {
   const res = await settled(novaApi.listHypervisorsV());
   if (!Array.isArray(res?.hypervisors)) return null;
   const { hypervisors } = res;
   const usePlacement = hasEndpoint('placement');
-  const inventories = await Promise.all(
-    hypervisors.map((it) => (usePlacement && it.id ? settled(placementApi.getInventories(it.id)) : null))
-  );
+  const fromPlacement = (it, call) =>
+    usePlacement && it.id && it.hypervisor_type !== 'ironic' ? settled(call(it.id)) : null;
+  const [inventories, usages] = await Promise.all([
+    Promise.all(hypervisors.map((it) => fromPlacement(it, placementApi.getInventories))),
+    Promise.all(hypervisors.map((it) => fromPlacement(it, placementApi.getUsages))),
+  ]);
   const data = {
     vcpus: 0,
     vcpus_used: 0,
@@ -220,33 +228,42 @@ async function fetchHypervisorUsage() {
     local_gb_used: 0,
     hasDisk: false,
     count: hypervisors.length,
+    // how each total is reached (placement rows per host); hosts placement did not answer for are counted
+    breakdown: { cpu: [], mem: [], disk: [] },
+    withoutPlacement: 0,
   };
+  const toGiB = (row) => ({
+    ...row,
+    total: getGiBValue(row.total),
+    reserved: getGiBValue(row.reserved),
+    capacity: getGiBValue(row.capacity),
+    used: row.used === undefined ? undefined : getGiBValue(row.used),
+  });
   hypervisors.forEach((raw, index) => {
-    const item = { ...raw };
-    if (item.hypervisor_type !== 'ironic') {
-      const inv = inventories[index]?.inventories || {};
-      const { allocation_ratio: vcpuRatio, total: vcpuTotal } = inv.VCPU || {};
-      const { allocation_ratio: pcpuRatio, total: pcpuTotal } = inv.PCPU || {};
-      const { allocation_ratio: memoryRatio } = inv.MEMORY_MB || {};
-      // mixed VCPU/PCPU configurations (legacy)
-      let totalVcpus = 0;
-      if (pcpuTotal !== undefined) totalVcpus += pcpuTotal * (pcpuRatio || 1.0);
-      if (vcpuRatio && vcpuTotal !== undefined) totalVcpus += vcpuTotal * vcpuRatio;
-      if (totalVcpus > 0) item.vcpus = totalVcpus;
-      if (memoryRatio) item.memory_mb = num(item.memory_mb) * memoryRatio;
+    const inv = inventories[index]?.inventories || null;
+    const use = usages[index]?.usages || null;
+    const item = hostResources(raw, inv, use);
+    const rows = hostBreakdown(raw, inv, use);
+    if (rows) {
+      data.breakdown.cpu.push(...rows.cpu);
+      data.breakdown.mem.push(...rows.mem.map(toGiB));
+      data.breakdown.disk.push(...rows.disk);
+    } else if (raw.hypervisor_type !== 'ironic') {
+      data.withoutPlacement += 1;
     }
-    data.vcpus += num(item.vcpus);
-    data.vcpus_used += num(item.vcpus_used);
-    data.memory_mb += getGiBValue(num(item.memory_mb));
-    data.memory_mb_used += getGiBValue(num(item.memory_mb_used));
-    // Legacy reads storage from prometheus (commented out); hypervisor local_gb is used when the
-    // compute API still reports it (microversion < 2.88).
+    data.vcpus += item.vcpus;
+    data.vcpus_used += item.vcpus_used;
+    data.memory_mb += getGiBValue(item.memory_mb);
+    data.memory_mb_used += getGiBValue(item.memory_mb_used);
+    // Legacy reads storage from prometheus (commented out); the placement DISK_GB inventory or the
+    // hypervisor local_gb (compute API < 2.88) is used when one of them is known.
     if (typeof item.local_gb === 'number') {
       data.hasDisk = true;
-      data.local_gb += num(item.local_gb);
+      data.local_gb += item.local_gb;
       data.local_gb_used += num(item.local_gb_used);
     }
   });
+  data.vcpus = parseFloat(data.vcpus.toFixed(2));
   data.memory_mb = parseFloat(data.memory_mb.toFixed(2));
   data.memory_mb_used = parseFloat(data.memory_mb_used.toFixed(2));
   return data;

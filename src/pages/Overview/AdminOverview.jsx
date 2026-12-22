@@ -1,5 +1,5 @@
 import React from 'react';
-import { Row, Col, Button, Badge, Table, Skeleton, Empty, theme } from 'antd';
+import { Row, Col, Button, Badge, Table, Skeleton, Empty, Popover, Typography, theme } from 'antd';
 import {
   ReloadOutlined,
   AppstoreAddOutlined,
@@ -13,12 +13,15 @@ import {
   GlobalOutlined,
   CheckCircleTwoTone,
   CloseCircleTwoTone,
+  InfoCircleOutlined,
+  WarningOutlined,
 } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n';
 import { hasEndpoint } from '@/api/core/endpoints';
 import { useAdminOverview } from '@/hooks/useOverview';
 import { OverviewCard, UsageCircle, NO_VALUE, isNum } from './components';
+import { summarizeBreakdown } from '@/hooks/virtualResource';
 
 const show = (v) => (isNum(v) ? v : NO_VALUE);
 
@@ -68,6 +71,97 @@ function PlatformInfo({ t, platform }) {
   );
 }
 
+const round = (v) => (isNum(v) ? parseFloat(Number(v).toFixed(2)) : NO_VALUE);
+const ratioText = (ratios) => ratios.map((r) => `×${round(r)}`).join(' / ');
+
+/**
+ * How a circle's total is reached (not in legacy): placement capacity = (physical - reserved) x overcommit
+ * ratio, summed over the compute hosts, with the per-host values in a popover.
+ */
+function CapacityNote({ t, rows = [], withoutPlacement = 0 }) {
+  const { token } = theme.useToken();
+  const style = { marginTop: 6, fontSize: 12, color: token.colorTextSecondary };
+  if (!rows.length) {
+    if (!withoutPlacement) return null;
+    return (
+      <div style={style}>
+        <WarningOutlined style={{ color: token.colorWarning, marginRight: 4 }} />
+        {t('Overcommit ratio unknown: Placement did not answer, the total is the physical size of the hosts.')}
+      </div>
+    );
+  }
+  const sum = summarizeBreakdown(rows);
+  const columns = [
+    { title: t('Host'), dataIndex: 'host', render: (v) => <span style={{ whiteSpace: 'nowrap' }}>{v}</span> },
+    ...(rows.some((row) => row.resourceClass === 'PCPU')
+      ? [{ title: t('Resource class'), dataIndex: 'resourceClass' }]
+      : []),
+    { title: t('Physical'), dataIndex: 'total', align: 'right', render: round },
+    { title: t('Reserved'), dataIndex: 'reserved', align: 'right', render: round },
+    { title: t('Overcommit'), dataIndex: 'ratio', align: 'right', render: (v) => `×${round(v)}` },
+    { title: t('Capacity'), dataIndex: 'capacity', align: 'right', render: round },
+    { title: t('Used'), dataIndex: 'used', align: 'right', render: round },
+  ];
+  const details = (
+    <div style={{ maxWidth: 560 }}>
+      <Typography.Paragraph style={{ fontSize: 12, marginBottom: 8 }}>
+        {t('Capacity = (Physical - Reserved) × Overcommit ratio, from the Placement inventory of each host.')}{' '}
+        {t('Reserved is what the host keeps for its operating system. Used is the Placement allocation.')}
+      </Typography.Paragraph>
+      <Table
+        size="small"
+        rowKey={(row) => `${row.host}-${row.resourceClass}`}
+        columns={columns}
+        dataSource={rows}
+        pagination={false}
+        summary={() => (
+          <Table.Summary.Row>
+            <Table.Summary.Cell index={0} colSpan={columns.length - 5}>
+              <strong>{t('Total')}</strong>
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={1} align="right">
+              {round(sum.total)}
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={2} align="right">
+              {round(sum.reserved)}
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={3} align="right">
+              {ratioText(sum.ratios)}
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={4} align="right">
+              {round(sum.capacity)}
+            </Table.Summary.Cell>
+            <Table.Summary.Cell index={5} />
+          </Table.Summary.Row>
+        )}
+      />
+      {withoutPlacement > 0 && (
+        <div style={{ ...style, color: token.colorWarning }}>
+          {t('{count} host(s) without Placement data are counted with their physical size.', {
+            count: withoutPlacement,
+          })}
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <div style={style}>
+      {t('Overcommit')} <strong style={{ color: token.colorText }}>{ratioText(sum.ratios)}</strong>
+      {' · '}
+      {t('Physical')} {round(sum.total)}
+      {' · '}
+      {t('Reserved')} {round(sum.reserved)}
+      <Popover title={t('How the total is calculated')} content={details} trigger="click" placement="bottom">
+        <InfoCircleOutlined
+          role="button"
+          aria-label={t('How the total is calculated')}
+          style={{ marginLeft: 6, cursor: 'pointer', color: token.colorPrimary }}
+        />
+      </Popover>
+    </div>
+  );
+}
+
 /** Legacy AdminOverview/components/VirtualResource (ResourceCircle) */
 function VirtualResourcesUsed({ t, usage }) {
   const d = usage.data;
@@ -90,6 +184,9 @@ function VirtualResourcesUsed({ t, usage }) {
           {circles.map((c) => (
             <Col key={c.key} xs={24} md={span}>
               <UsageCircle label={c.label} used={c.used} total={c.total} t={t} />
+              <div style={{ textAlign: 'center' }}>
+                <CapacityNote t={t} rows={d.breakdown?.[c.key]} withoutPlacement={d.withoutPlacement} />
+              </div>
             </Col>
           ))}
         </Row>

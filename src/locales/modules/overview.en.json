@@ -59,5 +59,13 @@
   "Network Service": "Network Service",
   "Members of Each Group": "Members of Each Group",
   "Unused": "Unused",
-  "Remaining": "Remaining"
+  "Remaining": "Remaining",
+  "Overcommit ratio unknown: Placement did not answer, the total is the physical size of the hosts.": "Overcommit ratio unknown: Placement did not answer, the total is the physical size of the hosts.",
+  "Resource class": "Resource class",
+  "Physical": "Physical",
+  "Overcommit": "Overcommit",
+  "Capacity = (Physical - Reserved) × Overcommit ratio, from the Placement inventory of each host.": "Capacity = (Physical - Reserved) × Overcommit ratio, from the Placement inventory of each host.",
+  "Reserved is what the host keeps for its operating system. Used is the Placement allocation.": "Reserved is what the host keeps for its operating system. Used is the Placement allocation.",
+  "{count} host(s) without Placement data are counted with their physical size.": "{count} host(s) without Placement data are counted with their physical size.",
+  "How the total is calculated": "How the total is calculated"
 }

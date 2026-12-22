@@ -129,7 +129,11 @@ export function UsageCircle({ label, used, total, t }) {
         size={140}
         percent={percent}
         strokeColor={color}
-        format={() => (valid ? `${percent}%` : NO_VALUE)}
+        // antd turns a full circle into the green "success" state; over 100% is overcommitted, not success
+        status="normal"
+        format={() =>
+          valid ? <span style={percent > 100 ? { color: colors.danger } : undefined}>{percent}%</span> : NO_VALUE
+        }
       />
       <div
         style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 12, fontSize: 13, flexWrap: 'wrap' }}

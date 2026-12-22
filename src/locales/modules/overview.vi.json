@@ -59,5 +59,13 @@
   "Network Service": "Dịch vụ mạng",
   "Members of Each Group": "Số thành viên mỗi nhóm",
   "Unused": "Chưa dùng",
-  "Remaining": "Còn lại"
+  "Remaining": "Còn lại",
+  "Overcommit ratio unknown: Placement did not answer, the total is the physical size of the hosts.": "Chưa biết tỉ lệ overcommit: Placement không phản hồi, tổng đang là dung lượng vật lý của các host.",
+  "Resource class": "Loại tài nguyên",
+  "Physical": "Vật lý",
+  "Overcommit": "Overcommit",
+  "Capacity = (Physical - Reserved) × Overcommit ratio, from the Placement inventory of each host.": "Dung lượng = (Vật lý - Dành riêng) × tỉ lệ overcommit, lấy từ Placement inventory của từng host.",
+  "Reserved is what the host keeps for its operating system. Used is the Placement allocation.": "Dành riêng là phần host giữ lại cho hệ điều hành. Đã dùng là allocation trong Placement.",
+  "{count} host(s) without Placement data are counted with their physical size.": "{count} host không có dữ liệu Placement được tính theo dung lượng vật lý.",
+  "How the total is calculated": "Cách tính tổng"
 }
