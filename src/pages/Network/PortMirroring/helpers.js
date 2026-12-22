@@ -154,3 +154,31 @@ export const decorateTapMirror = (mirror, ports = {}) => ({
   ...mirror,
   port_name: portLabel(ports[mirror.port_id]),
 });
+
+/**
+ * TaaS driver behind neutron, guessed from the agent list (admin only): 'ovs' when an Open vSwitch agent
+ * runs, 'ovn' when only OVN agents do, null when unknown. The OVN driver of TaaS only implements tap
+ * mirrors: creating a tap service or a tap flow fails with a NotImplementedError (HTTP 500, no details).
+ */
+export const taasBackend = (agents = []) => {
+  const types = (agents || []).map((agent) => String(agent?.agent_type || ''));
+  if (types.some((type) => /open ?vswitch/i.test(type))) return 'ovs';
+  if (types.some((type) => /^ovn\b/i.test(type))) return 'ovn';
+  return null;
+};
+
+export const OVN_TAAS_HINT =
+  'With the OVN driver, Tap-as-a-Service supports only tap mirrors: tap services and tap flows cannot be created. Use Tap Mirrors (GRE / ERSPAN) instead.';
+
+/** A tap service / tap flow create that fails on the server is most likely the OVN driver refusing it */
+const plain = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all));
+
+export const explainTaasCreateError = (err, translate = plain) => {
+  const status = err?.response?.status;
+  if (status !== 500 && status !== 501) return err;
+  const explained = new Error(
+    `${translate('Neutron could not create it (HTTP {status}).', { status })} ${translate(OVN_TAAS_HINT)}`
+  );
+  explained.cause = err;
+  return explained;
+};

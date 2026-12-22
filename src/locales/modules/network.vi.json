@@ -148,5 +148,7 @@
   "The VLAN range {range} starts after it ends.": "Dải VLAN {range} có giá trị đầu lớn hơn giá trị cuối.",
   "The tunnel ID must be an integer between 0 and {max}.": "ID đường hầm phải là số nguyên từ 0 đến {max}.",
   "Enter a tunnel ID for IN, OUT or both.": "Nhập ID đường hầm cho chiều IN, OUT hoặc cả hai.",
-  "Enter a valid IPv4 or IPv6 address.": "Nhập địa chỉ IPv4 hoặc IPv6 hợp lệ."
+  "Enter a valid IPv4 or IPv6 address.": "Nhập địa chỉ IPv4 hoặc IPv6 hợp lệ.",
+  "With the OVN driver, Tap-as-a-Service supports only tap mirrors: tap services and tap flows cannot be created. Use Tap Mirrors (GRE / ERSPAN) instead.": "Với driver OVN, Tap-as-a-Service chỉ hỗ trợ tap mirror: không tạo được tap service và tap flow. Hãy dùng Tap Mirrors (GRE / ERSPAN).",
+  "Neutron could not create it (HTTP {status}).": "Neutron không tạo được (HTTP {status})."
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  explainTaasCreateError,
+  taasBackend,
   buildDirections,
   buildTapFlowPayload,
   buildTapMirrorPayload,
@@ -165,5 +167,25 @@ describe('ports and decoration', () => {
   it('polls only while BUILD', () => {
     expect(isTaasTransition({ status: 'BUILD' })).toBe(true);
     expect(isTaasTransition({ status: 'DOWN' })).toBe(false);
+  });
+});
+
+describe('TaaS OVN driver', () => {
+  it('guesses the driver from the agent types', () => {
+    expect(taasBackend([{ agent_type: 'OVN Controller agent' }, { agent_type: 'OVN Metadata agent' }])).toBe('ovn');
+    expect(taasBackend([{ agent_type: 'Open vSwitch agent' }, { agent_type: 'L3 agent' }])).toBe('ovs');
+    expect(taasBackend([{ agent_type: 'OVN Controller agent' }, { agent_type: 'Open vSwitch agent' }])).toBe('ovs');
+    expect(taasBackend([])).toBeNull();
+    expect(taasBackend(undefined)).toBeNull();
+  });
+
+  it('explains a server failure on create and leaves other errors alone', () => {
+    const server = { response: { status: 500, data: { NeutronError: { message: 'Request Failed' } } } };
+    const explained = explainTaasCreateError(server);
+    expect(explained.message).toContain('HTTP 500');
+    expect(explained.message).toContain('Tap Mirrors');
+    expect(explained.cause).toBe(server);
+    const bad = { response: { status: 400 } };
+    expect(explainTaasCreateError(bad)).toBe(bad);
   });
 });

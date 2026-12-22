@@ -147,5 +147,7 @@
   "The VLAN range {range} starts after it ends.": "The VLAN range {range} starts after it ends.",
   "The tunnel ID must be an integer between 0 and {max}.": "The tunnel ID must be an integer between 0 and {max}.",
   "Enter a tunnel ID for IN, OUT or both.": "Enter a tunnel ID for IN, OUT or both.",
-  "Enter a valid IPv4 or IPv6 address.": "Enter a valid IPv4 or IPv6 address."
+  "Enter a valid IPv4 or IPv6 address.": "Enter a valid IPv4 or IPv6 address.",
+  "With the OVN driver, Tap-as-a-Service supports only tap mirrors: tap services and tap flows cannot be created. Use Tap Mirrors (GRE / ERSPAN) instead.": "With the OVN driver, Tap-as-a-Service supports only tap mirrors: tap services and tap flows cannot be created. Use Tap Mirrors (GRE / ERSPAN) instead.",
+  "Neutron could not create it (HTTP {status}).": "Neutron could not create it (HTTP {status})."
 }

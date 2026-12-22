@@ -47,7 +47,8 @@ const optionsOf = (keys, labels) => keys.map((key) => ({ key, label: labels[key]
 const commonFilters = (isAdmin) =>
   [{ name: 'name', label: t('Name') }, isAdmin && { name: 'project_id', label: t('Project ID') }].filter(Boolean);
 
-export function TapServicesTab() {
+/** `noCreate`: the TaaS driver (OVN) cannot create tap services, see PortMirroringPage */
+export function TapServicesTab({ noCreate = false } = {}) {
   const projectMap = useProjectMap();
   const isAdminPage = useIsAdminPage();
   return (
@@ -75,7 +76,7 @@ export function TapServicesTab() {
         ...commonFilters(isAdminPage),
         { name: 'status', label: t('Status'), options: taasStatusOptions() },
       ]}
-      primaryActions={(ctx) => (ctx.isAdmin ? [] : [createTapServiceAction(ctx)])}
+      primaryActions={(ctx) => (ctx.isAdmin || noCreate ? [] : [createTapServiceAction(ctx)])}
       batchActions={[deleteTapServiceAction()]}
       rowActions={tapServiceRowActions()}
     />
@@ -83,7 +84,7 @@ export function TapServicesTab() {
 }
 
 /** Also embedded in the tap service detail page, narrowed to that tap service */
-export function TapFlowsTab({ tapServiceId }) {
+export function TapFlowsTab({ tapServiceId, noCreate = false }) {
   const projectMap = useProjectMap();
   const isAdminPage = useIsAdminPage();
   const vlanFilter = useServiceCheck()(VLAN_FILTER_EXT);
@@ -129,7 +130,9 @@ export function TapFlowsTab({ tapServiceId }) {
         { name: 'direction', label: t('Direction'), options: optionsOf(DIRECTIONS, directions) },
         { name: 'status', label: t('Status'), options: taasStatusOptions() },
       ]}
-      primaryActions={(ctx) => (ctx.isAdmin ? [] : [createTapFlowAction(ctx, { tapServiceId, vlanFilter })])}
+      primaryActions={(ctx) =>
+        ctx.isAdmin || noCreate ? [] : [createTapFlowAction(ctx, { tapServiceId, vlanFilter })]
+      }
       batchActions={[deleteTapFlowAction()]}
       rowActions={tapFlowRowActions()}
     />

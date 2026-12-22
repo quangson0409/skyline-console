@@ -12,6 +12,7 @@ import {
   buildUpdatePayload,
   directionText,
   directionsError,
+  explainTaasCreateError,
   mirrorTypeText,
   remoteIpError,
   tunnelIdError,
@@ -72,7 +73,10 @@ export const createTapServiceAction = (ctx) => ({
       ports: await projectPorts(ctx),
     }),
   ],
-  onSubmit: (values) => tapServices.create(buildTapServicePayload(values)),
+  onSubmit: (values) =>
+    tapServices.create(buildTapServicePayload(values)).catch((err) => {
+      throw explainTaasCreateError(err, t);
+    }),
 });
 
 export const deleteTapServiceAction = () =>
@@ -145,7 +149,10 @@ export const createTapFlowAction = (ctx, { tapServiceId, vlanFilter } = {}) => (
       },
     ].filter(Boolean);
   },
-  onSubmit: (values) => tapFlows.create(buildTapFlowPayload(values)),
+  onSubmit: (values) =>
+    tapFlows.create(buildTapFlowPayload(values)).catch((err) => {
+      throw explainTaasCreateError(err, t);
+    }),
 });
 
 export const deleteTapFlowAction = () =>

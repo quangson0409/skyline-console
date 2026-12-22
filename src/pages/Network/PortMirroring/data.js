@@ -1,6 +1,6 @@
 import { neutronApi } from '@/api/network/neutron';
 import { mapById } from '../common';
-import { decorateTapFlow, decorateTapMirror, decorateTapService } from './helpers';
+import { decorateTapFlow, decorateTapMirror, decorateTapService, taasBackend } from './helpers';
 
 const { tapServices, tapFlows, tapMirrors } = neutronApi.resources;
 
@@ -59,3 +59,10 @@ export const fetchTapMirrors = async (ctx) => {
 };
 
 export const fetchTapMirror = (id) => withPort(tapMirrors.show(id), 'tap_mirror', decorateTapMirror);
+
+/** 'ovn' | 'ovs' | null: listing agents needs an admin role, anyone else gets null (unknown) */
+export const fetchTaasBackend = () =>
+  neutronApi.resources.agents.list().then(
+    (res) => taasBackend(res?.agents),
+    () => null
+  );
