@@ -1,0 +1,222 @@
+/* Sidebar in the legacy Skyline layout (layouts/Base/Menu.jsx + index.less), in the console's own colours:
+   one group open at a time, sub items marked with a dot, filled selection, icon-only collapsed mode that
+   opens over the page on hover, and the fold tab on the right edge near the bottom. */
+
+.sk-sidenav-slot {
+  --sn-bg: #ffffff;
+  --sn-border: #eef2f6;
+  --sn-text: #334155;
+  --sn-sub-text: #475569;
+  --sn-dot: #cbd5e1;
+  --sn-hover-bg: #f1f5f9;
+  --sn-group-open-bg: #f8fafc;
+  --sn-shadow: 6px 0 24px rgba(15, 23, 42, 0.12);
+  --sn-tab-bg: #ffffff;
+  --sn-tab-color: #64748b;
+
+  position: sticky;
+  top: 54px;
+  z-index: 20;
+  flex: 0 0 auto;
+  height: calc(100vh - 54px);
+  transition: width 0.2s ease;
+}
+
+body.dark-mode .sk-sidenav-slot {
+  --sn-bg: #0c101a;
+  --sn-border: #1f293d;
+  --sn-text: #cbd5e1;
+  --sn-sub-text: #94a3b8;
+  --sn-dot: #475569;
+  --sn-hover-bg: #161e2e;
+  --sn-group-open-bg: #0a0e17;
+  --sn-shadow: 6px 0 24px rgba(0, 0, 0, 0.5);
+  --sn-tab-bg: #111827;
+  --sn-tab-color: #94a3b8;
+}
+
+.sk-sidenav-slot.is-drawer {
+  position: relative;
+  top: 0;
+  height: 100%;
+}
+
+.sk-sidenav {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sn-bg);
+  border-right: 1px solid var(--sn-border);
+  transition:
+    width 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sk-sidenav.is-floating {
+  box-shadow: var(--sn-shadow);
+}
+
+.sk-sidenav-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sk-sidenav-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 0 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+}
+
+.sk-sidenav-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sk-sidenav-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.4);
+  border-radius: 3px;
+}
+
+.sk-sidenav .ant-menu {
+  background: transparent;
+  border-inline-end: 0 !important;
+}
+
+/* Icon-only mode: centre the icon in its chip */
+.sk-sidenav .ant-menu-inline-collapsed > .ant-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0 !important;
+}
+
+.sk-sidenav .ant-menu-inline-collapsed > .ant-menu-item .ant-menu-title-content {
+  display: none;
+}
+
+/* An open group gets a faint panel, as the legacy sub menu background did */
+.sk-sidenav .ant-menu-inline .ant-menu-submenu-open > .ant-menu-sub {
+  margin: 0 8px;
+  border-radius: 8px;
+  background: var(--sn-group-open-bg);
+}
+
+.sk-sidenav .ant-menu-inline .ant-menu-submenu-open > .ant-menu-sub > .ant-menu-item {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.sk-sidenav .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  font-weight: 600;
+}
+
+/* Sub item label: dot + text (+ optional badge) */
+.sk-sidenav-leaf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sk-sidenav-leaf-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sk-sidenav-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  background: var(--sn-dot);
+  border-radius: 50%;
+  transition: background 0.15s ease;
+}
+
+.sk-sidenav .ant-menu-item:hover .sk-sidenav-dot,
+.sk-sidenav .ant-menu-item-active .sk-sidenav-dot {
+  background: var(--sn-primary);
+}
+
+.sk-sidenav .ant-menu-item-selected .sk-sidenav-dot {
+  background: #ffffff;
+}
+
+.sk-sidenav-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--sn-primary);
+  background: color-mix(in srgb, var(--sn-primary) 15%, transparent);
+  border-radius: 8px;
+}
+
+.sk-sidenav .ant-menu-item-selected .sk-sidenav-badge {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Fold tab on the right edge (legacy .trigger-wrapper) */
+.sk-sidenav-trigger {
+  position: absolute;
+  right: -17px;
+  bottom: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 56px;
+  padding: 0;
+  color: var(--sn-tab-color);
+  font-size: 12px;
+  background: var(--sn-tab-bg);
+  border: 1px solid var(--sn-border);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+  transition:
+    color 0.15s ease,
+    width 0.15s ease;
+}
+
+.sk-sidenav-trigger:hover {
+  width: 20px;
+  color: var(--sn-primary);
+}
+
+.sk-sidenav-trigger:focus-visible {
+  outline: 2px solid var(--sn-primary);
+  outline-offset: 1px;
+}
+
+/* Scope banner */
+.sk-sidenav-scope {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px 8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--sn-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-sidenav-slot,
+  .sk-sidenav,
+  .sk-sidenav-trigger {
+    transition: none;
+  }
+}

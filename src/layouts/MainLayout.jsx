@@ -3,6 +3,7 @@ import { Layout, ConfigProvider, Drawer } from 'antd';
 import { Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import GlobalHeader from '@/components/shell/Layout/GlobalHeader';
 import SidebarNav from '@/components/shell/Layout/SidebarNav';
+import GlobalNav from '@/components/shell/Layout/GlobalNav';
 import CommandPalette, { useCommandPaletteShortcut } from '@/components/shell/CommandPalette';
 import { useThemeStore, THEMES } from '@/store/themeStore';
 import { useAuthStore } from '@/store/authStore';
@@ -17,6 +18,8 @@ import zhCN from 'antd/locale/zh_CN';
 
 const { Content } = Layout;
 
+const MENU_COLLAPSED_KEY = 'skyline_menu_collapsed';
+
 const antdLocales = {
   vi: viVN,
   en: enUS,
@@ -24,9 +27,26 @@ const antdLocales = {
 };
 
 export default function MainLayout() {
-  const [collapsed, setCollapsed] = useState(false);
+  // Legacy Menu kept the folded state in localStorage (menuCollapsed)
+  const [collapsed, setCollapsedState] = useState(() => {
+    try {
+      return localStorage.getItem(MENU_COLLAPSED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const setCollapsed = useCallback((value) => {
+    setCollapsedState(value);
+    try {
+      localStorage.setItem(MENU_COLLAPSED_KEY, String(value));
+    } catch {
+      // storage unavailable: the state still applies for this session
+    }
+  }, []);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  // Header menu button opens the service list (legacy GlobalNav); the sidebar folds with its own tab
+  const [globalNavOpen, setGlobalNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   useCommandPaletteShortcut(openPalette);
@@ -117,7 +137,7 @@ export default function MainLayout() {
     if (isMobile) {
       setMobileDrawerOpen(!mobileDrawerOpen);
     } else {
-      setCollapsed(!collapsed);
+      setGlobalNavOpen(!globalNavOpen);
     }
   };
 
@@ -126,7 +146,8 @@ export default function MainLayout() {
       <Layout style={{ minHeight: '100vh', background: contentBg }}>
         <GlobalHeader onToggleSidebar={handleToggle} onOpenSearch={openPalette} isMobile={isMobile} />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-        <Layout style={{ background: contentBg }}>
+        {!isMobile && <GlobalNav open={globalNavOpen} onClose={() => setGlobalNavOpen(false)} />}
+        <Layout hasSider={!isMobile} style={{ background: contentBg }}>
           {isMobile ? (
             <Drawer
               open={mobileDrawerOpen}
@@ -136,12 +157,12 @@ export default function MainLayout() {
               width={260}
               destroyOnHidden
             >
-              <SidebarNav collapsed={false} onSelect={() => setMobileDrawerOpen(false)} />
+              <SidebarNav inDrawer onSelect={() => setMobileDrawerOpen(false)} />
             </Drawer>
           ) : (
-            <SidebarNav collapsed={collapsed} />
+            <SidebarNav collapsed={collapsed} onCollapseChange={setCollapsed} />
           )}
-          <Layout style={{ padding: isMobile ? '12px 12px' : '24px 28px', background: contentBg }}>
+          <Layout style={{ padding: isMobile ? '12px 12px' : '24px 28px', background: contentBg, minWidth: 0 }}>
             <Content style={{ minHeight: 280 }}>
               {(() => {
                 const endpoint = getRequiredEndpoint(location.pathname);

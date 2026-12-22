@@ -9,5 +9,10 @@
   "to open": "to open",
   "to close": "to close",
   "Admin": "Admin",
-  "Too many requests, please wait {seconds} s.": "Too many requests, please wait {seconds} s."
+  "Too many requests, please wait {seconds} s.": "Too many requests, please wait {seconds} s.",
+  "Navigation": "Navigation",
+  "Expand menu": "Expand menu",
+  "Collapse menu": "Collapse menu",
+  "Service List": "Service List",
+  "No matching services": "No matching services"
 }

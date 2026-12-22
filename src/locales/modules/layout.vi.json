@@ -9,5 +9,10 @@
   "to open": "để mở",
   "to close": "để đóng",
   "Admin": "Quản trị",
-  "Too many requests, please wait {seconds} s.": "Quá nhiều yêu cầu, vui lòng đợi {seconds} giây."
+  "Too many requests, please wait {seconds} s.": "Quá nhiều yêu cầu, vui lòng đợi {seconds} giây.",
+  "Navigation": "Điều hướng",
+  "Expand menu": "Mở rộng menu",
+  "Collapse menu": "Thu gọn menu",
+  "Service List": "Danh sách dịch vụ",
+  "No matching services": "Không có dịch vụ phù hợp"
 }

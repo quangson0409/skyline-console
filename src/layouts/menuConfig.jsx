@@ -782,3 +782,72 @@ export const filterMenuByEndpoints = (menu, hasEndpoint) =>
       return !endpoint || hasEndpoint(endpoint) ? item : null;
     })
     .filter(Boolean);
+
+/**
+ * Pages whose URL does not start with the path of the menu entry they belong to (legacy route tree:
+ * they are children of that entry). Used only to pick the highlighted menu item.
+ */
+export const MENU_ALIASES = {
+  '/compute/ironic-instance': '/compute/instance',
+  '/network/firewall-policy': '/network/firewall',
+  '/network/firewall-rule': '/network/firewall',
+  '/network/certificate-container': '/network/certificate',
+  '/network/certificate-secret': '/network/certificate',
+  '/configuration-admin/neutron': '/configuration-admin/info',
+};
+
+const matchesPath = (pathname, path) => !!path && (pathname === path || pathname.startsWith(`${path}/`));
+
+const resolveAlias = (pathname) => {
+  let best = null;
+  Object.keys(MENU_ALIASES).forEach((key) => {
+    if (matchesPath(pathname, key) && (!best || key.length > best.length)) best = key;
+  });
+  return best ? MENU_ALIASES[best] : pathname;
+};
+
+/**
+ * Menu entry of a URL (legacy Menu getSelectedKeys/getFirstLevelKeys): the leaf whose path is the longest
+ * prefix of the URL, so detail/create pages highlight their list, and the top-level group that holds it.
+ * Returns { selectedKey, openKey } with null when nothing matches.
+ */
+export const findMenuSelection = (menu = [], pathname = '') => {
+  const target = resolveAlias(pathname);
+  let best = null;
+  menu.forEach((item) => {
+    const leaves = item.children ? item.children.map((child) => [child, item.key]) : [[item, null]];
+    leaves.forEach(([leaf, parentKey]) => {
+      const path = leaf.path || leaf.key;
+      if (matchesPath(target, path) && (!best || path.length > best.path.length)) {
+        best = { path, selectedKey: leaf.path || leaf.key, openKey: parentKey };
+      }
+    });
+  });
+  return best ? { selectedKey: best.selectedKey, openKey: best.openKey } : { selectedKey: null, openKey: null };
+};
+
+/** First page of a menu entry: a group opens its first child (legacy GlobalNav getFirstLevelNavItemLink) */
+export const firstMenuPath = (item = {}) => (item.children?.length ? item.children[0].path : item.path || item.key);
+
+/**
+ * Service list search (legacy GlobalNav Right getNavItemsBySearch): a group whose name matches keeps all of
+ * its pages, otherwise only the pages whose name matches. A page without a group is matched by its name.
+ */
+export const filterMenuBySearch = (menu = [], search = '') => {
+  const words = String(search || '')
+    .toLowerCase()
+    .trim();
+  if (!words) return menu;
+  const hit = (label) =>
+    String(label || '')
+      .toLowerCase()
+      .includes(words);
+  return menu.reduce((acc, item) => {
+    if (hit(item.label)) acc.push(item);
+    else if (item.children) {
+      const children = item.children.filter((child) => hit(child.label));
+      if (children.length) acc.push({ ...item, children });
+    }
+    return acc;
+  }, []);
+};
