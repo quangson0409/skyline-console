@@ -13,7 +13,8 @@ ip -4 -o addr show | grep -q " ${VIP}/" || exit 0
 
 # shellcheck disable=SC1091
 source "$DIR/.env" # AUDIT_PROXY_IMAGE
-docker run --rm --log-driver none \
+# host network: Kolla's dockerd runs with "bridge": "none", so a plain `docker run` has no network (ENETUNREACH)
+docker run --rm --log-driver none --network host \
   --env-file /etc/skyline-console/db.env --env-file /etc/skyline-console/maint.env \
   -e DB_DRIVER=mariadb -e DB_HOST="$VIP" -e DB_NAME=skyline_audit \
   -e KEYSTONE_URL="http://$VIP:5000" -e RETENTION_DAYS=180 \

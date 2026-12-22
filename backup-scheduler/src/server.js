@@ -318,7 +318,8 @@ export function createApp({ cfg, store, key, runner, log, isLeader = () => true 
       }
     } catch (e) {
       const status = e.status || 500;
-      if (status >= 500) log('error', `${req.method} ${url.pathname}: ${e.stack || e.message}`);
+      // a standby answering 503 is normal (direct calls, HAProxy checks of other paths), not an error
+      if (status >= 500 && e.code !== 'standby') log('error', `${req.method} ${url.pathname}: ${e.stack || e.message}`);
       if (!res.headersSent) {
         res
           .writeHead(status, { 'Content-Type': 'application/json' })
