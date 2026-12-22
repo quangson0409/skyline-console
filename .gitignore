@@ -44,4 +44,7 @@ skills-lock.json
 .archify/
 
 *.sql
+# schemas the services ship with (database dumps stay ignored)
+!audit-proxy/sql/*.sql
+!backup-scheduler/sql/*.sql
 *sqlite
