@@ -37,24 +37,26 @@ export const METRICDICT = {
     topHostCPUUsage: {
       url: ['node_cpu_seconds_total'],
       baseParams: [{ mode: 'idle' }],
-      finalFormatFunc: [(url) => `topk(5, 100 - (avg(irate(${url}[30m])) by (instance) * 100))`],
+      // every host, busiest first (legacy topk(5) hid the rest of the cluster)
+      finalFormatFunc: [(url) => `sort_desc(100 - (avg(irate(${url}[30m])) by (instance) * 100))`],
     },
     topHostDiskIOPS: {
       url: ['node_disk_reads_completed_total', 'node_disk_writes_completed_total'],
       finalFormatFunc: [
-        (url) => `topk(5, avg(irate(${url}[10m])) by (instance))`,
-        (url) => `topk(5, avg(irate(${url}[10m])) by (instance))`,
+        (url) => `sort_desc(avg(irate(${url}[10m])) by (instance))`,
+        (url) => `sort_desc(avg(irate(${url}[10m])) by (instance))`,
       ],
     },
     topHostMemoryUsage: {
       url: ['node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes'],
-      finalFormatFunc: [(url) => `topk(5, (1 - ${url}) * 100)`],
+      // one value per host: node_exporter scraped by more than one job gives several series per instance
+      finalFormatFunc: [(url) => `sort_desc(avg((1 - ${url}) * 100) by (instance))`],
     },
     topHostInterface: {
       url: ['node_network_receive_bytes_total', 'node_network_transmit_bytes_total'],
       finalFormatFunc: [
-        (url) => `topk(5, avg(irate(${url}[5m])) by (instance))`,
-        (url) => `topk(5, avg(irate(${url}[5m])) by (instance))`,
+        (url) => `sort_desc(avg(irate(${url}[5m])) by (instance))`,
+        (url) => `sort_desc(avg(irate(${url}[5m])) by (instance))`,
       ],
     },
     cephHealthStatus: { url: ['ceph_health_status'] },

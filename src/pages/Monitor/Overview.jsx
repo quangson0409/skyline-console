@@ -148,17 +148,19 @@ const UsageBar = ({ used, total, unit = 'disk' }) => {
 
 const ProgressList = ({ data }) => (
   <div style={{ minHeight: 200 }}>
-    {data.map((d) => (
-      <div key={d.type} style={{ marginBottom: 6 }}>
-        <div style={{ fontSize: 12 }}>{d.type}</div>
-        <Progress
-          percent={d.y || 0}
-          size="small"
-          status={(d.y || 0) > 80 ? 'exception' : 'normal'}
-          showInfo={d.y !== 100}
-        />
-      </div>
-    ))}
+    {[...data]
+      .sort((l, r) => (r.y || 0) - (l.y || 0))
+      .map((d) => (
+        <div key={d.type} style={{ marginBottom: 6 }}>
+          <div style={{ fontSize: 12 }}>{d.type}</div>
+          <Progress
+            percent={d.y || 0}
+            size="small"
+            status={(d.y || 0) > 80 ? 'exception' : 'normal'}
+            showInfo={d.y !== 100}
+          />
+        </div>
+      ))}
   </div>
 );
 
