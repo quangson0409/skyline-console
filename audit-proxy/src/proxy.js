@@ -9,13 +9,14 @@ import net from 'node:net';
 import { Transform } from 'node:stream';
 import { timingSafeEqual } from 'node:crypto';
 import { classify, MUTATING } from './mapper.js';
-import { cleanPath, errorMessage, fieldNames } from './redact.js';
+import { cleanPath, createdResource, errorMessage, fieldNames, requestDetails } from './redact.js';
 import { RateLimiter, reportRefusal, isExempt } from './ratelimit.js';
 
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host']);
 const AUDIT_HEADERS = ['x-audit-secret', 'x-audit-actor', 'x-audit-on-behalf-of'];
 const PEEK_ERROR_BYTES = 4096;
 const PEEK_SESSION_BYTES = 262144;
+const PEEK_CREATE_BYTES = 16384; // a create answer carries the new id near the top; bigger ones are skipped
 const SESSION_PATH = /\/skyline\/api\/v1\/(login|switch_project)|\/auth\/tokens$/;
 const TOKEN_IN_BODY = /"keystone_token"\s*:\s*"([^"]+)"/;
 
@@ -234,6 +235,8 @@ export function createProxy({ cfg, resolver, store, log }) {
           }
           error = errorMessage(json, json ? '' : resPeek.text());
         }
+        // a create: the id (and name) of the new resource come from the answer
+        const created = !failed && method === 'POST' && resPeek && !c.login && !c.session ? createdResource(resPeek.json()) : null;
         const loginName = c.login && body ? body.username || body.auth?.identity?.password?.user?.name || null : null;
         const requestId = headerOne(req.headers['x-openstack-request-id']) || respHeaders['x-openstack-request-id'] || respHeaders['x-compute-request-id'] || null;
         store.record({
@@ -250,8 +253,8 @@ export function createProxy({ cfg, resolver, store, log }) {
           path: cleanedPath,
           action: actor ? `${c.action} (scheduled)` : c.action,
           resource_type: c.resource_type,
-          resource_id: c.resource_id,
-          resource_name: c.session ? identity?.project_name || null : c.resource_name,
+          resource_id: c.resource_id || created?.id || null,
+          resource_name: c.session ? identity?.project_name || null : c.resource_name || created?.name || null,
           request_id: requestId,
           http_status: status || null,
           outcome: aborted ? 'aborted' : failed ? 'failed' : status === 202 ? 'accepted' : 'success',
@@ -261,14 +264,17 @@ export function createProxy({ cfg, resolver, store, log }) {
           user_agent: headerOne(req.headers['user-agent']) || null,
           source: actor ? 'scheduler' : route.kind === 'scheduler' ? 'ui' : req.headers['sec-fetch-mode'] || req.headers.referer ? 'ui' : 'api',
           fields: reqPeek ? fieldNames(body) : null,
+          details: reqPeek ? requestDetails(body) : null,
         });
       } catch (e) {
         log('error', `audit record failed: ${e.message}`); // never affects the proxied request
       }
     };
 
-    // login / switch_project: the response body is read to find the new token, so it must not be compressed
-    const sessionHeaders = (h) => (audited && SESSION_PATH.test(cleanedPath) ? { ...h, 'accept-encoding': 'identity' } : h);
+    // login / switch_project: the response body is read to find the new token; a create: to find the new id.
+    // Either must not be compressed.
+    const readsAnswer = audited && (SESSION_PATH.test(cleanedPath) || method === 'POST');
+    const sessionHeaders = (h) => (readsAnswer ? { ...h, 'accept-encoding': 'identity' } : h);
 
     const upReq = (target.protocol === 'https:' ? https : http).request(
       {
@@ -287,9 +293,11 @@ export function createProxy({ cfg, resolver, store, log }) {
         const outHeaders = { ...upRes.headers };
         for (const h of HOP) delete outHeaders[h];
         res.writeHead(status, outHeaders);
-        if (audited && (status >= 400 || SESSION_PATH.test(cleanedPath))) {
-          // errors: short message; login / switch_project: the profile carries the new keystone_token
-          resPeek = new Peek(status >= 400 ? PEEK_ERROR_BYTES : PEEK_SESSION_BYTES);
+        const json = /json/i.test(String(upRes.headers['content-type'] || ''));
+        if (audited && (status >= 400 || SESSION_PATH.test(cleanedPath) || (method === 'POST' && json))) {
+          // errors: short message; login / switch_project: the profile carries the new keystone_token;
+          // a create: the new resource's id
+          resPeek = new Peek(status >= 400 ? PEEK_ERROR_BYTES : SESSION_PATH.test(cleanedPath) ? PEEK_SESSION_BYTES : PEEK_CREATE_BYTES);
           upRes.pipe(resPeek).pipe(res);
         } else {
           upRes.pipe(res);

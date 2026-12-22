@@ -8,6 +8,8 @@ import { Button, Result, Tag, Tooltip, Typography } from 'antd';
 import ResourcePage, { formatTime, useIsAdminPage } from '@/components/ResourcePage';
 import { auditApi, isAuditUnavailable } from '@/api/console/audit';
 import { t } from '@/core/i18n';
+import AuditEventDrawer from './AuditEventDrawer';
+import { detailSummary } from './auditDetails';
 
 const { Text } = Typography;
 
@@ -54,122 +56,149 @@ const SERVICES = [
 
 const mono = { fontFamily: 'monospace', fontSize: 12 };
 
-export const auditColumns = ({ isAdmin }) =>
-  [
-    {
-      title: t('Time'),
-      dataIndex: 'ts',
-      key: 'ts',
-      width: 170,
-      exportRender: (v) => formatTime(v),
-      render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{formatTime(v)}</span>,
+/** onOpen(event): show every recorded detail of one row (AuditEventDrawer) */
+export const auditColumns = ({ onOpen = () => {} } = {}) => [
+  {
+    title: t('Time'),
+    dataIndex: 'ts',
+    key: 'ts',
+    width: 170,
+    exportRender: (v) => formatTime(v),
+    render: (v) => <span style={{ color: 'var(--sk-text-tertiary)', fontSize: 12 }}>{formatTime(v)}</span>,
+  },
+  {
+    title: t('User'),
+    dataIndex: 'user_name',
+    key: 'user_name',
+    exportRender: (v, r) =>
+      [v, r.actor && r.actor !== 'user' ? `(${r.actor})` : ''].filter(Boolean).join(' ') || r.user_id || '',
+    render: (v, r) => (
+      <div>
+        <div style={{ fontWeight: 600 }}>{v || r.user_id || '-'}</div>
+        {r.actor && r.actor !== 'user' ? <Tag style={{ marginTop: 2 }}>{r.actor}</Tag> : null}
+      </div>
+    ),
+  },
+  {
+    title: t('Project'),
+    dataIndex: 'project_name',
+    key: 'project_name',
+    exportRender: (v, r) => v || r.project_id || '',
+    render: (v, r) => v || r.project_id || '-',
+  },
+  {
+    title: t('Action'),
+    // not 'action' / key 'action': the table treats that as the row-action column (hidden, left out of CSV)
+    dataIndex: ['action'],
+    key: 'audit_action',
+    render: (v, r) => (
+      <Tooltip title={`${r.method} ${r.path}`}>
+        <Typography.Link strong onClick={() => onOpen(r)}>
+          {v}
+        </Typography.Link>
+      </Tooltip>
+    ),
+    exportRender: (v) => v,
+  },
+  {
+    title: t('Resource'),
+    dataIndex: 'resource_name',
+    key: 'resource',
+    exportRender: (v, r) => [r.resource_type, v, r.resource_id].filter(Boolean).join(' / '),
+    render: (v, r) => (
+      <div>
+        <div>{[r.resource_type, v].filter(Boolean).join(': ') || '-'}</div>
+        {r.resource_id ? (
+          <Text type="secondary" style={mono}>
+            {r.resource_id}
+          </Text>
+        ) : null}
+      </div>
+    ),
+  },
+  {
+    title: t('Request values'),
+    dataIndex: 'details',
+    key: 'details',
+    exportRender: (v) => detailSummary(v),
+    render: (v, r) => {
+      const text = detailSummary(v);
+      return text ? (
+        <Typography.Paragraph
+          style={{ ...mono, marginBottom: 0, maxWidth: 360, cursor: 'pointer' }}
+          ellipsis={{ rows: 2 }}
+          onClick={() => onOpen(r)}
+        >
+          {text}
+        </Typography.Paragraph>
+      ) : (
+        '-'
+      );
     },
-    isAdmin && {
-      title: t('User'),
-      dataIndex: 'user_name',
-      key: 'user_name',
-      exportRender: (v, r) =>
-        [v, r.actor && r.actor !== 'user' ? `(${r.actor})` : ''].filter(Boolean).join(' ') || r.user_id || '',
-      render: (v, r) => (
-        <div>
-          <div style={{ fontWeight: 600 }}>{v || r.user_id || '-'}</div>
-          {r.actor && r.actor !== 'user' ? <Tag style={{ marginTop: 2 }}>{r.actor}</Tag> : null}
-        </div>
-      ),
-    },
-    isAdmin && {
-      title: t('Project'),
-      dataIndex: 'project_name',
-      key: 'project_name',
-      exportRender: (v, r) => v || r.project_id || '',
-      render: (v, r) => v || r.project_id || '-',
-    },
-    {
-      title: t('Action'),
-      // not 'action' / key 'action': the table treats that as the row-action column (hidden, left out of CSV)
-      dataIndex: ['action'],
-      key: 'audit_action',
-      render: (v, r) => (
-        <Tooltip title={`${r.method} ${r.path}`}>
-          <span style={{ fontWeight: 600 }}>{v}</span>
-        </Tooltip>
-      ),
-      exportRender: (v) => v,
-    },
-    {
-      title: t('Resource'),
-      dataIndex: 'resource_name',
-      key: 'resource',
-      exportRender: (v, r) => [r.resource_type, v, r.resource_id].filter(Boolean).join(' / '),
-      render: (v, r) => (
-        <div>
-          <div>{[r.resource_type, v].filter(Boolean).join(': ') || '-'}</div>
-          {r.resource_id ? (
-            <Text type="secondary" style={mono}>
-              {r.resource_id}
-            </Text>
-          ) : null}
-        </div>
-      ),
-    },
-    {
-      title: t('Service'),
-      dataIndex: 'service',
-      key: 'service',
-      render: (v) => v || '-',
-    },
-    {
-      title: t('Result'),
-      dataIndex: 'outcome',
-      key: 'outcome',
-      exportRender: (v, r) => [outcomeText()[v] || v, r.http_status].filter(Boolean).join(' '),
-      render: (v, r) => (
-        <Tooltip title={r.error || ''}>
-          <Tag color={outcomeColor[v] || 'default'}>
-            {outcomeText()[v] || v}
-            {r.http_status ? ` ${r.http_status}` : ''}
-          </Tag>
-        </Tooltip>
-      ),
-    },
-    {
-      title: t('Error'),
-      dataIndex: 'error',
-      key: 'error',
-      defaultHidden: true,
-      render: (v) => v || '-',
-    },
-    {
-      title: t('Source'),
-      dataIndex: 'source',
-      key: 'source',
-      exportRender: (v) => sourceText()[v] || v,
-      render: (v) => <Tag>{sourceText()[v] || v}</Tag>,
-    },
-    {
-      title: t('Request ID'),
-      dataIndex: 'request_id',
-      key: 'request_id',
-      defaultHidden: true,
-      render: (v) => (v ? <span style={mono}>{v}</span> : '-'),
-    },
-    {
-      title: t('Changed Fields'),
-      dataIndex: 'fields',
-      key: 'fields',
-      defaultHidden: true,
-      exportRender: (v) => (v || []).join(', '),
-      render: (v) => (v || []).join(', ') || '-',
-    },
-    {
-      title: t('Duration (ms)'),
-      dataIndex: 'duration_ms',
-      key: 'duration_ms',
-      defaultHidden: true,
-      render: (v) => v ?? '-',
-    },
-    { title: t('Client IP'), dataIndex: 'client_ip', key: 'client_ip', defaultHidden: true, render: (v) => v || '-' },
-  ].filter(Boolean);
+  },
+  {
+    title: t('Service'),
+    dataIndex: 'service',
+    key: 'service',
+    render: (v) => v || '-',
+  },
+  {
+    title: t('Result'),
+    dataIndex: 'outcome',
+    key: 'outcome',
+    exportRender: (v, r) => [outcomeText()[v] || v, r.http_status].filter(Boolean).join(' '),
+    render: (v, r) => (
+      <Tooltip title={r.error || ''}>
+        <Tag color={outcomeColor[v] || 'default'}>
+          {outcomeText()[v] || v}
+          {r.http_status ? ` ${r.http_status}` : ''}
+        </Tag>
+      </Tooltip>
+    ),
+  },
+  {
+    title: t('Error'),
+    dataIndex: 'error',
+    key: 'error',
+    defaultHidden: true,
+    render: (v) => v || '-',
+  },
+  {
+    title: t('Source'),
+    dataIndex: 'source',
+    key: 'source',
+    exportRender: (v) => sourceText()[v] || v,
+    render: (v) => <Tag>{sourceText()[v] || v}</Tag>,
+  },
+  {
+    title: t('Request ID'),
+    dataIndex: 'request_id',
+    key: 'request_id',
+    defaultHidden: true,
+    render: (v) => (v ? <span style={mono}>{v}</span> : '-'),
+  },
+  {
+    title: t('Changed Fields'),
+    dataIndex: 'fields',
+    key: 'fields',
+    defaultHidden: true,
+    exportRender: (v) => (v || []).join(', '),
+    render: (v) => (v || []).join(', ') || '-',
+  },
+  {
+    title: t('Duration (ms)'),
+    dataIndex: 'duration_ms',
+    key: 'duration_ms',
+    defaultHidden: true,
+    render: (v) => v ?? '-',
+  },
+  {
+    title: t('Client IP'),
+    dataIndex: 'client_ip',
+    key: 'client_ip',
+    render: (v) => (v ? <span style={mono}>{v}</span> : '-'),
+  },
+];
 
 const filterParams = (isAdmin) =>
   [
@@ -217,6 +246,7 @@ function AuditUnavailable({ onRetry }) {
 export default function AuditLogList() {
   const isAdmin = useIsAdminPage();
   const [unavailable, setUnavailable] = useState(false);
+  const [opened, setOpened] = useState(null);
 
   const fetchPage = async (args) => {
     try {
@@ -240,8 +270,17 @@ export default function AuditLogList() {
       fetch={() => Promise.resolve([])} // unused: the list is server-side paged
       serverSide={{ fetchPage, pageSizeOptions: [20, 50, 100], downloadPageSize: 100, downloadMax: 10000 }}
       header={unavailable ? <AuditUnavailable /> : null}
-      columns={(ctx) => auditColumns({ isAdmin: ctx.isAdmin })}
+      columns={() => auditColumns({ onOpen: setOpened })}
       filterParams={filterParams(isAdmin)}
+      footer={
+        <AuditEventDrawer
+          event={opened}
+          onClose={() => setOpened(null)}
+          outcomeColor={outcomeColor}
+          outcomeText={outcomeText()}
+          sourceText={sourceText()}
+        />
+      }
     />
   );
 }

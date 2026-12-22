@@ -16,8 +16,17 @@ backup-scheduler -- CINDER_URL=http://audit-proxy:8788/upstream/cinder/v3/{proje
 Per event: time (UTC), user / project / roles (taken from the Keystone token, never from the client), service,
 HTTP method + path (no query string), readable action (`Reboot Instance`, `Delete Volume`...), resource type / id /
 name, request id, HTTP status, outcome (`success`, `accepted` = 202, `failed`, `aborted`), error message, duration,
-client IP, user agent, source (`ui`, `api`, `scheduler`) and the **names** of the changed fields.
-**Request bodies and values are never stored** (no passwords, tokens, user_data). Login bodies are never stored either.
+client IP, user agent, source (`ui`, `api`, `scheduler`), the **names** of the changed fields and `details`: the
+request values as JSON (at most 2 KB, strings cut at 200 characters, lists at 10 items, depth 4).
+In `details`, **the value of every key that looks secret is replaced by `***`**, at any depth: passwords, tokens,
+credentials, private / public keys, `user_data`, certificates, signatures, payloads, `personality`, file contents
+(`src/redact.js`, `SECRET_KEY`). A whole object under such a key is masked (`application_credential`, `auth`
+password blocks). Values under keys that do not look secret are kept: do not put secrets in names, descriptions or
+free-form metadata. For a create (POST), the new resource's id and name are read from the answer (the first 16 KB,
+uncompressed) when the request did not name one.
+
+The `details` column is added by `src/maintenance.js` (`ADD COLUMN IF NOT EXISTS`, maintenance account): run it
+once **before** deploying a proxy that writes it, or every insert fails (`deploy/README.md`, section 4).
 
 ## Database (MariaDB / Galera)
 

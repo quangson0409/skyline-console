@@ -69,6 +69,10 @@ before(async () => {
     if (req.url.includes('/switch_project/')) return res.writeHead(200, { 'content-type': 'application/json' }).end('{"keystone_token":"tok-admin"}');
     if (req.url.includes('/fail')) return res.writeHead(403, { 'content-type': 'application/json' }).end('{"forbidden":{"message":"Policy does not allow this"}}');
     if (req.url.includes('/big')) return res.writeHead(200).end(`size=${body.length}`);
+    if (req.url.endsWith('/security-group-rules')) {
+      upstreamSeen.encoding = req.headers['accept-encoding'];
+      return res.writeHead(201, { 'content-type': 'application/json' }).end('{"security_group_rule":{"id":"rule-0001","direction":"ingress"}}');
+    }
     res.writeHead(req.method === 'POST' ? 202 : 200, { 'content-type': 'application/json', 'x-openstack-request-id': 'req-abc' });
     return res.end('{"ok":true}');
   });
@@ -164,6 +168,22 @@ test('non-admin users only see their own events; admins see all', async () => {
 test('audit API needs a valid token', async () => {
   assert.equal((await call('/audit-api/events')).status, 401);
   assert.equal((await call('/audit-api/events', { headers: { 'x-auth-token': 'nope' } })).status, 401);
+});
+
+test('create: the new id comes from the answer, request values are kept with secrets masked', async () => {
+  const rule = { direction: 'ingress', ethertype: 'IPv4', protocol: 'tcp', port_range_min: 22, port_range_max: 22, remote_ip_prefix: '0.0.0.0/0', security_group_id: 'sg-1' };
+  const r = await call('/api/openstack/regionone/neutron/v2.0/security-group-rules', {
+    method: 'POST',
+    headers: { 'x-auth-token': 'tok-admin', 'accept-encoding': 'gzip, br' },
+    body: { security_group_rule: { ...rule, admin_password: 'Hunter2!' } },
+  });
+  assert.equal(r.status, 201);
+  assert.equal(upstreamSeen.encoding, 'identity'); // the answer is read, so it must not be compressed
+  await settle();
+  const e = (await events('tok-admin', '?action=Create%20Security%20Group%20Rule')).events[0];
+  assert.equal(e.resource_id, 'rule-0001');
+  assert.deepEqual(e.details, { security_group_rule: { ...rule, admin_password: '***' } });
+  assert.ok(!JSON.stringify(e).includes('Hunter2'));
 });
 
 test('login: identity comes from the returned token, body never stored', async () => {

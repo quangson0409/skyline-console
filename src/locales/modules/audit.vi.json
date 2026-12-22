@@ -27,5 +27,15 @@
   "The console could not reach the audit log service (/audit-api). Check that audit-proxy is running and that the reverse proxy forwards /audit-api to it.": "Console không kết nối được dịch vụ nhật ký thao tác (/audit-api). Kiểm tra audit-proxy đang chạy và reverse proxy đã chuyển tiếp /audit-api tới đó.",
   "Time": "Thời gian",
   "User": "Người dùng",
-  "Who changed what, and when: every create, update and delete made through the console.": "Ai đã thay đổi gì, vào lúc nào: mọi thao tác tạo, sửa, xóa thực hiện qua console."
+  "Who changed what, and when: every create, update and delete made through the console.": "Ai đã thay đổi gì, vào lúc nào: mọi thao tác tạo, sửa, xóa thực hiện qua console.",
+  "Event details": "Chi tiết sự kiện",
+  "Who": "Ai thực hiện",
+  "What": "Thao tác gì",
+  "On behalf of": "Thay mặt cho",
+  "Role names": "Vai trò",
+  "Browser / client": "Trình duyệt / client",
+  "Request": "Request",
+  "Request values": "Giá trị gửi lên",
+  "Secret values (passwords, tokens, keys, user data...) are masked as ***.": "Giá trị bí mật (mật khẩu, token, key, user data...) được che thành ***.",
+  "Raw request values": "Giá trị gửi lên (JSON)"
 }

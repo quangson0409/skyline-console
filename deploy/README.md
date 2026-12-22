@@ -346,6 +346,19 @@ SKIP_TESTS=1 ...                                      # bỏ qua test cục bộ
 
 Cập nhật bản thường không cần đụng tới database, ProxySQL hay Skyline Kolla.
 
+**Ngoại lệ: bản audit-proxy thêm cột mới vào `audit_events`** (ví dụ cột `details`, 2026-12-22). Phải chạy job retention một lần **trước** khi cập nhật audit-proxy. Job này chạy `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` bằng user `audit_maint`; user `audit_app` của proxy không có quyền ALTER. Nếu cập nhật proxy trước, mọi lệnh INSERT sẽ lỗi và sự kiện bị bỏ (`dropped` tăng).
+
+Job retention của image cũ chưa biết cột mới, nên lần đầu chạy lệnh ALTER trực tiếp (trên `10.0.29.5`). Lệnh này chạy lại nhiều lần vẫn an toàn:
+
+```bash
+set -a; . /etc/kolla/audit-proxy/maint.env; set +a
+echo 'ALTER TABLE skyline_audit.audit_events ADD COLUMN IF NOT EXISTS `details` VARCHAR(2048) NULL AFTER `fields`;' \
+  | MYSQL_PWD="$DB_MAINT_PASSWORD" docker run --rm -i --network host -e MYSQL_PWD \
+    10.0.29.5:5000/openstack.kolla/mariadb-server:2026.1-ubuntu-noble mariadb -h10.0.29.10 -uaudit_maint --skip-ssl
+```
+
+Các lần sau, `audit-maint.sh` của image mới tự chạy lệnh này mỗi ngày.
+
 ## 5. Kiểm tra sau triển khai
 
 ### 5.1. Từng controller

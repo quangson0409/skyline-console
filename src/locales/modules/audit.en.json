@@ -27,5 +27,15 @@
   "The console could not reach the audit log service (/audit-api). Check that audit-proxy is running and that the reverse proxy forwards /audit-api to it.": "The console could not reach the audit log service (/audit-api). Check that audit-proxy is running and that the reverse proxy forwards /audit-api to it.",
   "Time": "Time",
   "User": "User",
-  "Who changed what, and when: every create, update and delete made through the console.": "Who changed what, and when: every create, update and delete made through the console."
+  "Who changed what, and when: every create, update and delete made through the console.": "Who changed what, and when: every create, update and delete made through the console.",
+  "Event details": "Event details",
+  "Who": "Who",
+  "What": "What",
+  "On behalf of": "On behalf of",
+  "Role names": "Roles",
+  "Browser / client": "Browser / client",
+  "Request": "Request",
+  "Request values": "Request values",
+  "Secret values (passwords, tokens, keys, user data...) are masked as ***.": "Secret values (passwords, tokens, keys, user data...) are masked as ***.",
+  "Raw request values": "Raw request values"
 }

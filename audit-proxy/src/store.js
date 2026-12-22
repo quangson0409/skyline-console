@@ -11,9 +11,9 @@ import { randomUUID } from 'node:crypto';
 const COLS = [
   'ts', 'event_uid', 'actor', 'on_behalf_of', 'user_id', 'user_name', 'project_id', 'project_name', 'roles',
   'service', 'method', 'path', 'action', 'resource_type', 'resource_id', 'resource_name', 'request_id',
-  'http_status', 'outcome', 'error', 'duration_ms', 'client_ip', 'user_agent', 'source', 'fields',
+  'http_status', 'outcome', 'error', 'duration_ms', 'client_ip', 'user_agent', 'source', 'fields', 'details',
 ];
-const LIMITS = { path: 512, action: 160, resource_name: 255, resource_id: 255, error: 512, user_agent: 255, user_name: 255, project_name: 255, roles: 255, fields: 1024, on_behalf_of: 255 };
+const LIMITS = { path: 512, action: 160, resource_name: 255, resource_id: 255, error: 512, user_agent: 255, user_name: 255, project_name: 255, roles: 255, fields: 1024, on_behalf_of: 255, details: 2048 };
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
 /** UTC 'YYYY-MM-DD HH:MM:SS.mmm' (the DB session is always UTC) */
@@ -43,7 +43,15 @@ export function toRow(ev) {
   return row;
 }
 
-const rowOut = (r) => ({ ...r, ts: fromDbTime(r.ts), roles: r.roles ? String(r.roles).split(',') : [], fields: r.fields ? String(r.fields).split(',') : [] });
+const parseDetails = (v) => {
+  if (!v) return null;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return String(v); // cut at the column limit: shown as text
+  }
+};
+const rowOut = (r) => ({ ...r, ts: fromDbTime(r.ts), roles: r.roles ? String(r.roles).split(',') : [], fields: r.fields ? String(r.fields).split(',') : [], details: parseDetails(r.details) });
 
 /** WHERE clause shared by both drivers; `?` placeholders only */
 export function buildWhere(f = {}) {
@@ -143,6 +151,9 @@ class SqliteStore extends BufferedStore {
       id INTEGER PRIMARY KEY AUTOINCREMENT, ${COLS.map((c) => `${c} ${c === 'http_status' || c === 'duration_ms' ? 'INTEGER' : 'TEXT'}`).join(', ')});
       CREATE INDEX IF NOT EXISTS idx_ts ON audit_events (ts);
       CREATE INDEX IF NOT EXISTS idx_user ON audit_events (user_id, ts);`);
+    // databases created before a column was added
+    const have = new Set(s.db.prepare('PRAGMA table_info(audit_events)').all().map((c) => c.name));
+    for (const c of COLS) if (!have.has(c)) s.db.exec(`ALTER TABLE audit_events ADD COLUMN ${c} TEXT`);
     return s;
   }
 

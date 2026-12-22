@@ -46,6 +46,8 @@ export async function runMaintenance(env = process.env, log = console.log) {
   const mysql = await import('mysql2/promise');
   const conn = await mysql.createConnection({ host: cfg.db.host, port: cfg.db.port, user: cfg.db.maintUser, password: cfg.db.maintPassword, database: cfg.db.name });
   try {
+    // schema upgrades the INSERT+SELECT account cannot make (idempotent); run before deploying a proxy that writes them
+    await conn.query('ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS `details` VARCHAR(2048) NULL AFTER `fields`');
     const [rows] = await conn.query("SELECT PARTITION_NAME AS n FROM information_schema.PARTITIONS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'audit_events' AND PARTITION_NAME IS NOT NULL", [cfg.db.name]);
     const { add, drop } = plan({ existing: rows.map((r) => r.n), retentionDays: cfg.retentionDays });
     if (add.length) {
