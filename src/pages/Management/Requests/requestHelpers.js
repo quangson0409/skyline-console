@@ -68,17 +68,57 @@ export function quotaRows(region = {}, sizes = {}, order = []) {
   return rows;
 }
 
+/** Task types that change a project's quota: a size (Adjutant) or custom values (plugin skyline_adjutant) */
+export const QUOTA_TASK_TYPES = ['update_quota', 'request_custom_quota'];
+
+/**
+ * The changes of a custom quota request, one entry per resource.
+ * @param quota    {service: {resource: newValue}}
+ * @param previous {region: {service: {resource: oldValue}}} as stored by the plugin; the first region is shown
+ */
+export function quotaChanges(quota = {}, previous = {}) {
+  const before = Object.values(previous || {})[0] || {};
+  const changes = [];
+  Object.entries(quota || {}).forEach(([service, values]) => {
+    Object.entries(values || {}).forEach(([resource, to]) => {
+      changes.push({ key: `${service}.${resource}`, service, resource, from: before[service]?.[resource], to });
+    });
+  });
+  return changes;
+}
+
+/**
+ * Body `quota` of a custom request from the values typed in the quota table: only the rows whose value differs
+ * from the current quota.
+ * @param values {"nova.cores": 40, ...}
+ * @param rows   rows of quotaRows()
+ */
+export function customQuotaPayload(values = {}, rows = []) {
+  const quota = {};
+  rows.forEach((row) => {
+    const value = values[row.key];
+    if (value === undefined || value === null || value === '' || Number(value) === row.current) return;
+    if (!quota[row.service]) quota[row.service] = {};
+    quota[row.service][row.resource] = Number(value);
+  });
+  return quota;
+}
+
 /** One row of the admin approval table from an Adjutant task (GET /v1/tasks) */
 export function requestRow(task = {}) {
   const data = taskData(task);
   const user = task.keystone_user || {};
-  const isQuota = task.task_type === 'update_quota';
+  const isQuota = QUOTA_TASK_TYPES.includes(task.task_type);
+  const isCustom = task.task_type === 'request_custom_quota';
   return {
     key: task.uuid,
     uuid: task.uuid,
     type: task.task_type,
+    isQuota,
     status: taskStatus(task),
     summary: isQuota ? data.size || '' : data.project_name || '',
+    changes: isCustom ? quotaChanges(data.quota, data.previous) : [],
+    reason: isCustom ? data.reason || '' : '',
     regions: isQuota ? data.regions || [] : [],
     description: isQuota ? '' : data.description || '',
     requester: user.username || user.user_id || '',

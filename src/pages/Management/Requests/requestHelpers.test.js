@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/api/core/client', () => ({ handleSessionExpired: () => {}, isTokenExpired: () => false }));
 vi.mock('@/core/i18n', () => ({ t: (s) => s }));
 
-const { canRequestQuota, quotaRows, requestRow } = await import('./requestHelpers');
+const { canRequestQuota, customQuotaPayload, quotaChanges, quotaRows, requestRow } = await import('./requestHelpers');
 const { taskFilters, taskStatus, adjutantErrorMessage } = await import('@/api/console/adjutant');
 
 const sizes = {
@@ -81,12 +81,12 @@ describe('adjutant helpers', () => {
 
   it('builds the task filters', () => {
     expect(JSON.parse(taskFilters())).toEqual({
-      task_type: { in: ['update_quota', 'request_project'] },
+      task_type: { in: ['update_quota', 'request_custom_quota', 'request_project'] },
       cancelled: { exact: false },
       approved: { exact: false },
     });
     expect(JSON.parse(taskFilters({ status: 'all' }))).toEqual({
-      task_type: { in: ['update_quota', 'request_project'] },
+      task_type: { in: ['update_quota', 'request_custom_quota', 'request_project'] },
     });
   });
 
@@ -100,5 +100,56 @@ describe('adjutant helpers', () => {
     expect(canRequestQuota(['member'])).toBe(false);
     expect(canRequestQuota(['member', 'project_admin'])).toBe(true);
     expect(canRequestQuota([{ name: 'admin' }])).toBe(true);
+  });
+});
+
+describe('custom quota', () => {
+  const rows = [
+    { key: 'nova.cores', service: 'nova', resource: 'cores', current: 20 },
+    { key: 'nova.ram', service: 'nova', resource: 'ram', current: 51200 },
+    { key: 'cinder.gigabytes', service: 'cinder', resource: 'gigabytes', current: 1000 },
+  ];
+
+  it('sends only the values that differ from the current quota', () => {
+    const values = { 'nova.cores': 40, 'nova.ram': 51200, 'cinder.gigabytes': null };
+    expect(customQuotaPayload(values, rows)).toEqual({ nova: { cores: 40 } });
+    expect(customQuotaPayload({}, rows)).toEqual({});
+    expect(customQuotaPayload({ 'cinder.gigabytes': 0 }, rows)).toEqual({ cinder: { gigabytes: 0 } });
+  });
+
+  it('pairs each new value with the stored previous value of the first region', () => {
+    const changes = quotaChanges({ nova: { cores: 40, ram: 102400 } }, { HN: { nova: { cores: 20 } } });
+    expect(changes).toEqual([
+      { key: 'nova.cores', service: 'nova', resource: 'cores', from: 20, to: 40 },
+      { key: 'nova.ram', service: 'nova', resource: 'ram', from: undefined, to: 102400 },
+    ]);
+  });
+
+  it('maps a request_custom_quota task to a quota row with changes and reason', () => {
+    const row = requestRow({
+      uuid: 'u1',
+      task_type: 'request_custom_quota',
+      project_id: 'p1',
+      keystone_user: { username: 'alice', project_name: 'demo' },
+      actions: [
+        {
+          valid: true,
+          data: {
+            quota: { nova: { cores: 40 } },
+            previous: { HN: { nova: { cores: 20 } } },
+            regions: ['HN'],
+            reason: 'ci',
+          },
+        },
+      ],
+    });
+    expect(row).toMatchObject({
+      isQuota: true,
+      regions: ['HN'],
+      reason: 'ci',
+      requesterProject: 'demo',
+      status: 'pending',
+    });
+    expect(row.changes).toEqual([{ key: 'nova.cores', service: 'nova', resource: 'cores', from: 20, to: 40 }]);
   });
 });

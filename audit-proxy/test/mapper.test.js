@@ -130,6 +130,15 @@ test('adjutant: quota and project requests, approve and cancel', () => {
   const p = classify({ kind: 'adjutant', method: 'POST', path: '/adjutant-api/v1/actions/RequestProject', body: { project_name: 'team-a' } });
   assert.equal(p.action, 'Request Project');
   assert.equal(p.resource_name, 'team-a');
+  const c = classify({
+    kind: 'adjutant',
+    method: 'POST',
+    path: '/adjutant-api/v1/actions/RequestCustomQuota',
+    body: { quota: { nova: { cores: 40 }, cinder: { gigabytes: 2000 } }, regions: ['HN'] },
+  });
+  assert.equal(c.action, 'Request Custom Quota');
+  assert.equal(c.resource_type, 'Quota Request');
+  assert.equal(c.resource_name, 'nova.cores=40, cinder.gigabytes=2000');
   const id = 'a'.repeat(32);
   const ok = classify({ kind: 'adjutant', method: 'POST', path: `/adjutant-api/v1/tasks/${id}`, body: { approved: true } });
   assert.equal(ok.action, 'Approve Request');

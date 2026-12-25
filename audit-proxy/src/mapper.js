@@ -172,6 +172,14 @@ function classifyAdjutant(m, segs, body, out) {
   if (first === 'openstack' && second === 'quotas' && m === 'POST') {
     return { ...out, action: 'Request Quota Change', resource_type: 'Quota Request', resource_name: str(body?.size) };
   }
+  if (first === 'actions' && second === 'RequestCustomQuota' && m === 'POST') {
+    // name = the requested values, e.g. "nova.cores=40, cinder.gigabytes=2000"
+    const quota = body && typeof body.quota === 'object' ? body.quota : {};
+    const name = Object.entries(quota)
+      .flatMap(([svc, values]) => Object.entries(values && typeof values === 'object' ? values : {}).map(([k, v]) => `${svc}.${k}=${v}`))
+      .join(', ');
+    return { ...out, action: 'Request Custom Quota', resource_type: 'Quota Request', resource_name: str(name) || null };
+  }
   if (first === 'actions' && second === 'RequestProject' && m === 'POST') {
     return { ...out, action: 'Request Project', resource_type: 'Project Request', resource_name: str(body?.project_name) };
   }

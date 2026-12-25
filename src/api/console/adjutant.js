@@ -70,7 +70,7 @@ adjutantClient.interceptors.response.use(
   }
 );
 
-export const REQUEST_TASK_TYPES = ['update_quota', 'request_project'];
+export const REQUEST_TASK_TYPES = ['update_quota', 'request_custom_quota', 'request_project'];
 
 /** Status of a task from its flags (Adjutant has no status field) */
 export const taskStatus = (task = {}) => {
@@ -80,7 +80,10 @@ export const taskStatus = (task = {}) => {
   return 'pending';
 };
 
-/** The merged action data of a task: {size, regions} for quota, {project_name, description} for a project */
+/**
+ * The merged action data of a task: {size, regions} for a size change, {quota, previous, regions, reason} for custom
+ * values, {project_name, description} for a project
+ */
 export const taskData = (task = {}) =>
   (task.actions || []).reduce((acc, action) => ({ ...acc, ...(action.data || {}) }), {});
 
@@ -98,6 +101,10 @@ export const adjutantApi = {
   // quota (project_admin / project_mod / admin of the current project)
   getQuotas: () => adjutantClient.get('/v1/openstack/quotas'),
   requestQuota: ({ size, regions }) => adjutantClient.post('/v1/openstack/quotas', { size, regions }),
+  // custom values (plugin skyline_adjutant): quota = {nova: {cores: 40}}; only the given resources change
+  listCustomQuotaRequests: () => adjutantClient.get('/v1/actions/RequestCustomQuota'),
+  requestCustomQuota: ({ quota, regions, reason }) =>
+    adjutantClient.post('/v1/actions/RequestCustomQuota', { quota, regions, reason }),
 
   // new project (any logged-in user; the requester comes from the token)
   listProjectRequests: () => adjutantClient.get('/v1/actions/RequestProject'),

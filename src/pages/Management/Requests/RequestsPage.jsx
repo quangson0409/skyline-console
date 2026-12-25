@@ -1,5 +1,6 @@
 /**
- * Requests (project side) - /management/request. Ask an admin for a bigger quota size or for a new project.
+ * Requests (project side) - /management/request. Ask an admin for a quota change (a size, or custom values per
+ * resource) or for a new project.
  * Both go to Adjutant (docs/ADJUTANT.md) and wait for an admin on /management/request-admin; nothing changes before.
  * Tabs synced with ?tab=quota|project.
  */
@@ -13,7 +14,9 @@ import {
   Empty,
   Form,
   Input,
+  InputNumber,
   Popconfirm,
+  Segmented,
   Select,
   Space,
   Spin,
@@ -27,7 +30,16 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@/core/i18n';
 import { useAuthStore } from '@/store/authStore';
 import { adjutantApi, isAdjutantUnavailable } from '@/api/console/adjutant';
-import { QUOTA_LABELS, SERVICE_LABELS, STATUS_COLORS, canRequestQuota, quotaRows } from './requestHelpers';
+import {
+  QUOTA_LABELS,
+  SERVICE_LABELS,
+  STATUS_COLORS,
+  canRequestQuota,
+  customQuotaPayload,
+  quotaChanges,
+  quotaRows,
+} from './requestHelpers';
+import QuotaChanges from './QuotaChanges';
 
 const fmtDate = (v) => (v ? new Date(v).toLocaleString() : '-');
 const num = (v) => (v === undefined || v === null ? '-' : v === -1 ? '∞' : v);
@@ -42,16 +54,26 @@ function QuotaTab() {
   const roles = useAuthStore((s) => s.user?.roles || []);
   const allowed = canRequestQuota(roles);
   const [data, setData] = useState(null);
+  const [customList, setCustomList] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState('size');
   const [size, setSize] = useState();
+  const [values, setValues] = useState({});
+  const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setData(await adjutantApi.getQuotas());
+      const [quotas, custom] = await Promise.all([
+        adjutantApi.getQuotas(),
+        // an Adjutant without the skyline_adjutant plugin has no custom requests: keep the size requests working
+        adjutantApi.listCustomQuotaRequests().catch(() => null),
+      ]);
+      setData(quotas);
+      setCustomList(custom?.requests || []);
     } catch (e) {
       setError(e);
     } finally {
@@ -82,14 +104,29 @@ function QuotaTab() {
   const sizes = data.quota_sizes || {};
   const region = (data.regions || [])[0] || {};
   const regions = (data.regions || []).map((r) => r.region);
-  const pending = (data.active_quota_tasks || []).some((task) => task.status === 'Awaiting Approval');
+  const rows = quotaRows(region, sizes, order);
+  const payload = customQuotaPayload(values, rows);
+  const changeCount = Object.values(payload).reduce((n, v) => n + Object.keys(v).length, 0);
+  const pending = [...(data.active_quota_tasks || []), ...customList].some(
+    (task) => task.status === 'Awaiting Approval'
+  );
+  const history = [
+    ...(data.active_quota_tasks || []).map((task) => ({ ...task, kind: 'size' })),
+    ...customList.map((task) => ({ ...task, kind: 'custom', changes: quotaChanges(task.quota, task.previous) })),
+  ].sort((a, b) => String(b.task_created).localeCompare(String(a.task_created)));
 
   const submit = async () => {
     setSubmitting(true);
     try {
-      await adjutantApi.requestQuota({ size, regions });
+      if (mode === 'custom') {
+        await adjutantApi.requestCustomQuota({ quota: payload, regions, reason: reason.trim() });
+        setValues({});
+        setReason('');
+      } else {
+        await adjutantApi.requestQuota({ size, regions });
+        setSize(undefined);
+      }
       message.success(t('Request sent. An administrator will review it.'));
-      setSize(undefined);
       load();
     } catch (e) {
       message.error(e.message || t('Request failed'));
@@ -108,22 +145,40 @@ function QuotaTab() {
     { title: t('Resource'), dataIndex: 'resource', render: (v, row) => t(QUOTA_LABELS[row.service]?.[v] || v) },
     { title: t('Used'), dataIndex: 'usage', align: 'right', render: num },
     { title: t('Current Quota'), dataIndex: 'current', align: 'right', render: (v) => <b>{num(v)}</b> },
-    ...order.map((s) => ({
-      title: (
-        <span>
-          {s}
-          {s === region.current_quota_size && (
-            <Tag color="blue" style={{ marginLeft: 6 }}>
-              {t('current')}
-            </Tag>
-          )}
-        </span>
-      ),
-      dataIndex: `size:${s}`,
-      align: 'right',
-      render: num,
-    })),
   ];
+  const sizeColumns = order.map((s) => ({
+    title: (
+      <span>
+        {s}
+        {s === region.current_quota_size && (
+          <Tag color="blue" style={{ marginLeft: 6 }}>
+            {t('current')}
+          </Tag>
+        )}
+      </span>
+    ),
+    dataIndex: `size:${s}`,
+    align: 'right',
+    render: num,
+  }));
+  const requestedColumn = {
+    title: t('Requested'),
+    key: 'requested',
+    width: 150,
+    align: 'right',
+    render: (_, row) => (
+      <InputNumber
+        size="small"
+        style={{ width: 130 }}
+        min={Math.max(Number(row.usage) || 0, 0)}
+        precision={0}
+        placeholder={row.current === undefined ? '' : String(row.current)}
+        value={values[row.key]}
+        onChange={(v) => setValues((prev) => ({ ...prev, [row.key]: v }))}
+      />
+    ),
+  };
+  const canSubmit = mode === 'custom' ? changeCount > 0 : Boolean(size);
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
@@ -135,25 +190,52 @@ function QuotaTab() {
           <span>
             {t('Current size')}: <Tag color="blue">{region.current_quota_size || t('custom')}</Tag>
           </span>
-          <Select
-            style={{ width: 180 }}
-            placeholder={t('Requested size')}
-            value={size}
-            onChange={setSize}
-            options={order.filter((s) => s !== region.current_quota_size).map((s) => ({ value: s, label: s }))}
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'size', label: t('Quota size') },
+              { value: 'custom', label: t('Custom values') },
+            ]}
           />
+          {mode === 'size' ? (
+            <Select
+              style={{ width: 180 }}
+              placeholder={t('Requested size')}
+              value={size}
+              onChange={setSize}
+              options={order.filter((s) => s !== region.current_quota_size).map((s) => ({ value: s, label: s }))}
+            />
+          ) : (
+            <Typography.Text type="secondary">
+              {changeCount > 0
+                ? t('{count} value(s) changed', { count: changeCount })
+                : t('Type the new value of each resource you need in the Requested column.')}
+            </Typography.Text>
+          )}
           <Popconfirm
             title={t('Send the quota request?')}
             description={t('The new quota applies only after an administrator approves it.')}
             onConfirm={submit}
-            disabled={!size}
+            disabled={!canSubmit}
           >
-            <Button type="primary" disabled={!size || pending} loading={submitting}>
+            <Button type="primary" disabled={!canSubmit || pending} loading={submitting}>
               {t('Request Quota Change')}
             </Button>
           </Popconfirm>
           <Button icon={<ReloadOutlined />} onClick={load} loading={loading} />
         </Space>
+        {mode === 'custom' && (
+          <Input.TextArea
+            style={{ marginTop: 12 }}
+            rows={2}
+            maxLength={500}
+            showCount
+            placeholder={t('Reason for the request (optional): what the resources are for')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+        )}
         {pending && (
           <Alert
             style={{ marginTop: 12 }}
@@ -167,8 +249,8 @@ function QuotaTab() {
         size="small"
         rowKey="key"
         loading={loading}
-        columns={columns}
-        dataSource={quotaRows(region, sizes, order)}
+        columns={mode === 'custom' ? [...columns, requestedColumn] : [...columns, ...sizeColumns]}
+        dataSource={rows}
         pagination={false}
       />
       <Card size="small" title={t('Recent quota requests')}>
@@ -177,16 +259,30 @@ function QuotaTab() {
           rowKey="id"
           pagination={false}
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('No requests yet')} /> }}
-          dataSource={data.active_quota_tasks || []}
+          dataSource={history}
           columns={[
-            { title: t('Size'), dataIndex: 'size' },
+            {
+              title: t('Request'),
+              key: 'request',
+              render: (_, row) =>
+                row.kind === 'custom' ? (
+                  <QuotaChanges changes={row.changes} />
+                ) : (
+                  <span>
+                    {t('Size')}: <b>{row.size}</b>
+                  </span>
+                ),
+            },
+            { title: t('Reason'), dataIndex: 'reason', render: (v) => v || '-' },
             { title: t('Regions'), dataIndex: 'regions', render: (v) => (v || []).join(', ') },
             { title: t('Requested by'), dataIndex: 'request_user' },
             { title: t('Created At'), dataIndex: 'task_created', render: fmtDate },
             {
               title: t('Status'),
               dataIndex: 'status',
-              render: (v) => <Tag color={v === 'Completed' ? 'green' : 'gold'}>{t(v)}</Tag>,
+              render: (v) => (
+                <Tag color={v === 'Completed' ? 'green' : v === 'Cancelled' ? 'default' : 'gold'}>{t(v)}</Tag>
+              ),
             },
           ]}
         />

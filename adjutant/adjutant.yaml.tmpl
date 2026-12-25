@@ -43,6 +43,7 @@ api:
   active_delegate_apis:
     - UpdateProjectQuotas
     - RequestProject
+    - RequestCustomQuota
 notifications:
   handler_defaults:
     EmailNotification:
@@ -77,6 +78,8 @@ workflow:
         token: null
         completed: null
     request_project:
+      allow_auto_approve: false
+    request_custom_quota:
       allow_auto_approve: false
 quota:
   # small = the lab's current default quota; medium x2, large x4

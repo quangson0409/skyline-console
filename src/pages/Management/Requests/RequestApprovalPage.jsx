@@ -23,9 +23,14 @@ import { CheckOutlined, CloseOutlined, ReloadOutlined, WarningOutlined } from '@
 import { useTranslation } from '@/core/i18n';
 import { adjutantApi, isAdjutantUnavailable } from '@/api/console/adjutant';
 import { STATUS_COLORS, requestRow } from './requestHelpers';
+import QuotaChanges from './QuotaChanges';
 
 const fmtDate = (v) => (v ? new Date(v).toLocaleString() : '-');
-const TYPE_LABELS = { update_quota: 'Quota Change', request_project: 'New Project' };
+const TYPE_LABELS = {
+  update_quota: 'Quota Change',
+  request_custom_quota: 'Custom Quota',
+  request_project: 'New Project',
+};
 const STATUS_LABELS = { pending: 'Pending', approved: 'Approved', completed: 'Completed', cancelled: 'Cancelled' };
 
 export default function RequestApprovalPage() {
@@ -71,13 +76,18 @@ export default function RequestApprovalPage() {
       title: t('Type'),
       dataIndex: 'type',
       width: 130,
-      render: (v) => <Tag color={v === 'update_quota' ? 'purple' : 'cyan'}>{t(TYPE_LABELS[v] || v)}</Tag>,
+      render: (v, row) => <Tag color={row.isQuota ? 'purple' : 'cyan'}>{t(TYPE_LABELS[v] || v)}</Tag>,
     },
     {
       title: t('Request'),
       dataIndex: 'summary',
       render: (v, row) =>
-        row.type === 'update_quota' ? (
+        row.type === 'request_custom_quota' ? (
+          <span>
+            <QuotaChanges changes={row.changes} />
+            {row.reason && <div style={{ color: 'var(--sk-text-tertiary)' }}>{row.reason}</div>}
+          </span>
+        ) : row.type === 'update_quota' ? (
           <span>
             {t('Size')}: <b>{v}</b>
             {row.regions.length > 0 && <Typography.Text type="secondary"> ({row.regions.join(', ')})</Typography.Text>}
@@ -94,8 +104,7 @@ export default function RequestApprovalPage() {
       title: t('Project'),
       dataIndex: 'requesterProject',
       width: 180,
-      render: (v, row) =>
-        row.type === 'update_quota' ? <b>{v}</b> : <Typography.Text type="secondary">{v}</Typography.Text>,
+      render: (v, row) => (row.isQuota ? <b>{v}</b> : <Typography.Text type="secondary">{v}</Typography.Text>),
     },
     { title: t('Created At'), dataIndex: 'created', width: 170, render: fmtDate },
     {
@@ -123,7 +132,7 @@ export default function RequestApprovalPage() {
             <Popconfirm
               title={t('Approve this request?')}
               description={
-                row.type === 'update_quota'
+                row.isQuota
                   ? t('The quota of the project is changed at once.')
                   : t('The project is created at once and the requester becomes its owner.')
               }
@@ -193,6 +202,9 @@ export default function RequestApprovalPage() {
               <Descriptions size="small" column={1} bordered>
                 <Descriptions.Item label={t('Request ID')}>{row.uuid}</Descriptions.Item>
                 {row.projectId && <Descriptions.Item label={t('Project ID')}>{row.projectId}</Descriptions.Item>}
+                {row.regions.length > 0 && (
+                  <Descriptions.Item label={t('Regions')}>{row.regions.join(', ')}</Descriptions.Item>
+                )}
                 {row.notes.length > 0 && (
                   <Descriptions.Item label={t('Notes')}>
                     {row.notes.map((n, i) => (
