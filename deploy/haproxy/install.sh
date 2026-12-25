@@ -9,6 +9,7 @@
 #
 #   deploy/haproxy/install.sh                                  # install / update skyline-console-v2.cfg (:8090)
 #   deploy/haproxy/install.sh install skyline-scheduler.cfg    # the backup-scheduler leader (:8787)
+#   deploy/haproxy/install.sh install skyline-adjutant.cfg     # Adjutant, quota and project requests (:5050)
 #   deploy/haproxy/install.sh remove [file]                    # take it out again
 # Run from the repository root; needs SSH to the deployment node, which reaches the controllers.
 set -euo pipefail
@@ -23,6 +24,7 @@ SSH="ssh -o BatchMode=yes"
 case "$NAME" in
   skyline-console-v2.cfg) CHECK_URL="http://$VIP:8090/audit-api/health" ;;
   skyline-scheduler.cfg)  CHECK_URL="http://$VIP:8787/api/v1/leader" ;;
+  skyline-adjutant.cfg)   CHECK_URL="http://$VIP:5050/v1" ;;
   *) echo "unknown service file: $NAME" >&2; exit 1 ;;
 esac
 

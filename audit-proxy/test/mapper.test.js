@@ -121,3 +121,20 @@ test('createdResource reads { type: { id, name } } and { id, name }', () => {
   assert.equal(createdResource(null), null);
   assert.equal(createdResource([{ id: 'x' }]), null);
 });
+
+test('adjutant: quota and project requests, approve and cancel', () => {
+  const q = classify({ kind: 'adjutant', method: 'POST', path: '/adjutant-api/v1/openstack/quotas', body: { size: 'medium', regions: ['HN'] } });
+  assert.equal(q.service, 'adjutant');
+  assert.equal(q.action, 'Request Quota Change');
+  assert.equal(q.resource_name, 'medium');
+  const p = classify({ kind: 'adjutant', method: 'POST', path: '/adjutant-api/v1/actions/RequestProject', body: { project_name: 'team-a' } });
+  assert.equal(p.action, 'Request Project');
+  assert.equal(p.resource_name, 'team-a');
+  const id = 'a'.repeat(32);
+  const ok = classify({ kind: 'adjutant', method: 'POST', path: `/adjutant-api/v1/tasks/${id}`, body: { approved: true } });
+  assert.equal(ok.action, 'Approve Request');
+  assert.equal(ok.resource_id, id);
+  assert.equal(classify({ kind: 'adjutant', method: 'DELETE', path: `/adjutant-api/v1/tasks/${id}` }).action, 'Cancel Request');
+  assert.equal(classify({ kind: 'adjutant', method: 'GET', path: '/adjutant-api/v1/tasks' }), null);
+});
+

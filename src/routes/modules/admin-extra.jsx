@@ -26,6 +26,9 @@ const MetadataDetail = lazy(() => import('@/pages/Configuration/Metadata/Metadat
 /* Maintenance (legacy pages/management/routes/index.js) */
 const RecycleBinList = lazy(() => import('@/pages/Management/RecycleBin/RecycleBinList'));
 const AuditLogList = lazy(() => import('@/pages/Management/AuditLogs/AuditLogList'));
+/* Quota and project requests (Adjutant, docs/ADJUTANT.md) */
+const RequestsPage = lazy(() => import('@/pages/Management/Requests/RequestsPage'));
+const RequestApprovalPage = lazy(() => import('@/pages/Management/Requests/RequestApprovalPage'));
 const RecycleBinDetail = lazy(() => import('@/pages/Management/RecycleBin/RecycleBinDetail'));
 
 /* Optimization (Watcher - OpenStack Optimization Service) */
@@ -69,6 +72,8 @@ export default [
   // audit trail written by audit-proxy: own activity / all users (administrators)
   { path: 'management/audit-logs', component: AuditLogList },
   { path: 'management/audit-logs-admin', component: AuditLogList },
+  { path: 'management/request', component: RequestsPage },
+  { path: 'management/request-admin', component: RequestApprovalPage },
 
   // Watcher Optimization routes (Admin)
   { path: 'optimization/audit-templates-admin', component: AuditTemplateList },

@@ -293,6 +293,7 @@ export const getTenantMenu = (t = (s) => s) => [
     children: [
       { key: '/management/recycle-bin', path: '/management/recycle-bin', label: t('Recycle Bin') },
       { key: '/management/audit-logs', path: '/management/audit-logs', label: t('My Activity') },
+      { key: '/management/request', path: '/management/request', label: t('Requests') },
     ],
   },
 ];
@@ -537,6 +538,11 @@ export const getAdminMenu = (t = (s) => s) => [
         path: '/identity/role-admin',
         label: t('Roles'),
       },
+      {
+        key: '/management/request-admin',
+        path: '/management/request-admin',
+        label: t('Request Approval'),
+      },
     ],
   },
   {
@@ -759,6 +765,9 @@ export const MENU_ENDPOINTS = {
   '/network/port-mirroring-admin': 'neutron-ext:taas',
   '/ha': 'masakari',
   '/optimization': 'watcher',
+  // No entry for /management/request(-admin): Skyline's login payload lists only the services in its
+  // service_mapping, never Adjutant (type admin-logic). Those pages show "Request service is not available"
+  // themselves when /adjutant-api does not answer (docs/ADJUTANT.md).
 };
 
 /** Endpoint a path depends on, or null (longest matching key wins) */

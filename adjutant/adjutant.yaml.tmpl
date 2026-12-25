@@ -1,0 +1,167 @@
+# Adjutant config for the Skyline console (quota and project requests, every request approved by an admin).
+# adjutant/scripts/provision.sh renders it on the deployment node into /etc/kolla/audit-proxy/adjutant/adjutant.yaml
+# (0600): the @@...@@ placeholders are the generated secrets and never reach git or the dev machine.
+# Reference: etc/adjutant.yaml of python-adjutant 12.0.0; docs/ADJUTANT.md.
+django:
+  secret_key: "@@DJANGO_SECRET@@"
+  debug: false
+  allowed_hosts:
+    - "*"
+  databases:
+    default:
+      ENGINE: django.db.backends.mysql
+      NAME: adjutant
+      USER: adjutant
+      PASSWORD: "@@DB_PASSWORD@@"
+      # ProxySQL on the VIP, like the other console services
+      HOST: "@@VIP@@"
+      PORT: "3306"
+      CONN_MAX_AGE: 0
+      ATOMIC_REQUESTS: false
+      AUTOCOMMIT: true
+      OPTIONS:
+        charset: utf8mb4
+  # container stdout -> syslog -> OpenSearch
+  log_file: /dev/stdout
+  email:
+    # no SMTP in the lab: mails are dropped (the console shows the tasks; nothing that needs a mail is enabled)
+    email_backend: django.core.mail.backends.dummy.EmailBackend
+identity:
+  token_cache_time: 300
+  can_edit_users: false
+  username_is_email: false
+  auth:
+    username: adjutant
+    password: "@@KEYSTONE_PASSWORD@@"
+    project_name: service
+    project_domain_id: default
+    user_domain_id: default
+    auth_url: "http://@@VIP@@:5000/v3"
+    interface: public
+api:
+  # only what the console uses; Adjutant's anonymous sign-up and user APIs stay off
+  active_delegate_apis:
+    - UpdateProjectQuotas
+    - RequestProject
+notifications:
+  handler_defaults:
+    EmailNotification:
+      from: no-reply@skyline.local
+      reply: no-reply@skyline.local
+      template: notification.txt
+workflow:
+  horizon_url: "http://@@VIP@@:8090/"
+  default_token_expiry: 86400
+  task_defaults:
+    emails:
+      initial: null
+      token: null
+      completed: null
+    notifications:
+      standard_handlers: []
+      error_handlers: []
+  action_defaults:
+    NewProjectAction:
+      # the requester of an approved project becomes its owner; project_admin also lets them ask for more quota
+      default_roles:
+        - member
+        - project_admin
+    UpdateProjectQuotasAction:
+      size_difference_threshold: 0.1
+      days_between_autoapprove: 30
+  tasks:
+    update_quota:
+      allow_auto_approve: false
+      emails:
+        initial: null
+        token: null
+        completed: null
+    request_project:
+      allow_auto_approve: false
+quota:
+  # small = the lab's current default quota; medium x2, large x4
+  sizes_ascending:
+    - small
+    - medium
+    - large
+  services:
+    "*":
+      - nova
+      - cinder
+      - neutron
+  sizes:
+    small:
+      nova:
+        instances: 10
+        cores: 20
+        ram: 51200
+        key_pairs: 100
+        metadata_items: 128
+        injected_files: 5
+        injected_file_content_bytes: 10240
+        server_groups: 10
+        server_group_members: 10
+      cinder:
+        volumes: 10
+        gigabytes: 1000
+        snapshots: 10
+        backups: 10
+        backup_gigabytes: 1000
+      neutron:
+        network: 100
+        subnet: 100
+        port: 500
+        router: 10
+        floatingip: 50
+        security_group: 10
+        security_group_rule: 100
+    medium:
+      nova:
+        instances: 20
+        cores: 40
+        ram: 102400
+        key_pairs: 100
+        metadata_items: 128
+        injected_files: 5
+        injected_file_content_bytes: 10240
+        server_groups: 20
+        server_group_members: 20
+      cinder:
+        volumes: 20
+        gigabytes: 2000
+        snapshots: 20
+        backups: 20
+        backup_gigabytes: 2000
+      neutron:
+        network: 100
+        subnet: 100
+        port: 1000
+        router: 20
+        floatingip: 100
+        security_group: 20
+        security_group_rule: 200
+    large:
+      nova:
+        instances: 40
+        cores: 80
+        ram: 204800
+        key_pairs: 100
+        metadata_items: 128
+        injected_files: 5
+        injected_file_content_bytes: 10240
+        server_groups: 40
+        server_group_members: 40
+      cinder:
+        volumes: 40
+        gigabytes: 4000
+        snapshots: 40
+        backups: 40
+        backup_gigabytes: 4000
+      neutron:
+        network: 100
+        subnet: 100
+        port: 2000
+        router: 40
+        floatingip: 200
+        security_group: 40
+        security_group_rule: 400

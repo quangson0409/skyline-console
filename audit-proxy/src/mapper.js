@@ -149,18 +149,37 @@ const nameOf = (body) => {
 
 /**
  * Split a request path into { service, rest[] }.
- * kind: 'api' (Skyline /api/...), 'scheduler' (/scheduler-api/...), 'cinder' (/upstream/cinder/...)
+ * kind: 'api' (Skyline /api/...), 'scheduler' (/scheduler-api/...), 'cinder' (/upstream/cinder/...),
+ *       'adjutant' (/adjutant-api/v1/...)
  */
 export function parsePath(kind, rawPath) {
   const segs = cleanPath(rawPath).split('/').filter(Boolean);
   if (kind === 'scheduler') return { service: 'backup-scheduler', rest: segs.slice(1).filter((s) => !VERSION.test(s) && s !== 'api') };
   if (kind === 'cinder') return { service: 'cinder', rest: segs.slice(2) };
+  if (kind === 'adjutant') return { service: 'adjutant', rest: segs.slice(1).filter((s) => !VERSION.test(s)) };
   // /api/openstack/<region>/<service>/...   or   /api/openstack/skyline/api/v1/...
   if (segs[0] === 'api' && segs[1] === 'openstack') {
     if (segs[2] === 'skyline') return { service: 'skyline', rest: segs.slice(5) };
     return { service: segs[3] || 'unknown', rest: segs.slice(4) };
   }
   return { service: 'unknown', rest: segs.slice(1) };
+}
+
+/** Adjutant requests (docs/ADJUTANT.md): asking for quota or a project, and the admin's decision on a task */
+function classifyAdjutant(m, segs, body, out) {
+  const [first, second] = segs;
+  const str = (v) => (typeof v === 'string' ? v.slice(0, 255) : null);
+  if (first === 'openstack' && second === 'quotas' && m === 'POST') {
+    return { ...out, action: 'Request Quota Change', resource_type: 'Quota Request', resource_name: str(body?.size) };
+  }
+  if (first === 'actions' && second === 'RequestProject' && m === 'POST') {
+    return { ...out, action: 'Request Project', resource_type: 'Project Request', resource_name: str(body?.project_name) };
+  }
+  if (first === 'tasks' && second) {
+    const action = m === 'DELETE' ? 'Cancel Request' : m === 'PUT' ? 'Update Request' : body?.approved === true ? 'Approve Request' : 'POST task';
+    return { ...out, action, resource_type: 'Request', resource_id: second, resource_name: null };
+  }
+  return { ...out, action: `${m} /adjutant-api/${segs.join('/')}` };
 }
 
 function classifySwift(m, segs, out) {
@@ -188,6 +207,7 @@ export function classify({ kind = 'api', method, path, body }) {
   const out = { service, action: '', resource_type: null, resource_id: null, resource_name: nameOf(body) };
 
   if (service === 'unknown') return { ...out, action: `${m} ${clean}` };
+  if (service === 'adjutant') return classifyAdjutant(m, rest, body, out);
 
   if (service === 'skyline') {
     const [first, second] = rest;

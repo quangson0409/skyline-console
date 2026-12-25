@@ -21,6 +21,8 @@ export function loadConfig(env = process.env) {
     upstreamApi: (env.UPSTREAM_API || 'http://10.0.29.10:9999').replace(/\/+$/, ''),
     upstreamScheduler: (env.UPSTREAM_SCHEDULER || 'http://127.0.0.1:8787').replace(/\/+$/, ''),
     upstreamCinder: (env.UPSTREAM_CINDER || '').replace(/\/+$/, ''),
+    // Adjutant (quota and project requests, docs/ADJUTANT.md); empty = /adjutant-api answers 404
+    upstreamAdjutant: (env.UPSTREAM_ADJUTANT || '').replace(/\/+$/, ''),
     keystoneUrl: (env.KEYSTONE_URL || '').replace(/\/+$/, '').replace(/\/v3$/, ''),
     internalSecret: secret(env, 'AUDIT_INTERNAL_SECRET'),
     adminRole: env.ADMIN_ROLE || 'admin',

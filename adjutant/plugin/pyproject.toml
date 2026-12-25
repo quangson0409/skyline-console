@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skyline-adjutant"
+version = "1.0.0"
+description = "Skyline console feature set for Adjutant (authenticated project requests)"
+requires-python = ">=3.10"
+
+[project.entry-points."adjutant.feature_sets"]
+skyline = "skyline_adjutant:SkylineFeatureSet"
+
+[tool.setuptools]
+packages = ["skyline_adjutant"]

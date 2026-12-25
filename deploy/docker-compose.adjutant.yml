@@ -1,0 +1,46 @@
+# Adjutant on the three controllers (lab-controller-00/01/02 = 10.0.29.11/12/13), active/active behind Kolla HAProxy
+# (deploy/haproxy/skyline-adjutant.cfg, http://10.0.29.10:5050). Stateless: tasks live in the `adjutant` database
+# (Galera). Separate compose project, so the console stack's --remove-orphans never touches it.
+# See docs/ADJUTANT.md.
+#
+# Host network, like Kolla's own services: Kolla runs Docker with "iptables": false, so a bridge network has no NAT
+# and a container on it cannot reach the VIP (Keystone, Nova, Cinder, Neutron, MariaDB). gunicorn binds the node's
+# own address only, because HAProxy binds the same port on the VIP.
+#
+# deploy/adjutant.sh writes .env.adjutant next to this file on each node:
+#   NODE_IP=10.0.29.11
+#   ADJUTANT_IMAGE=10.0.29.5:5000/skyline/adjutant:12.0.0-<git sha>
+#
+# The config (every secret in it) is /etc/skyline-console/adjutant.yaml, 0600, owner 42480, identical on the nodes.
+name: skyline-adjutant
+
+services:
+  adjutant:
+    image: ${ADJUTANT_IMAGE:?set ADJUTANT_IMAGE in .env.adjutant}
+    restart: unless-stopped
+    network_mode: host
+    logging:
+      driver: syslog
+      options:
+        tag: "{{.Name}}"
+    volumes:
+      - /etc/skyline-console/adjutant.yaml:/etc/adjutant/adjutant.yaml:ro
+    command:
+      - gunicorn
+      - --bind
+      - "${NODE_IP:?set NODE_IP in .env.adjutant}:5050"
+      - --workers
+      - "3"
+      - --timeout
+      - "120"
+      - --access-logfile
+      - "-"
+      - --error-logfile
+      - "-"
+      - adjutant.wsgi:application
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://${NODE_IP}:5050/v1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

@@ -95,6 +95,8 @@ before(async () => {
       UPSTREAM_API: `http://127.0.0.1:${port(upstream)}`,
       UPSTREAM_SCHEDULER: `http://127.0.0.1:${port(scheduler)}`,
       UPSTREAM_CINDER: `http://127.0.0.1:${port(cinder)}`,
+      // the fake scheduler echoes the path: enough to check the /adjutant-api rewrite
+      UPSTREAM_ADJUTANT: `http://127.0.0.1:${port(scheduler)}`,
       AUDIT_INTERNAL_SECRET: 'shared-secret-for-tests',
   };
   svc = await startService(env, () => {});
@@ -437,4 +439,20 @@ test('login and api refusals from one IP are reported separately', async () => {
   await svcLimited.store.drain(2000);
   const list = (await eventsLimited('?limit=200')).events.filter((e) => e.action === 'Rate Limited' && e.client_ip === '11.0.0.6');
   assert.equal(list.length, 2);
+});
+
+test('adjutant requests are proxied without the prefix and audited', async () => {
+  const r = await call('/adjutant-api/v1/actions/RequestProject', {
+    method: 'POST',
+    headers: { 'x-auth-token': 'tok-user' },
+    body: { project_name: 'team-a', description: 'lab' },
+  });
+  assert.equal(r.status, 201);
+  assert.equal((await r.json()).path, '/v1/actions/RequestProject');
+  const g = await call('/adjutant-api/v1', { headers: { 'x-auth-token': 'tok-user' } });
+  assert.equal((await g.json()).path, '/v1');
+  await settle();
+  const e = (await events('tok-admin', '?service=adjutant')).events[0];
+  assert.equal(e.action, 'Request Project');
+  assert.equal(e.resource_name, 'team-a');
 });

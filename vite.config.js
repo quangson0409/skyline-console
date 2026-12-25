@@ -36,6 +36,14 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/scheduler-api/, '/api/v1'),
       },
+      // Adjutant, quota and project requests (docs/ADJUTANT.md); through AUDIT_PROXY_URL when it is set
+      '/adjutant-api': process.env.AUDIT_PROXY_URL
+        ? { target: process.env.AUDIT_PROXY_URL, changeOrigin: true }
+        : {
+            target: process.env.ADJUTANT_URL || 'http://10.0.29.10:5050',
+            changeOrigin: true,
+            rewrite: (p) => p.replace(/^\/adjutant-api/, ''),
+          },
       // audit log viewer API (audit-proxy/)
       '/audit-api': {
         target: process.env.AUDIT_PROXY_URL || 'http://127.0.0.1:8788',

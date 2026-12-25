@@ -19,6 +19,10 @@ export function resolveRoute(cfg, url) {
   if (url.startsWith('/scheduler-api/') || url.startsWith('/scheduler-api?')) {
     return { kind: 'scheduler', url: `${cfg.upstreamScheduler}/api/v1${url.slice('/scheduler-api'.length)}` };
   }
+  if (url === '/adjutant-api' || url.startsWith('/adjutant-api/') || url.startsWith('/adjutant-api?')) {
+    if (!cfg.upstreamAdjutant) return { kind: 'disabled' };
+    return { kind: 'adjutant', url: `${cfg.upstreamAdjutant}${url.slice('/adjutant-api'.length) || '/'}` };
+  }
   if (url.startsWith('/upstream/cinder/')) {
     if (!cfg.upstreamCinder) return { kind: 'disabled' };
     return { kind: 'cinder', url: `${cfg.upstreamCinder}${url.slice('/upstream/cinder'.length)}` };

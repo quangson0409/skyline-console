@@ -47,6 +47,8 @@ services:
       # the scheduler leader, through HAProxy on the VIP (it validates the Keystone token itself)
       UPSTREAM_SCHEDULER: http://10.0.29.10:8787
       UPSTREAM_CINDER: http://10.0.29.10:8776
+      # Adjutant on the VIP (docs/ADJUTANT.md)
+      UPSTREAM_ADJUTANT: http://10.0.29.10:5050
       RETENTION_DAYS: "180"
       OPENSEARCH_URL: http://10.0.29.10:9200
     networks: [skyline-net]

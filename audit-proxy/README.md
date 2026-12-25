@@ -70,6 +70,7 @@ Local development / tests use SQLite: `DB_DRIVER=sqlite SQLITE_PATH=./data/audit
 | `KEYSTONE_URL` | (required) | token validation |
 | `UPSTREAM_API` | `http://10.0.29.10:9999` | Skyline API |
 | `UPSTREAM_SCHEDULER` | `http://127.0.0.1:8787` | backup-scheduler |
+| `UPSTREAM_ADJUTANT` | empty (`/adjutant-api` answers 404) | Adjutant, quota and project requests; `/adjutant-api/*` is sent to `<url>/*` (docs/ADJUTANT.md) |
 | `UPSTREAM_CINDER` | (empty = route disabled) | Cinder endpoint for `/upstream/cinder/*` |
 | `AUDIT_INTERNAL_SECRET[_FILE]` | | shared secret that lets backup-scheduler name itself as actor |
 | `DB_DRIVER` | `mariadb` | `mariadb` or `sqlite` |

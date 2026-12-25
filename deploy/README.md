@@ -7,6 +7,7 @@
 > * **HA Phase B đã chạy**: `backup-scheduler` chạy trên cả 3 controller theo kiểu leader/standby, state nằm trong MariaDB (`skyline_scheduler`), API nội bộ ở `http://10.0.29.10:8787`.
 > * Stack cũ trên `http://10.0.29.5:8080` (console + audit-proxy) vẫn chạy làm đường lui. Scheduler cũ trên node này **đã dừng** và chỉ giữ lại để rollback.
 > * Skyline của Kolla (`http://10.0.29.10:9999`) không bị thay thế và là giao diện dự phòng.
+> * **Adjutant (2026-12-25)**: yêu cầu thêm quota và xin project mới, admin duyệt. Chạy trên 3 controller (host network, `10.0.29.1x:5050`), VIP `http://10.0.29.10:5050`. Xem [mục 11](#11-adjutant-yêu-cầu-tài-nguyên).
 >
 > Runbook vận hành của cụm: `runbook/28_RUNBOOK_TRIEN_KHAI_AUDIT_LOGS_VA_BACKUP_SCHEDULER.md` trong repo lab.
 
@@ -22,6 +23,7 @@
 8. [Rollback và gỡ bỏ](#8-rollback-và-gỡ-bỏ)
 9. [Xử lý sự cố](#9-xử-lý-sự-cố)
 10. [Giới hạn và việc còn lại](#10-giới-hạn-và-việc-còn-lại)
+11. [Adjutant (yêu cầu tài nguyên)](#11-adjutant-yêu-cầu-tài-nguyên)
 
 ## 1. Kiến trúc
 
@@ -612,3 +614,22 @@ Dùng khi cụm scheduler trên controller hỏng mà chưa sửa kịp.
 * **Log container trên controller** chỉ ghi vào syslog cục bộ. Chưa xác nhận rsyslog controller có chuyển tiếp về OpenSearch như Deployment Node hay không.
 * **audit-proxy chỉ thấy lưu lượng đi qua `/api/` của console.** Thao tác gọi thẳng endpoint OpenStack (CLI, Horizon) cần Keystone audit (CADF), chưa làm.
 * **Backup scheduler dùng driver backup của cụm** (Ceph pool `backups`, cùng cụm HDD với volume). Muốn chọn đích khác (NFS/NetApp/TrueNAS) cần thêm một dịch vụ `cinder-backup` thứ hai trong AZ riêng; chưa triển khai.
+
+## 11. Adjutant (yêu cầu tài nguyên)
+
+Tài liệu đầy đủ (tiếng Anh): [`docs/ADJUTANT.md`](../docs/ADJUTANT.md). Tóm tắt:
+
+* **Chức năng:** người dùng gửi yêu cầu đổi quota (gói small/medium/large) hoặc xin project mới ở trang *Requests* (`/management/request`). Admin duyệt hoặc huỷ ở *Request Approval* (`/management/request-admin`). Không yêu cầu nào tự duyệt.
+* **Đường đi:** console `/adjutant-api/` → audit-proxy (`UPSTREAM_ADJUTANT=http://10.0.29.10:5050`, ghi audit) → HAProxy VIP `:5050` → Adjutant trên 3 controller.
+* **Mạng:** container dùng `network_mode: host`. Docker trên controller chạy `"iptables": false`, nên mạng bridge mới không có NAT và không gọi được VIP (Keystone, Nova, MariaDB…).
+* **Secret:** `/etc/kolla/audit-proxy/adjutant/secrets.env` trên `10.0.29.5` (0600). Config render ra `/etc/skyline-console/adjutant.yaml` trên từng controller (0600, owner 42480).
+
+Lệnh:
+
+```bash
+bash deploy/adjutant.sh provision   # một lần: DB adjutant, user ProxySQL, user/role/service/endpoint Keystone, render config
+bash deploy/adjutant.sh             # build image, migrate DB (node đầu), cập nhật lần lượt 3 controller
+bash deploy/haproxy/install.sh install skyline-adjutant.cfg   # frontend HAProxy :5050
+```
+
+Kiểm tra: `curl -s -o /dev/null -w '%{http_code}\n' http://10.0.29.10:5050/v1` trả `200`. Log: `journalctl -t skyline-adjutant-adjutant-1` trên controller.
