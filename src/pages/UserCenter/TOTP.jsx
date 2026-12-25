@@ -11,72 +11,11 @@ import { keystoneApi } from '@/api/identity/keystone';
 import { useAuthStore } from '@/store/authStore';
 import { t } from '@/core/i18n';
 import { getProfile } from '@/pages/Identity/common';
+import { buildOtpauthUrl, generateTotpSeed, verifyTotpCode } from './totp';
 
 const { Title, Text, Paragraph } = Typography;
 
-/* ---- legacy stores/keystone/totp.js helpers ---- */
-
-const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-
-export function generateTotpSeed() {
-  const bytes = new Uint8Array(20);
-  crypto.getRandomValues(bytes);
-  let output = '';
-  for (let i = 0; i < bytes.length; i += 5) {
-    const b = [0, 1, 2, 3, 4].map((j) => (i + j < bytes.length ? bytes[i + j] : 0));
-    output += BASE32[Math.floor(b[0] / 8)];
-    output += BASE32[(b[0] % 8) * 4 + Math.floor(b[1] / 64)];
-    output += BASE32[Math.floor(b[1] / 2) % 32];
-    output += BASE32[(b[1] % 2) * 16 + Math.floor(b[2] / 16)];
-    output += BASE32[(b[2] % 16) * 2 + Math.floor(b[3] / 128)];
-    output += BASE32[Math.floor(b[3] / 4) % 32];
-    output += BASE32[(b[3] % 4) * 8 + Math.floor(b[4] / 32)];
-    output += BASE32[b[4] % 32];
-  }
-  return output;
-}
-
-function base32Decode(base32) {
-  const str = base32.toUpperCase().replace(/=+$/, '');
-  const bytes = [];
-  for (let i = 0; i < str.length; i += 8) {
-    const c = Array.from({ length: 8 }, (_, j) => {
-      const idx = BASE32.indexOf(str[i + j] || 'A');
-      return idx === -1 ? 0 : idx;
-    });
-    bytes.push(c[0] * 8 + Math.floor(c[1] / 4));
-    bytes.push((c[1] % 4) * 64 + c[2] * 2 + Math.floor(c[3] / 16));
-    bytes.push((c[3] % 16) * 16 + Math.floor(c[4] / 2));
-    bytes.push((c[4] % 2) * 128 + c[5] * 4 + Math.floor(c[6] / 8));
-    bytes.push((c[6] % 8) * 32 + c[7]);
-  }
-  return new Uint8Array(bytes);
-}
-
-async function verifyTotpCode(seed, code) {
-  if (!code || code.length !== 6) return false;
-  const key = await crypto.subtle.importKey('raw', base32Decode(seed), { name: 'HMAC', hash: 'SHA-1' }, false, [
-    'sign',
-  ]);
-  const now = Math.floor(Date.now() / 1000 / 30);
-  const otps = await Promise.all(
-    [now - 1, now, now + 1].map(async (counter) => {
-      const buf = new ArrayBuffer(8);
-      new DataView(buf).setUint32(4, counter, false);
-      const hmac = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
-      const offset = hmac[19] % 16;
-      const p = new DataView(hmac.buffer, offset, 4);
-      return String((p.getUint32(0) % 2147483648) % 1000000).padStart(6, '0');
-    })
-  );
-  return otps.includes(code);
-}
-
-const buildOtpauthUrl = (seed, username) => {
-  const issuer = 'OpenStack';
-  const label = encodeURIComponent(`${issuer}:${username}`);
-  return `otpauth://totp/${label}?secret=${seed}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
-};
+/* legacy stores/keystone/totp.js helpers: ./totp.js */
 
 /**
  * legacy TOTPConfig. targetUserId/targetUsername + isAdminView are used by the admin user detail tab;
@@ -240,7 +179,7 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
           ) : null}
         </div>
 
-        {!hasCredential ? (
+        {!hasCredential && pendingSeed ? null : !hasCredential ? (
           <Alert
             type="info"
             showIcon
@@ -302,7 +241,14 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
               {t('Scan this QR Code with your authenticator app')}
             </Title>
             <Paragraph type="secondary">{t('Use Google Authenticator, Authy, or any TOTP-compatible app.')}</Paragraph>
-            <QRCode value={buildOtpauthUrl(pendingSeed, username)} size={200} errorLevel="M" bgColor="#ffffff" />
+            {/* fixed colours: antd's default is the theme text colour, invisible on white in the dark theme */}
+            <QRCode
+              value={buildOtpauthUrl(pendingSeed, username)}
+              size={200}
+              errorLevel="M"
+              color="#000000"
+              bgColor="#ffffff"
+            />
             <Paragraph style={{ marginTop: 12 }}>
               <Text type="secondary">{t('Or enter the secret manually:')}</Text>
               <br />
