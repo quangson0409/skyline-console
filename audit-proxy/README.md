@@ -101,6 +101,34 @@ It fails closed: a path that cannot be percent-decoded, or a raw path longer tha
 login bucket, since it cannot be told apart from a disguised login. A refused request is recorded as a `Rate Limited`
 event at most once per minute per bucket and key; its error gives the number of refusals since the previous report.
 
+## Two-factor login (TOTP)
+
+Skyline apiserver 8.x has no `/login/totp`, so audit-proxy provides the TOTP step of the console login (`src/mfa.js`):
+
+1. `POST .../skyline/api/v1/login` is forwarded as usual. When Skyline refuses it with Keystone's
+   `Not all required auth rules were satisfied: ...`, the user has MFA rules. audit-proxy repeats the password step
+   against `KEYSTONE_URL` to get the auth receipt (the password was right, so this is not a failed attempt) and answers
+   `401 { "detail": { "totp_required": true, "receipt": "...", "required_auth_methods": [...] } }`.
+   Any other refused login is passed through unchanged.
+2. `POST .../skyline/api/v1/login/totp` `{ domain, username, passcode, receipt }` is answered by audit-proxy and never
+   forwarded. Keystone completes the receipt with the passcode (`methods: ["totp"]`) and issues an unscoped token.
+   Skyline's `POST /api/v1/websso` turns that token into its normal session cookie, and `GET /api/v1/profile` gives
+   the same answer as `/login`. Errors: `401 invalid_totp` (wrong passcode), `401 receipt_expired` (the console goes back
+   to the password step), `400` (malformed passcode), `502` (Keystone or Skyline unavailable).
+
+Both steps use the login rate-limit bucket. The audit records `Login` (with Skyline's MFA message) and `Login (TOTP)`;
+the password, passcode and receipt are never stored.
+
+Requirements on the cloud, both set by the operator (Kolla overrides, then `kolla-ansible reconfigure`):
+
+- Keystone accepts the `totp` method: `[auth] methods = external,password,token,oauth1,mapped,application_credential,totp`
+  in `/etc/kolla/config/keystone.conf`.
+- Skyline's `/websso` looks up Keystone in `openstack.sso_region` (default `RegionOne`): set it to the real region in
+  `/etc/kolla/config/skyline/skyline.yaml`. This does not enable SSO (`sso_enabled` stays `false`).
+
+Without them, do not enable 2FA for a user: the password step alone is refused, so the user can no longer log in to the
+console. An administrator can undo it with `openstack user set --disable-multi-factor-auth <user>`.
+
 ## Read API (`X-Auth-Token` = the user's Keystone token)
 
 `GET /audit-api/events?limit=50&before_id=<id>&action=&user=&project=&service=&outcome=&source=&resource_id=&q=&from=&to=`

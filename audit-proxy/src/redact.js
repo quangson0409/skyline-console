@@ -13,7 +13,7 @@ const MAX_DEPTH = 4;
 export const MASK = '***';
 // a key matching this is never stored with its value; *_name / *_id of keys (key_name, keypair) stay readable
 const SECRET_KEY =
-  /pass(word|wd|phrase)?|secret|token|credential|private|user_?data|cert|signature|cookie|authorization|otp|payload|personality|^contents?$|(^|_)key(s)?$|^key_?(data|material)$|public_key/i;
+  /pass(word|wd|phrase)?|secret|token|credential|private|user_?data|cert|signature|cookie|authorization|otp|receipt|payload|personality|^contents?$|(^|_)key(s)?$|^key_?(data|material)$|public_key/i;
 
 export const isSecretKey = (key) => SECRET_KEY.test(String(key));
 

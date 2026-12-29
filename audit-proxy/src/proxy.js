@@ -11,12 +11,14 @@ import { timingSafeEqual } from 'node:crypto';
 import { classify, MUTATING } from './mapper.js';
 import { cleanPath, createdResource, errorMessage, fieldNames, requestDetails } from './redact.js';
 import { RateLimiter, reportRefusal, isExempt } from './ratelimit.js';
+import { createMfa, isMfaDetail } from './mfa.js';
 
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'host']);
 const AUDIT_HEADERS = ['x-audit-secret', 'x-audit-actor', 'x-audit-on-behalf-of'];
 const PEEK_ERROR_BYTES = 4096;
 const PEEK_SESSION_BYTES = 262144;
 const PEEK_CREATE_BYTES = 16384; // a create answer carries the new id near the top; bigger ones are skipped
+const LOGIN_BODY_BYTES = 65536; // a login / login/totp body, and a refused login answer, are read whole up to this size
 const SESSION_PATH = /\/skyline\/api\/v1\/(login|switch_project)|\/auth\/tokens$/;
 const TOKEN_IN_BODY = /"keystone_token"\s*:\s*"([^"]+)"/;
 
@@ -30,6 +32,12 @@ class Peek extends Transform {
   }
 
   _transform(chunk, _enc, cb) {
+    this.add(chunk);
+    cb(null, chunk);
+  }
+
+  /** keep a bounded copy of chunk */
+  add(chunk) {
     if (this.size < this.limit) {
       const take = chunk.subarray(0, this.limit - this.size);
       this.chunks.push(take);
@@ -38,7 +46,6 @@ class Peek extends Transform {
     } else {
       this.truncated = true;
     }
-    cb(null, chunk);
   }
 
   text() {
@@ -100,6 +107,25 @@ export function isLoginRequest(rawPath, method) {
   return LOGIN_PATH.test(norm) || (method === 'POST' && KEYSTONE_AUTH_PATH.test(norm));
 }
 
+/** 'login' | 'totp' for a POST to skyline login or login/totp (see mfa.js), otherwise null */
+export function skylineLoginKind(rawPath, method) {
+  if (method !== 'POST' || rawPath.length > MAX_PATH) return null;
+  const m = LOGIN_PATH.exec(normalizePath(rawPath) || '');
+  return m ? (m[1] ? 'totp' : 'login') : null;
+}
+
+/** reads a whole request or response body; null when it is larger than limit */
+const readAll = async (stream, limit) => {
+  const chunks = [];
+  let size = 0;
+  for await (const c of stream) {
+    size += c.length;
+    if (size > limit) return null;
+    chunks.push(c);
+  }
+  return Buffer.concat(chunks);
+};
+
 /**
  * Real client address: X-Real-IP (set by nginx from its socket) when the peer is loopback / private,
  * otherwise the socket address. X-Forwarded-For is never read: a client can forge it.
@@ -110,7 +136,8 @@ export function clientIp(req) {
   return real && isPrivatePeer(peer) ? String(real).trim() : peer;
 }
 
-export function createProxy({ cfg, resolver, store, log }) {
+export function createProxy({ cfg, resolver, store, log, fetchImpl = fetch }) {
+  const mfa = createMfa({ cfg, log, fetchImpl });
   const rl = cfg.rateLimit;
   const apiLimiter = rl?.enabled ? new RateLimiter({ rate: rl.rps, burst: rl.burst, maxKeys: rl.maxKeys }) : null;
   const loginLimiter = rl?.enabled ? new RateLimiter({ rate: rl.loginPerMin / 60, burst: rl.loginPerMin, maxKeys: rl.maxKeys }) : null;
@@ -202,7 +229,9 @@ export function createProxy({ cfg, resolver, store, log }) {
     const token = headerOne(req.headers['x-auth-token']);
     const identityP = audited && token ? resolver.resolve(token) : Promise.resolve(null);
     const type = String(req.headers['content-type'] || '');
-    const reqPeek = audited && /json/i.test(type) ? new Peek(cfg.bodyPeekBytes) : null;
+    const loginKind = route.kind === 'api' ? skylineLoginKind(String(req.url).split(/[?#]/)[0], method) : null;
+    // a login body is also read for the MFA step: the password step is repeated against Keystone
+    const reqPeek = (audited || loginKind === 'login') && /json/i.test(type) ? new Peek(loginKind ? LOGIN_BODY_BYTES : cfg.bodyPeekBytes) : null;
     let resPeek = null;
     let status = 0;
     let finished = false;
@@ -276,7 +305,53 @@ export function createProxy({ cfg, resolver, store, log }) {
     const readsAnswer = audited && (SESSION_PATH.test(cleanedPath) || method === 'POST');
     const sessionHeaders = (h) => (readsAnswer ? { ...h, 'accept-encoding': 'identity' } : h);
 
-    const upReq = (target.protocol === 'https:' ? https : http).request(
+    let upReq = null; // the upstream request; login/totp has none
+    res.on('close', () => {
+      if (!res.writableFinished) upReq?.destroy();
+      record();
+    });
+    res.on('finish', record);
+
+    /** login/totp is answered here (mfa.js), never forwarded */
+    if (loginKind === 'totp') {
+      (async () => {
+        const body = await readAll(req, LOGIN_BODY_BYTES);
+        if (body && reqPeek) reqPeek.add(body);
+        const out = body ? await mfa.loginTotp(body.toString('utf8'), headerOne(req.headers['x-openstack-request-id'])) : { status: 413, headers: { 'content-type': 'application/json' }, body: '{"detail":"too large"}' };
+        status = out.status;
+        respHeaders = out.headers;
+        resPeek = new Peek(status >= 400 ? PEEK_ERROR_BYTES : PEEK_SESSION_BYTES);
+        resPeek.add(Buffer.from(out.body));
+        res.writeHead(status, { ...out.headers, 'content-length': Buffer.byteLength(out.body) });
+        res.end(out.body);
+      })().catch((e) => {
+        log('error', `login/totp failed: ${e.message}`);
+        status = 500;
+        if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' });
+        res.end('{"detail":"internal error"}');
+      });
+      return;
+    }
+
+    /**
+     * A refused login is read whole: Keystone's MFA answer becomes the console's TOTP prompt (mfa.js).
+     * The audit keeps Skyline's own message, never the receipt.
+     */
+    const refusedLogin = async (upRes, outHeaders) => {
+      const text = (await readAll(upRes, LOGIN_BODY_BYTES))?.toString('utf8') ?? '{"detail":"login refused"}';
+      resPeek = new Peek(PEEK_ERROR_BYTES);
+      resPeek.add(Buffer.from(text));
+      let body = text;
+      const credential = isMfaDetail(text) && reqPeek ? reqPeek.json() : null;
+      const r = credential ? await mfa.receipt(credential) : null;
+      if (r) body = JSON.stringify({ detail: { totp_required: true, receipt: r.receipt, required_auth_methods: r.required } });
+      const headers = { ...outHeaders, 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) };
+      delete headers['content-encoding'];
+      res.writeHead(status, headers);
+      res.end(body);
+    };
+
+    upReq = (target.protocol === 'https:' ? https : http).request(
       {
         protocol: target.protocol,
         hostname: target.hostname,
@@ -292,6 +367,14 @@ export function createProxy({ cfg, resolver, store, log }) {
         respHeaders = upRes.headers;
         const outHeaders = { ...upRes.headers };
         for (const h of HOP) delete outHeaders[h];
+        if (loginKind === 'login' && status === 401) {
+          refusedLogin(upRes, outHeaders).catch((e) => {
+            log('error', `refused login handling failed: ${e.message}`);
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end('{"detail":"login failed"}');
+          });
+          return;
+        }
         res.writeHead(status, outHeaders);
         const json = /json/i.test(String(upRes.headers['content-type'] || ''));
         if (audited && (status >= 400 || SESSION_PATH.test(cleanedPath) || (method === 'POST' && json))) {
@@ -312,12 +395,6 @@ export function createProxy({ cfg, resolver, store, log }) {
       if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
       res.end('{"error":"upstream unavailable"}');
     });
-    res.on('close', () => {
-      if (!res.writableFinished) upReq.destroy();
-      record();
-    });
-    res.on('finish', record);
-
     if (reqPeek) req.pipe(reqPeek).pipe(upReq);
     else req.pipe(upReq);
   }

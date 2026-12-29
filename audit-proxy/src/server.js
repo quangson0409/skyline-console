@@ -31,7 +31,7 @@ export function resolveRoute(cfg, url) {
 }
 
 export function createApp({ cfg, store, resolver, log, fetchImpl = fetch }) {
-  const proxy = createProxy({ cfg, resolver, store, log });
+  const proxy = createProxy({ cfg, resolver, store, log, fetchImpl });
 
   /** GET /audit-api/events: admins see everything, other users only their own events */
   async function events(req, res, url) {

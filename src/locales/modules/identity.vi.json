@@ -1,4 +1,5 @@
 {
   "Are you sure to disable user { name }? Disabled users are not allowed to login in ": "Bạn có chắc chắn muốn vô hiệu hóa người dùng { name }? Người dùng bị vô hiệu hóa sẽ không thể đăng nhập ",
-  "Session expired. Please log in again.": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+  "Session expired. Please log in again.": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "Two-factor authentication cannot be enabled for the admin account: kolla-ansible and the admin-openrc.sh scripts log in with its password only. Use a personal administrator account for 2FA.": "Không thể bật xác thực hai lớp cho tài khoản admin: kolla-ansible và các script admin-openrc.sh chỉ đăng nhập bằng mật khẩu của tài khoản này. Hãy dùng một tài khoản quản trị riêng để bật 2FA."
 }

@@ -128,9 +128,15 @@ export const ProjectTags = ({ tags = [] }) => {
 /* ---------------------------- Data access ---------------------------- */
 
 let profilePromise = null;
-/** Skyline profile (user id, roles, base_domains) - cached per page load */
+let profileToken = null;
+/**
+ * Skyline profile (user id, roles, base_domains), cached per Keystone token: a logout and login as another user,
+ * or a project switch, happens without a page reload and must not serve the previous user's profile.
+ */
 export const getProfile = (force = false) => {
-  if (!profilePromise || force) {
+  const token = localStorage.getItem('keystone_token') || '';
+  if (!profilePromise || force || token !== profileToken) {
+    profileToken = token;
     profilePromise = skylineApi.getProfile().catch(() => ({}));
   }
   return profilePromise;

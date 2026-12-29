@@ -1,4 +1,5 @@
 {
   "Are you sure to disable user { name }? Disabled users are not allowed to login in ": "Are you sure to disable user { name }? Disabled users are not allowed to login in ",
-  "Session expired. Please log in again.": "Session expired. Please log in again."
+  "Session expired. Please log in again.": "Session expired. Please log in again.",
+  "Two-factor authentication cannot be enabled for the admin account: kolla-ansible and the admin-openrc.sh scripts log in with its password only. Use a personal administrator account for 2FA.": "Two-factor authentication cannot be enabled for the admin account: kolla-ansible and the admin-openrc.sh scripts log in with its password only. Use a personal administrator account for 2FA."
 }

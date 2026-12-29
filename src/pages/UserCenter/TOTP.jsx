@@ -133,6 +133,9 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
 
   const { credentials, mfaEnabled, isLoading } = state;
   const hasCredential = credentials.length > 0;
+  // Kolla's keystone_admin_user: kolla-ansible, admin-openrc.sh and the provisioning scripts log in with its password
+  // only, so 2FA on it breaks every reconfigure. Disabling stays possible.
+  const reservedUser = username === 'admin';
 
   return (
     <Card variant="borderless" style={{ borderRadius: 8 }}>
@@ -161,7 +164,7 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
                 type={mfaEnabled ? 'default' : 'primary'}
                 danger={mfaEnabled}
                 loading={mfaLoading}
-                disabled={!hasCredential && !mfaEnabled}
+                disabled={(!hasCredential || reservedUser) && !mfaEnabled}
                 onClick={onToggleMfa}
               >
                 {mfaEnabled ? t('Disable 2FA') : t('Enable 2FA')}
@@ -172,7 +175,16 @@ export function TOTPConfig({ targetUserId, targetUsername, isAdminView = false }
               </Text>
             )}
           </Space>
-          {isAdmin && !hasCredential && !mfaEnabled ? (
+          {isAdmin && reservedUser && !mfaEnabled ? (
+            <div style={{ marginTop: 8 }}>
+              <Text type="warning">
+                {t(
+                  'Two-factor authentication cannot be enabled for the admin account: kolla-ansible and the admin-openrc.sh scripts log in with its password only. Use a personal administrator account for 2FA.'
+                )}
+              </Text>
+            </div>
+          ) : null}
+          {isAdmin && !reservedUser && !hasCredential && !mfaEnabled ? (
             <div style={{ marginTop: 8 }}>
               <Text type="secondary">{t('Add a TOTP authenticator before enabling 2FA.')}</Text>
             </div>
