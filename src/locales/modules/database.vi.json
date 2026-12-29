@@ -86,5 +86,15 @@
   "Version": "Phiên bản",
   "Volume Size": "Dung lượng ổ đĩa",
   "configurations": "cấu hình",
-  "database instances": "phiên bản cơ sở dữ liệu"
+  "database instances": "phiên bản cơ sở dữ liệu",
+  "Reset Task Status": "Đặt lại trạng thái tác vụ",
+  "Target Compute Host": "Máy chủ compute đích",
+  "Automatically select": "Tự động chọn",
+  "Leave empty to let the scheduler choose a host.": "Để trống để scheduler tự chọn máy chủ.",
+  "Rebuild Guest Image": "Dựng lại từ guest image",
+  "Guest Image": "Guest image",
+  "Guest Instance": "Máy ảo guest",
+  "Task": "Tác vụ",
+  "Service Status": "Trạng thái dịch vụ",
+  "The guest VM is recreated from the selected image. The database volume is kept, but the database service is down during the rebuild.": "Máy ảo guest được tạo lại từ image đã chọn. Volume dữ liệu được giữ nguyên, nhưng dịch vụ cơ sở dữ liệu sẽ ngừng trong lúc dựng lại."
 }

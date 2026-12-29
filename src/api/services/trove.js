@@ -21,7 +21,17 @@ export const troveApi = {
   updateInstance: (id, body) => apiClient.put(`${p()}/instances/${id}`, body),
   /** POST /instances/{id}/action { restart | reboot | resize ... } */
   instanceAction: (id, body) => apiClient.post(`${p()}/instances/${id}/action`, body),
-  /** POST /mgmt/instances/{id}/action { stop: {} } (legacy instancesAdmin.action) */
+  /**
+   * GET /mgmt/instances: instances of every project (admin). Trove ignores `all_projects` on /instances
+   * and returns only the caller's project; `deleted=false` hides soft-deleted rows, which mgmt lists too.
+   */
+  listAdminInstances: (params) => apiClient.get(`${p()}/mgmt/instances`, { params: { deleted: false, ...params } }),
+  /** GET /mgmt/instances/{id}: adds server, guest_status, service_status and task_description (admin) */
+  getAdminInstance: (id) => apiClient.get(`${p()}/mgmt/instances/${id}`),
+  /**
+   * POST /mgmt/instances/{id}/action, one of { stop: {} } (legacy instancesAdmin.action), { reboot: {} },
+   * { migrate: { host? } }, { 'reset-task-status': {} }, { rebuild: { image_id } }
+   */
   adminInstanceAction: (id, body) => apiClient.post(`${p()}/mgmt/instances/${id}/action`, body),
 
   // --------------------------------------------------- Instance sub resources

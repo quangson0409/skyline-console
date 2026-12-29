@@ -16,8 +16,20 @@ export const mapInstance = (it = {}) => ({
   project_id: it.tenant_id || it.project_id,
 });
 
+/**
+ * Admin list: Trove ignores `all_projects` on /instances (legacy sent it and showed only the admin's own
+ * project), so read /mgmt/instances. Its rows lack `ip` and `volume.size`; the detail call fills them in.
+ */
+const fetchAdminInstances = async () => {
+  const res = await troveApi.listAdminInstances();
+  const rows = res?.instances || [];
+  const details = await Promise.allSettled(rows.map((it) => troveApi.getInstance(it.id)));
+  return rows.map((it, i) => mapInstance({ ...it, ...(details[i].value?.instance || {}) }));
+};
+
 export const fetchInstances = async ({ isAdmin } = {}) => {
-  const res = await troveApi.listInstances(isAdmin ? { all_projects: true } : undefined);
+  if (isAdmin) return fetchAdminInstances();
+  const res = await troveApi.listInstances();
   return (res?.instances || []).map(mapInstance);
 };
 

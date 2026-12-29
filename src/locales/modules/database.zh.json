@@ -86,5 +86,13 @@
   "Version": "版本",
   "Volume Size": "云硬盘容量",
   "configurations": "配置",
-  "database instances": "数据库实例"
+  "database instances": "数据库实例",
+  "Reset Task Status": "重置任务状态",
+  "Automatically select": "自动选择",
+  "Leave empty to let the scheduler choose a host.": "留空则由调度器选择主机。",
+  "Rebuild Guest Image": "重建 Guest 镜像",
+  "The guest VM is recreated from the selected image. The database volume is kept, but the database service is down during the rebuild.": "将使用所选镜像重新创建 Guest 虚拟机。数据库卷会保留，但重建期间数据库服务不可用。",
+  "Guest Image": "Guest 镜像",
+  "Guest Instance": "Guest 虚拟机",
+  "Task": "任务"
 }

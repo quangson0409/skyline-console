@@ -1,6 +1,8 @@
 import React from 'react';
 import { InputNumber, Slider } from 'antd';
 import { troveApi } from '@/api/services/trove';
+import { novaApi } from '@/api/compute/nova';
+import { glanceApi } from '@/api/storage/glance';
 import { deleteAction } from '@/components/ResourcePage';
 import { t } from '@/core/i18n';
 import { quotaItem, withQuota } from '@/components/Quota/utils';
@@ -100,6 +102,9 @@ function SliderInput({ value, onChange, min, max }) {
   );
 }
 
+/** The project that owns the instance: the admin page must check that project's quota, not the admin's */
+const ownerProject = (item) => item?.tenant_id || item?.project_id;
+
 /** legacy Instances/actions/ResizeVolume (quota aware) */
 export const resizeVolumeAction = () => ({
   id: 'resize-volume',
@@ -114,7 +119,7 @@ export const resizeVolumeAction = () => ({
   },
   // legacy ResizeVolume showQuota: added disk (new size - current size) against the trove volumes quota
   quota: withQuota(
-    () => fetchTroveQuota(),
+    (item) => fetchTroveQuota(ownerProject(item)),
     (quota, values, item) => {
       const current = item?.volume?.size ?? item?.size ?? 0;
       return [
@@ -129,7 +134,7 @@ export const resizeVolumeAction = () => ({
   getFormItems: async (item) => {
     let volumes = {};
     try {
-      volumes = (await fetchTroveQuota())?.volumes || {};
+      volumes = (await fetchTroveQuota(ownerProject(item)))?.volumes || {};
     } catch {
       volumes = {};
     }
@@ -218,10 +223,118 @@ export const instanceBackupAction = () => ({
   getDefaultValues: (item) => ({ instance: item?.id }),
 });
 
+/* ------------------------------------------------------------------------------------------------------------
+ * Extension: administrator actions. Legacy actionConfigsAdmin only had Delete. Trove lets an admin token act
+ * on any project's instance through /instances/{id}, and /mgmt/instances/{id}/action adds the
+ * operator-only actions below (trove extensions/mgmt/instances/service.py, @admin_context).
+ * ---------------------------------------------------------------------------------------------------------- */
+
+/** mgmt { reboot: {} }: reboots the guest VM without going through the project's instance:reboot policy */
+export const adminRebootAction = () => ({
+  id: 'admin-reboot',
+  type: 'confirm',
+  adminOnly: true,
+  title: t('Reboot Database Instance'),
+  actionName: t('Reboot Database Instance'),
+  isDanger: true,
+  allowed: (item) => checkStatus(['active', 'shutoff', 'shutdown', 'error'], item),
+  onSubmit: async (target) => {
+    for (const it of [].concat(target)) {
+      // eslint-disable-next-line no-await-in-loop
+      await troveApi.adminInstanceAction(it.id, { reboot: {} });
+    }
+  },
+});
+
+/** mgmt { 'reset-task-status': {} }: clears a stuck task (BUILD, BACKUP ...) and fails its running backups */
+export const resetTaskStatusAction = () => ({
+  id: 'reset-task-status',
+  type: 'confirm',
+  adminOnly: true,
+  title: t('Reset Task Status'),
+  actionName: t('Reset Task Status'),
+  isDanger: true,
+  allowed: (item) => !checkStatus(['active'], item),
+  onSubmit: async (target) => {
+    for (const it of [].concat(target)) {
+      // eslint-disable-next-line no-await-in-loop
+      await troveApi.adminInstanceAction(it.id, { 'reset-task-status': {} });
+    }
+  },
+});
+
+/** mgmt { migrate: { host } }: moves the guest VM to another compute host; no host lets nova choose */
+export const migrateInstanceAction = () => ({
+  id: 'migrate-database-instance',
+  type: 'modal',
+  adminOnly: true,
+  title: t('Migrate'),
+  allowed: (item) => checkStatus(['active', 'shutoff', 'shutdown'], item),
+  getDefaultValues: (item) => ({ instance: item.name || item.id }),
+  getFormItems: async () => {
+    const res = await novaApi.listServices({ binary: 'nova-compute' }).catch(() => ({}));
+    const options = (res?.services || [])
+      .filter((s) => s.state === 'up' && s.status === 'enabled')
+      .map((s) => ({ value: s.host, label: s.host }));
+    return [
+      { name: 'instance', label: t('Database Instance'), type: 'label' },
+      {
+        name: 'host',
+        label: t('Target Compute Host'),
+        type: 'select',
+        options,
+        placeholder: t('Automatically select'),
+        tip: t('Leave empty to let the scheduler choose a host.'),
+      },
+    ];
+  },
+  onSubmit: ({ host }, item) => troveApi.adminInstanceAction(item.id, { migrate: host ? { host } : {} }),
+});
+
+/** mgmt { rebuild: { image_id } }: rebuilds the guest VM from a new guest image; the data volume is kept */
+export const rebuildInstanceAction = () => ({
+  id: 'rebuild-database-instance',
+  type: 'modal',
+  adminOnly: true,
+  title: t('Rebuild Guest Image'),
+  allowed: (item) => checkStatus(['active', 'shutoff', 'shutdown', 'error'], item),
+  getDefaultValues: (item) => ({ instance: item.name || item.id }),
+  getFormItems: async () => {
+    const res = await glanceApi.listImages({ status: 'active', limit: 1000 }).catch(() => ({}));
+    const options = (res?.images || []).map((img) => ({ value: img.id, label: `${img.name || img.id}` }));
+    return [
+      { name: 'instance', label: t('Database Instance'), type: 'label' },
+      {
+        name: 'tip',
+        type: 'alert',
+        alertType: 'warning',
+        message: t(
+          'The guest VM is recreated from the selected image. The database volume is kept, but the database service is down during the rebuild.'
+        ),
+      },
+      { name: 'image_id', label: t('Guest Image'), type: 'select', required: true, options },
+    ];
+  },
+  onSubmit: ({ image_id }, item) => troveApi.adminInstanceAction(item.id, { rebuild: { image_id } }),
+});
+
 /** legacy actions/index.jsx (actionConfigs / actionConfigsAdmin) */
 export const instanceRowActions = (isAdmin) =>
   isAdmin
-    ? { firstAction: deleteInstanceAction(), moreActions: [] }
+    ? {
+        firstAction: deleteInstanceAction(),
+        moreActions: [
+          { action: editInstanceAction() },
+          {
+            title: t('Database Instance Status'),
+            actions: [restartAction(), stopAction(), adminRebootAction(), resetTaskStatusAction()],
+          },
+          {
+            title: t('Configuration Update'),
+            actions: [resizeVolumeAction(), migrateInstanceAction(), rebuildInstanceAction()],
+          },
+        ],
+      }
     : {
         firstAction: deleteInstanceAction(),
         moreActions: [

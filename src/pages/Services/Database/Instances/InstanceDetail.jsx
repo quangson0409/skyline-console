@@ -336,9 +336,27 @@ function DefaultsTab({ detail }) {
 }
 
 /* ------------------------------------------------------------------ page */
-export const fetchInstanceDetail = async (id) => {
+export const fetchInstanceDetail = async (id, { isAdmin, projectId } = {}) => {
   const res = await troveApi.getInstance(id);
-  const item = mapInstance(res?.instance || {});
+  let item = mapInstance(res?.instance || {});
+  // An admin-role token reads any project's instance through /instances/{id}; the project page only shows
+  // instances of the current project (the admin page is the place for the others).
+  if (!isAdmin && projectId && item.project_id && item.project_id !== projectId) {
+    throw new Error(t('Resource not found or failed to load'));
+  }
+  if (isAdmin) {
+    // mgmt detail adds the guest VM (server), guest/service status and the running task
+    const mgmt = (await troveApi.getAdminInstance(id).catch(() => null))?.instance;
+    if (mgmt) {
+      item = {
+        ...item,
+        server: mgmt.server,
+        guest_status: mgmt.guest_status,
+        service_status: mgmt.service_status,
+        task_description: mgmt.task_description,
+      };
+    }
+  }
   const flavorId = item?.flavor?.id;
   if (flavorId) {
     try {
@@ -364,6 +382,21 @@ export default function InstanceDetail() {
           { label: t('Name'), value: d.name },
           { label: t('Status'), value: d.status, render: () => instanceStatus()[d.status] || d.status || '-' },
           isAdmin && { label: t('Project ID'), value: d.tenant_id, copyable: true },
+          isAdmin &&
+            d.server_id && {
+              label: t('Guest Instance'),
+              value: d.server_id,
+              render: () => (
+                <Link to={`/compute/instance-admin/detail/${d.server_id}`}>{d.server?.name || d.server_id}</Link>
+              ),
+            },
+          isAdmin && d.task_description && { label: t('Task'), value: d.task_description },
+          isAdmin &&
+            d.service_status && {
+              label: t('Service Status'),
+              value: d.service_status,
+              render: () => [d.service_status, d.guest_status?.state_description].filter(Boolean).join(' / '),
+            },
         ].filter(Boolean)
       }
       tabs={(d, { isAdmin }) => [

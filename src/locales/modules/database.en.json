@@ -86,5 +86,13 @@
   "Version": "Version",
   "Volume Size": "Volume Size",
   "configurations": "configurations",
-  "database instances": "database instances"
+  "database instances": "database instances",
+  "Reset Task Status": "Reset Task Status",
+  "Automatically select": "Automatically select",
+  "Leave empty to let the scheduler choose a host.": "Leave empty to let the scheduler choose a host.",
+  "Rebuild Guest Image": "Rebuild Guest Image",
+  "The guest VM is recreated from the selected image. The database volume is kept, but the database service is down during the rebuild.": "The guest VM is recreated from the selected image. The database volume is kept, but the database service is down during the rebuild.",
+  "Guest Image": "Guest Image",
+  "Guest Instance": "Guest Instance",
+  "Task": "Task"
 }
