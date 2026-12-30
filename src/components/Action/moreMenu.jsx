@@ -44,11 +44,11 @@ export function buildGroupedMenuItems(moreActions = [], { can = () => true, onCl
   moreActions.forEach((group, idx) => {
     if (group.actions) {
       const children = group.actions.filter(can).map(toItem);
+      // A submenu per group (legacy SubMenu): listing every group inline made the menu taller than the page
       if (children.length) {
         items.push({
-          type: 'group',
           key: `group-${idx}`,
-          label: <MenuGroupLabel>{groupTitle(group)}</MenuGroupLabel>,
+          label: groupTitle(group),
           children,
         });
       }

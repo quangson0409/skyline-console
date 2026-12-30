@@ -92,7 +92,7 @@ export default function ItemActionButtons({
         menuItems.push({
           key: `group-${gIdx}`,
           label: resolveText(group.titleKey, group.title),
-          type: 'group',
+          // submenu, not an inline group, so long action lists do not overflow the page
           children: groupChildren,
         });
       }
